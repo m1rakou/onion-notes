@@ -196,7 +196,13 @@ $('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
 // peel composer
 $('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
   t.layers.push(v);save();$('#why').value='';grow($('#why'));render();toBottom()};
-$('#isRoot').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();if(v)t.layers.push(v);
+// root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
+function spark(el){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<10;i++){const d=document.createElement('i'),a=i/10*Math.PI*2,L=34+(i%2)*14;
+    d.style.cssText=`position:fixed;left:${x-3}px;top:${y-3}px;width:6px;height:6px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:99`;
+    document.body.appendChild(d);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(.3)`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>d.remove()}}
+$('#isRoot').onclick=()=>{const t=cur();if(!t)return;spark($('#isRoot'));const v=$('#why').value.trim();if(v)t.layers.push(v);
   if(!t.layers.length){$('#why').focus();return}
   t.rootAt=Date.now();save();$('#why').value='';grow($('#why'));$('#why').blur();peelId=null;show('roots')};
 const cur=()=>{const open=S.thoughts.filter(t=>!t.rootAt);return open.find(x=>x.id===peelId)||open[0]};
