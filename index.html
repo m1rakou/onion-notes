@@ -8,7 +8,7 @@
 <meta name="app-marker" content="念头剥洋葱">
 <meta name="claude:search" content="A phone practice journal: jot down a passing thought on the go, peel it layer by layer at night by asking why until the root shows, then track roots over weeks and mark them solved. Quiet warm-grey restyle (direction A), serif only for the thought itself, bamboo-green accent, input docked at the bottom, bottom tabs.">
 <style>
-:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a19;--ink2:#5c5b57;--mut:#8a8984;--tint:#f3f2ef;--line:rgb(26 26 25/9%);--line2:rgb(26 26 25/16%);--acc:#5f7f4c;--acch:#526f41;--acc2:#f0efeb;--ok:#5c5b57;--sh:0 1px 2px rgb(26 26 25/4%),0 4px 16px rgb(26 26 25/4%);--shd:0 1px 2px rgb(26 26 25/5%),0 8px 28px rgb(26 26 25/9%);--onacc:#fff;--scrim:rgb(26 26 25/30%)}
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a19;--ink2:#5c5b57;--mut:#75746f;--tint:#f3f2ef;--line:rgb(26 26 25/9%);--line2:rgb(26 26 25/16%);--acc:#5f7f4c;--acch:#526f41;--acc2:#f0efeb;--ok:#5c5b57;--sh:0 1px 2px rgb(26 26 25/4%),0 4px 16px rgb(26 26 25/4%);--shd:0 1px 2px rgb(26 26 25/5%),0 8px 28px rgb(26 26 25/9%);--onacc:#fff;--scrim:rgb(26 26 25/30%)}
 [data-theme=dark]{--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}}
 *{box-sizing:border-box;min-width:0}
@@ -42,7 +42,7 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 /* the one thing per tab */
 .hero{background:var(--card);border:0;box-shadow:var(--sh);border-radius:0.75rem;padding:1.375rem 1.375rem 1.125rem;margin:0.75rem 0}
 .hero .k{font-size:0.8125rem;color:var(--mut);font-weight:400;letter-spacing:.02em}
-.hero .v{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:1.625rem;line-height:1.45;font-weight:400;margin:0.625rem 0 0.5rem;color:var(--ink)}
+.hero .v{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:clamp(22px,1.625rem,30px);line-height:1.45;font-weight:400;margin:0.625rem 0 0.5rem;color:var(--ink)}
 .card{background:var(--card);border:0;box-shadow:var(--sh);border-radius:0.75rem;padding:0.375rem 1.25rem;margin:0.75rem 0}
 .chips{display:flex;gap:0.375rem;overflow-x:auto;padding:0.25rem 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -85,7 +85,7 @@ blockquote{margin:1.5rem 0 0.5rem;border-left:1px solid var(--line2);padding:0 0
 main{padding-bottom:calc(var(--dockh,8.75rem) + 0.5rem)!important}
 .composer{display:none;padding:0.625rem 0.75rem 0.75rem;max-width:35rem;margin:0 auto 0.625rem;border-radius:1rem;background:var(--card);box-shadow:var(--shd)}
 .composer.on{display:block}
-.composer .q{font-size:0.8125rem;color:var(--mut);margin:0.125rem 0.25rem 0.375rem}
+.composer .q{font-size:1rem;color:var(--ink2);margin:0.125rem 0.25rem 0.375rem}
 .crow{display:flex;gap:0.5rem;align-items:flex-end}
 textarea,input{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--tint);border:0;box-shadow:none;border-radius:0.625rem;padding:0.625rem 0.875rem}
 textarea::placeholder,input::placeholder{color:var(--mut)}
@@ -222,7 +222,7 @@ header{flex-wrap:wrap}
 .evwrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
 .evin{overflow:hidden;min-height:0}
 .evl{font-size:0.8125rem;color:var(--mut);margin:0 0.25rem 0.25rem}
-#cThought,#cEvent{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
+#cThought,#cEvent,#why,#qIn{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
 /* active tab: pill covers icon + label; mic centred */
 nav button[data-v=today] b,nav button[data-v=today][aria-current=true] b{width:auto;margin:0 0 0.125rem;background:none}
 nav button[aria-current=true]{color:var(--acc)}
@@ -231,6 +231,11 @@ nav button{position:relative;z-index:1;background:none}
 .pill.go{transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
 .view.out{position:absolute;left:0;right:0;pointer-events:none}
 .composer.out{display:block;position:fixed;margin:0;pointer-events:none}
+#topics{flex-wrap:wrap}
+.tb{position:relative;border:0;background:none;color:var(--mut);font:inherit;font-size:0.8125rem;min-height:2.25rem;padding:0 0.625rem 0 0;cursor:pointer}
+.tb::after{content:"";position:absolute;left:0;right:0;top:-0.25rem;bottom:-0.25rem}
+.tb:hover{color:var(--ink)}
+.tbs{display:flex;flex-wrap:wrap;gap:0.375rem 0.5rem;margin-top:0.125rem}
 #cMic{display:inline-grid;place-items:center;padding:0;min-width:3.5rem}
 #cMic svg{display:block}
 </style>
@@ -241,6 +246,7 @@ nav button{position:relative;z-index:1;background:none}
 </header>
 
 <main id="main"><div class="wrap">
+  <p class="sm" id="svmsg" role="alert" hidden style="margin:0.375rem 0.125rem 0;color:var(--ink)">存不进去：手机存储可能满了。写的字还在框里，先复制出来留着。</p>
   <section class="view" id="v-ask"></section>
   <section class="view" id="v-peel"></section>
   <section class="view on" id="v-today"></section>
@@ -291,7 +297,8 @@ nav button{position:relative;z-index:1;background:none}
   <div class="card" style="margin:0.625rem 0;text-align:center"><div class="big" id="bakCount">0</div><div class="sm" id="bakSub">个念头</div></div>
   <p class="sm" style="margin:0 0 0.5rem">语音不在备份里，只存在这台手机。</p>
   <ol class="mut" style="margin:0 0 0.75rem;padding-left:1.25rem;font-size:0.875rem"><li>按「复制备份」</li><li>打开 WhatsApp，贴给自己，发送</li></ol>
-  <div class="row" style="justify-content:flex-end"><button class="btn" id="bakCopy">复制备份</button></div>
+  <p class="sm" id="bakLen" style="margin:0 0 0.5rem"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="bakShare" hidden>分享文件</button><button class="btn" id="bakCopy">复制备份</button></div>
   <details id="bakRestore" style="margin-top:0.875rem"><summary class="mut" style="font-size:0.875rem">换手机或重装后：还原备份</summary>
     <p class="mut" style="font-size:0.8125rem;margin:0.5rem 0">在 WhatsApp 长按之前发的备份 → 复制 → 贴在下面。</p>
     <textarea id="bakText" rows="3" placeholder="贴在这里" style="font-size:0.75rem;border-radius:0.75rem"></textarea>
@@ -301,12 +308,35 @@ nav button{position:relative;z-index:1;background:none}
 
 <script>
 {
-const KEY='onion-journal-v1';
-let S={thoughts:[],morning:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){document.title='⚠ 存不进去'}};
+const KEY='onion-journal-v1',KPREV='onion-journal-prev',KBAD='onion-journal-bad',KDRAFT='onion-draft';
+const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// every journal item is cleaned on load and on restore: ids digits only, topic one of the known names, lists are lists
+let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
+function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const t={};
+  t.id=digits(x.id)||(Date.now()+''+(idSeq++));t.at=num(x.at)||Date.now();
+  t.thought=typeof x.thought==='string'?x.thought:'';t.event=typeof x.event==='string'?x.event:'';
+  t.layers=Array.isArray(x.layers)?x.layers.filter(l=>l!=null&&typeof l!=='object').map(String):[];
+  t.rootAt=num(x.rootAt);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
+  if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
+  if(x.sameAs!=null){const q=digits(x.sameAs);if(q)t.sameAs=q}
+  if(x.again!=null)t.again=Array.isArray(x.again)?x.again.map(num).filter(v=>v!=null):[];
+  if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
+  if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
+  return t}
+function cleanS(d){if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
+  const o={morning:{}};o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];
+  if(d.morning&&typeof d.morning==='object'&&!Array.isArray(d.morning))Object.keys(d.morning).forEach(k=>{if(k!=='__proto__')o.morning[k]=d.morning[k]});return o}
+let S={thoughts:[],morning:{}};
+try{const r=localStorage.getItem(KEY);if(r){try{S=cleanS(JSON.parse(r))}catch(e){try{localStorage.setItem(KBAD,r)}catch(_){}}}}catch(e){}
+// a failed save is shown on screen; callers keep what was typed
+let warnT=null;
+function warnSave(){const p=$('#svmsg');if(!p)return;p.hidden=false;clearTimeout(warnT);warnT=setTimeout(()=>{p.hidden=true},8000)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){warnSave();return false}};
+// change something, save it; if the save fails put everything back and show the warning (typed text is left alone by the callers)
+function attempt(mut){const snap=JSON.stringify(S);mut();if(save())return true;S=JSON.parse(snap);render();return false}
+const setDraft=(k,v)=>{try{const d=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};if(v)d[k]=v;else delete d[k];if(Object.keys(d).length)localStorage.setItem(KDRAFT,JSON.stringify(d));else localStorage.removeItem(KDRAFT)}catch(e){}};
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const today=()=>day(Date.now());
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -339,6 +369,7 @@ const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
 function buzz(kind){try{if(navigator.vibrate)navigator.vibrate(BUZZ[kind]||BUZZ.tap)}catch(e){}}
 function buzzKind(b){if(b.id==='isRoot')return null;
   if(b.id==='cSave'||b.id==='qCopy'||b.id==='qSave'||b.dataset.saveto)return 'save';
+  if(b.dataset.del!=null)return 'warn';
   if(b.dataset.solve!=null)return b.dataset.armed?'root':'warn';
   if(b.id==='bakLoad')return b.dataset.armed?'save':'warn';
   if(b.dataset.same!=null&&b.matches('[data-same]'))return b.classList.contains('armed')?'root':'warn';
@@ -378,21 +409,23 @@ const syncEv=()=>{$('#evwrap').classList.toggle('open',$('#cThought').value.trim
 $('#cThought').addEventListener('input',syncEv);$('#cEvent').addEventListener('input',syncEv);
 $('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
   if(!th){ta.focus();return}
-  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:$('#cEvent').value.trim(),thought:th,layers:[],rootAt:null});save();
-  ta.value='';$('#cEvent').value='';syncEv();grow(ta);updMic();render();toBottom()};
+  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:$('#cEvent').value.trim(),thought:th,layers:[],rootAt:null});
+  if(!save()){S.thoughts.shift();return}
+  ta.value='';$('#cEvent').value='';setDraft('t','');syncEv();grow(ta);updMic();render();toBottom()};
+$('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
 
 // peel composer
 $('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
-  t.layers.push(v);save();$('#why').value='';grow($('#why'));render();toBottom()};
+  t.layers.push(v);if(!save()){t.layers.pop();return}$('#why').value='';setDraft('w','');grow($('#why'));render();toBottom()};
 // root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
 function spark(el){buzz('root');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   for(let i=0;i<10;i++){const d=document.createElement('i'),a=i/10*Math.PI*2,L=34+(i%2)*14;
     d.style.cssText=`position:fixed;left:${x-3}px;top:${y-3}px;width:6px;height:6px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:99`;
     document.body.appendChild(d);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(.3)`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>d.remove()}}
-$('#isRoot').onclick=()=>{const t=cur();if(!t)return;spark($('#isRoot'));const v=$('#why').value.trim();if(v)t.layers.push(v);
-  if(!t.layers.length){$('#why').focus();return}
-  t.topic=topicOf(t);t.rootAt=Date.now();save();$('#why').value='';grow($('#why'));$('#why').blur();peelId=null;show('roots')};
+$('#isRoot').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();
+  if(!v&&!t.layers.length){$('#why').focus();return}
+  if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.rootAt=Date.now()}))return;spark($('#isRoot'));$('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')};
 // topics: universal life areas; guess from the words, the user can change it with one tap
 const TOPICS=[['工作','工作 老板 上司 同事 客户 公司 开会 加班 业绩 生意 面试 升职'],['钱','钱 股 投资 亏 赚 买 卖 账单 贷 工资 价 花费'],['家人','妈 爸 父母 孩子 儿子 女儿 老婆 老公 家 兄弟 姐妹'],['感情','男朋友 女朋友 伴侣 对象 约会 分手 喜欢 吵架 结婚'],['身体','累 病 睡 痛 胖 瘦 吃 运动 健康 医生'],['人际','朋友 别人 同学 邻居 群 聚会 社交']];
 const guessTopic=t=>{const s=(t.event||'')+(t.thought||'')+t.layers.join('');let best='',n=0;TOPICS.forEach(([k,w])=>{const c=w.split(' ').filter(x=>s.includes(x)).length;if(c>n){n=c;best=k}});return best};
@@ -402,77 +435,103 @@ const cur=()=>{const open=S.thoughts.filter(t=>!t.rootAt);return open.find(x=>x.
 
 function onionSvg(n){let s='';const R=26;for(let i=0;i<=n;i++){const r=R-i*(R-5)/Math.max(n,1);s+=`<circle cx="28" cy="28" r="${Math.max(r,4)}" fill="${i%2?'var(--acc2)':'var(--card)'}" stroke="var(--acc)" stroke-width="1.2"/>`}return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`}
 
+const fail=e=>{try{console.error(e)}catch(_){}};
 function render(){
-  // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
+  try{ // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
   const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
   const d=new Date();
-  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日 · 今天记了 ${td.length} 个念头</p>
-    ${td.length?`<div class="card">${td.map(t=>`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${t.id}">剥</button>`}</div>`).join('')}</div>`
-      :'<div class="empty">遇事心里一动，就在下面打字记下。<br>晚上再一个人慢慢剥。</div>'}`;
+  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日${td.length?` · 今天记了 ${td.length} 个念头`:''}</p>
+    ${td.length?`<div class="card">${td.map(t=>`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`).join('')}</div>`
+      :'<div class="empty">心里一动的念头，记在这里。</div>'}`;
   document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
+  }catch(e){fail(e)}
 
-  // ---- 晚上剥: rank 1 = the layer chain + question in the dock; rank 2 = onion count; rank 3 = other open thoughts
+  try{ // ---- 晚上剥: rank 1 = the layer chain + question in the dock; rank 2 = onion count; rank 3 = other open thoughts
   const open=S.thoughts.filter(t=>!t.rootAt);const t=cur();
   $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
-  if(!t){$('#v-peel').innerHTML='<div class="empty">没有待剥的念头。<br>白天先在「今天」记几个。</div>'}
+  if(!t){$('#v-peel').innerHTML='<div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
-    $('#isRoot').style.display=n||$('#why').value.trim()?'':'none';
-    $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${o.id}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
+    $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
       <div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div>${esc(l)}</div>`).join('')}
-      <div class="sm" style="text-align:right">已剥 ${n} 层</div></div>`;
-    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';render()});
-    const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${k}" aria-pressed="${k===tp}">${k}</button>`).join('');
-    document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{t.topic=b.dataset.topic;save();document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+      <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`;
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='真的删？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='删掉'}},4000);return}
+      const old=S.thoughts,gone=old.find(q=>q.id===b.dataset.del);S.thoughts=old.filter(q=>q.id!==b.dataset.del);if(!save()){S.thoughts=old;return}
+      if(gone&&gone.voice)idbDel(gone.id);peelId=null;render()});
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';setDraft('w','');render()});
+    const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
+    document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
     // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
     const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt).sort((a,b)=>(b.again||[]).length-(a.again||[]).length);
-    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-same="${x.id}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join(''):'';
+    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-same="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join(''):'';
     document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{
       if(!b.classList.contains('armed')){document.querySelectorAll('[data-same].armed').forEach(o=>{o.classList.remove('armed');o.textContent=o.dataset.txt});b.dataset.txt=b.textContent;b.classList.add('armed');b.textContent='确定一样？';return}
-      const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();if(v)t.layers.push(v);
-      t.topic=topicOf(t);t.sameAs=r.id;t.rootAt=Date.now();(r.again=r.again||[]).push(Date.now());save();spark(b);
-      $('#why').value='';grow($('#why'));$('#why').blur();peelId=null;show('roots')});
+      const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();
+      if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.sameAs=r.id;t.rootAt=Date.now();(r.again=r.again||[]).push(Date.now())}))return;spark(b);
+      $('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')});
   }
+  peelRows();
+  const pc=document.querySelector('#v-peel [data-pick][aria-pressed=true]');if(pc&&pc.scrollIntoView)pc.scrollIntoView({inline:'center',block:'nearest'});
+  }catch(e){fail(e)}
 
-  if(tab==='ask')renderAsk();if(tab==='set')renderSet();
-
+  try{if(tab==='set')renderSet()}catch(e){fail(e)}
+  try{if(tab==='ask')renderAsk()}catch(e){fail(e)}
+  try{
   if($('#vnote'))$('#vnote').oninput=e=>{const c=cur();if(c){c.thought=e.target.value;save()}};
   bindPlay();
+  }catch(e){fail(e)}
 
-  // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
-  const roots=S.thoughts.filter(x=>x.rootAt&&!x.sameAs);const linked=x=>S.thoughts.filter(q=>q.sameAs===x.id).length;const dots=x=>{const c={};[x,...S.thoughts.filter(q=>q.sameAs===x.id)].forEach(q=>{const k=topicOf(q);c[k]=(c[k]||0)+1});const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return e.length>1||e[0][1]>1?`<div class="tdots">${e.map(([k,n])=>`<span>${k} ${n}</span>`).join('')}</div>`:`<div class="tdots"><span>${e[0][0]}</span></div>`};const y=new Date().getFullYear();
+  try{ // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
+  const roots=S.thoughts.filter(x=>x.rootAt&&!x.sameAs);const linked=x=>S.thoughts.filter(q=>q.sameAs===x.id).length;const dots=x=>{const c={};[x,...S.thoughts.filter(q=>q.sameAs===x.id)].forEach(q=>{const k=topicOf(q);c[k]=(c[k]||0)+1});const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return e.length>1||e[0][1]>1?`<div class="tdots">${e.map(([k,n])=>`<span>${esc(k)} ${n}</span>`).join('')}</div>`:`<div class="tdots"><span>${esc(e[0][0])}</span></div>`};const y=new Date().getFullYear();
   const yr=roots.filter(x=>new Date(x.rootAt).getFullYear()===y).length;
   const solved=roots.filter(x=>x.solvedAt).length;
   roots.sort((a,b)=>(!!a.solvedAt-!!b.solvedAt)||((b.again||[]).length-(a.again||[]).length)||(b.rootAt-a.rootAt));
   const top=roots.find(x=>!x.solvedAt);const rest=roots.filter(x=>x!==top);
   const rootTxt=x=>esc(x.layers[x.layers.length-1]||ttxt(x));
-  const acts=x=>`<div style="display:flex;flex-direction:column;gap:0.375rem"><button class="btn ghost s" data-again="${x.id}">又遇到</button><button class="btn ghost s" data-solve="${x.id}">解了</button><button class="btn ghost s" data-askroot="${x.id}">问师父</button></div>`;
+  const acts=x=>`<div style="display:flex;flex-direction:column;gap:0.375rem"><button class="btn ghost s" data-again="${esc(x.id)}">又遇到</button><button class="btn ghost s" data-solve="${esc(x.id)}">解了</button><button class="btn ghost s" data-askroot="${esc(x.id)}">问师父</button></div>`;
+  const acts2=x=>`<div class="tbs">${x.solvedAt?'':`<button class="tb" data-again="${esc(x.id)}">又遇到</button><button class="tb" data-solve="${esc(x.id)}">解了</button>`}<button class="tb" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const quotes=x=>(x.quotes||[]).map(q=>`<div class="rq" data-rq>师父说：${esc(q.text)}</div>`).join('');
-  $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">最常回来的根${(top.again||[]).length?` · 又遇到 ${(top.again||[]).length} 次`:''}</div>
+  $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
       <div class="item" style="border:0;padding:0"><div class="t"><div class="v">${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div></div>`
-      :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。晚上剥到底，按「这就是根」。'}</div>`}
-    <div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>
-    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.55':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}</div>${x.solvedAt?`<div style="display:flex;flex-direction:column;gap:0.375rem;align-items:flex-end"><span class="tag">已解</span><button class="btn ghost s" data-askroot="${x.id}">问师父</button></div>`:acts(x)}</div>`}).join('')}</div>`:''}
-    <blockquote>口袋放小筆記本！臨事應緣時，如果有看到『起心動念』立即紀錄下來，事後一個人時，好好『解心』、『解因地』。<br><span class="sm">師父原話 · qa32-m6 · 115.10.1</span></blockquote>`;
+      :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。剥到底的根，会留在这里。'}</div>`}
+    ${roots.length?`<div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>`:''}
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${acts2(x)}</div></div>`}).join('')}</div>`:''}
+    <div id="pocketQ"></div>`;
+  pocketShow();
   document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
   document.querySelectorAll('[data-askroot]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.askroot);if(!x)return;askText=x.layers[x.layers.length-1]||ttxt(x);show('ask')});
-  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);(x.again=x.again||[]).push(Date.now());save();render()});
+  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);if(x&&attempt(()=>{(x.again=x.again||[]).push(Date.now())}))render()});
   // two-tap confirm: confirm() is blocked in some viewers
-  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){S.thoughts.find(q=>q.id===b.dataset.solve).solvedAt=Date.now();save();render()}else{b.dataset.armed=1;b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
+  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){const x=S.thoughts.find(q=>q.id===b.dataset.solve);if(x&&attempt(()=>{x.solvedAt=Date.now()}))render()}else{b.dataset.armed=1;b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
+  }catch(e){fail(e)}
 }
-$('#why').addEventListener('input',()=>{$('#isRoot').style.display=(cur()&&cur().layers.length)||$('#why').value.trim()?'':'none'});
+$('#why').addEventListener('input',()=>{setDraft('w',$('#why').value);peelRows()});
+function peelRows(){const c=cur(),on=!!((c&&c.layers.length)||$('#why').value.trim());$('#isRoot').style.display=on?'':'none';$('#topics').style.display=on?'':'none';$('#same').style.display=on?'':'none'}
 
 // backup
 const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSON.stringify(S);
-const openBak=()=>{const n=S.thoughts.length,r=S.thoughts.filter(x=>x.rootAt&&!x.sameAs).length;$('#bakCount').textContent=n;$('#bakSub').textContent=`个念头 · ${r} 个根`;$('#bakCopy').textContent='复制备份';$('#bakText').value='';$('#bakLoad').textContent='还原';$('#bakRestore').open=false;$('#dBak').showModal()};
+const openBak=()=>{const n=S.thoughts.length,r=S.thoughts.filter(x=>x.rootAt&&!x.sameAs).length;$('#bakCount').textContent=n;$('#bakSub').textContent=`个念头 · ${r} 个根`;$('#bakCopy').textContent='复制备份';$('#bakLen').textContent='';$('#bakShare').hidden=true;$('#bakText').value='';$('#bakLoad').textContent='还原';$('#bakRestore').open=false;$('#dBak').showModal()};
 $('#bakClose').onclick=()=>$('#dBak').close();
-$('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}$('#bakCopy').textContent='✓ 已复制，去 WhatsApp 贴上'};
-$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');try{const raw=$('#bakText').value,i=raw.indexOf('{');const d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;
+const bakFile=v=>{try{return new File([v],'念-备份.txt',{type:'text/plain'})}catch(e){return null}};
+function bakInfo(v){const n=v.length,b=$('#bakShare'),f=bakFile(v);
+  $('#bakLen').textContent=`共 ${n.toLocaleString('en-US')} 字`+(n>60000?'。太长了，贴进聊天可能被截断，备份会不完整。请用「分享文件」。':'');
+  b.hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}
+$('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}$('#bakCopy').textContent='✓ 已复制';bakInfo(v)};
+$('#bakShare').onclick=async()=>{const f=bakFile(bakStr());if(f)try{await navigator.share({files:[f],title:'念 备份'})}catch(e){}};
+$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');let d;try{const raw=$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
   if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
-  delete bl.dataset.armed;bl.textContent='还原';S=Object.assign({thoughts:[],morning:{}},d);save();$('#dBak').close();render()}catch(e){bl.textContent='这不是备份，请再复制一次'}};
+  delete bl.dataset.armed;const old=S;
+  try{localStorage.setItem(KPREV,JSON.stringify(old))}catch(e){bl.textContent='存不进去，没有还原';return}
+  S=d;if(!save()){S=old;bl.textContent='存不进去，没有还原';return}
+  bl.textContent='还原';$('#dBak').close();render()};
 
 
+// 口袋小笔记本 line: lives in the Q&A data the APK ships (qa/g/pocket.json); nothing is shown when qa/ is absent
+let POCKET;
+function pocketShow(){const h=$('#pocketQ');if(!h)return;
+  if(typeof POCKET==='string'){h.innerHTML=`<blockquote>${esc(POCKET)}<br><span class="sm">师父原话 · 问答库 32</span></blockquote>`;return}
+  if(POCKET===undefined){POCKET=null;qaJSON('g/pocket.json').then(j=>{if(j&&typeof j.pocket==='string'){POCKET=j.pocket;pocketShow()}}).catch(()=>{})}}
 // ---- 問一問: offline, only 師父's own words. Files come from qa/ (served from the APK; absent on the public site).
 let askText=null,QX=null,qaP=null,qaOff=false,qa={q:'',items:[],i:0,res:null,pick:false,msg:'',safe:null,mode:'home',src:'',topic:null,add:[],tscroll:0};
 // everyday words (Simplified) -> terms the teacher's library uses (checked against the index in the tests)
@@ -546,13 +605,13 @@ function qaSearch(q){q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=
       ids=ids.map((d,i)=>({d,i,s:sc(d)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.d)}
     if(hard)ids=ids.slice(0,3);
     qa.res=res;qa.items=ids.map(d=>d.id);qa.i=0;qa.safe=null;qa.add=add;qa.src='search';qa.topic=null;qa.mode='card';$('#main').scrollTop=0;
-    if(res.distress&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
+    if((res.distress||hard)&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
     renderAsk()}).catch(()=>{})}
 function askEnter(){qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}}
 function renderAsk(){
   const v=$('#v-ask'),card=qa.mode==='card'&&qa.items.length>0;
-  $('#qGo').classList.toggle('ghost',card&&!qaOff);$('#c-ask').classList.toggle('res',card);
+  $('#qGo').classList.toggle('ghost',card&&!qaOff&&S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt));$('#c-ask').classList.toggle('res',card);
   $('#c-ask').classList.toggle('on',tab==='ask'&&!qaOff);
   v.classList.toggle('br',!card);
   if(qaOff){v.innerHTML='<div class="empty">问一问只在 app 里能用</div>';return}
@@ -568,7 +627,8 @@ function renderAsk(){
     wireQs();wire();return}
   if(qa.mode==='topic'){const B=qaBrowse(),L=B.L[qa.topic]||[];
     v.innerHTML=backBar('目录','home')+`<h2 class="qh">${esc(tName(qa.topic))}</h2><p class="sm" style="margin:0 0 0.25rem">${L.length} 则 · 新的在前</p><div class="card">${L.map(id=>`<button class="item trow" data-op="${id}"><span class="t qn">${esc(dTitle(QX.byId[id]))}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
-  const res=qa.res||{},n=qa.items.length,st=res.status,care=!!res.distress,d=n?QX.byId[qa.items[qa.i]]:null;
+  const hasRoot=S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt);
+  const res=qa.res||{},n=qa.items.length,st=res.status,care=!!res.distress||HARD.test(qa.q)||HARD.test(window.YDXMatch.norm(qa.q)),d=n?QX.byId[qa.items[qa.i]]:null;
   let h=backBar(qa.src==='topic'?tName(qa.topic):'目录',qa.src==='topic'?'topic':'home');
   if(care)h+=`<div class="qnote" role="note">${qa.safeTxt?`<q>${esc(qa.safeTxt.split('\n\n')[0])}</q><span class="sm">师父</span><br>`:''}${SAFE_LINE}</div>`;
   else if(res.medical)h+=`<div class="qnote" role="note">${MED_LINE}</div>`;
@@ -577,7 +637,7 @@ function renderAsk(){
   else{
     h+=`<p class="qcap">${st==='found'||qa.src==='topic'?'师父的回答':'最接近的'} · ${n} 则</p><div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
       <div class="qs">${esc(dSrc(d))}${d.ai?' · AI 贴文':''}<button class="lnk" id="qmore" hidden>展开全文</button></div>${d.care&&!care?`<div class="qs">${CARE_LINE}</div>`:''}
-      <div class="qb"><button class="btn ghost s" id="qCopy">复制</button><button class="btn s" id="qSave">存到根</button></div>
+      <div class="qb"><button class="btn ghost s" id="qCopy">复制</button>${hasRoot?'<button class="btn s" id="qSave">存到根</button>':''}</div>
       <div id="qPick"></div>${(()=>{const rel=window.YDXMatch.related(d.id,3);return rel.length?`<div class="chips"><span class="lab">也可能有关</span>${rel.map(r=>`<button class="chip" data-rel="${r}">${esc(dTitle(QX.byId[r]).slice(0,14))}</button>`).join('')}</div>`:''})()}</div>
       <div class="qpg"><button class="btn ghost s" data-qp="-1" ${qa.i?'':'disabled'}>‹ 上一则</button><span>${qa.i+1}/${n}</span><button class="btn ghost s" data-qp="1" ${qa.i<n-1?'':'disabled'}>下一则 ›</button></div>`}
   v.innerHTML=h;wire();
@@ -588,10 +648,10 @@ function renderAsk(){
   document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qa.i=Math.max(0,Math.min(n-1,qa.i+ +b.dataset.qp));renderAsk()});
   document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{let j=qa.items.indexOf(b.dataset.rel);if(j<0){qa.items.splice(qa.i+1,0,b.dataset.rel);j=qa.i+1}qa.i=j;renderAsk()});
   $('#qCopy').onclick=async()=>{await copyText((qt.__t||'')+'\n— '+dSrc(d));$('#qCopy').textContent='✓ 已复制'};
-  $('#qSave').onclick=()=>{const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt),pk=$('#qPick');
-    if(!live.length){pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">还没有根可存。先在「晚上剥」剥到根。</div>';return}
-    pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${x.id}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join('')+'</div>';
-    pk.querySelectorAll('[data-saveto]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.saveto);if(!x||!qt.__t)return;x.quotes=x.quotes||[];if(!x.quotes.some(q=>q.qid===d.id))x.quotes.push({qid:d.id,text:qt.__t});save();pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">✓ 已存到根</div>'})};
+  if($('#qSave'))$('#qSave').onclick=()=>{const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt),pk=$('#qPick');
+    if(!live.length){pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">还没有根。</div>';return}
+    pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join('')+'</div>';
+    pk.querySelectorAll('[data-saveto]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.saveto);if(!x||!qt.__t)return;x.quotes=x.quotes||[];if(!attempt(()=>{x.quotes=x.quotes||[];if(!x.quotes.some(q=>q.qid===d.id))x.quotes.push({qid:d.id,text:qt.__t})}))return;pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">✓ 已存到根</div>'})};
 }
 $('#qGo').onclick=()=>qaSearch($('#qIn').value);
 $('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qaSearch($('#qIn').value)}});
@@ -601,10 +661,11 @@ $('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5l8 5.5-8 5.5z"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg>';
 const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
-const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${t.id}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span></div>`;
+const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span></div>`;
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('onion-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+const idbDel=k=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})).catch(()=>{});
 const idbGet=k=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('clips').objectStore('clips').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
 const AU=$('#vp');let playingId=null,auUrl=null;
 function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===playingId&&!AU.paused;b.innerHTML=on?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',on?'暂停':'播放')})}
@@ -632,7 +693,8 @@ function stopRec(keep){if(!rec)return;rec.keep=keep;try{rec.mr.state!=='inactive
 function finishRec(r){clearInterval(r.timer);r.st.getTracks().forEach(t=>t.stop());if(rec===r)rec=null;$('#c-today').classList.remove('recording');updMic();
   if(!r.keep||!r.chunks.length)return;
   const blob=new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'}),id=Date.now()+'',at=Date.now(),dur=Math.max(1,Math.round((at-r.t0)/1000));
-  idbPut(id,blob).then(()=>{S.thoughts.unshift({id,at,voice:true,dur,thought:'',event:'',layers:[],rootAt:null});save();render();toBottom()}).catch(()=>vmsg('这段语音存不进去。'))}
+  idbPut(id,blob).then(()=>{S.thoughts.unshift({id,at,voice:true,dur,thought:'',event:'',layers:[],rootAt:null});if(!save()){S.thoughts.shift();idbDel(id);vmsg('这段语音存不进去。');return}render();toBottom()}).catch(()=>vmsg('这段语音存不进去。'))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopRec(true)});addEventListener('pagehide',()=>stopRec(true));
 $('#cMic').onclick=startRec;$('#recStop').onclick=()=>stopRec(true);$('#recCancel').onclick=()=>stopRec(false);
 updMic();
 
@@ -649,7 +711,11 @@ function renderSet(){
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
   $('#backupBtn').onclick=openBak}
 
+try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
+  if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;syncEv();grow($('#cThought'));updMic()}
+  if(typeof dr.w==='string'&&dr.w){$('#why').value=dr.w}}catch(e){}
 render();
+try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
 }
 const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
 // motion for every button (ripple, buzz, flash, pop the changed item)
