@@ -193,7 +193,7 @@ header{flex-wrap:wrap}
 #v-set .btn[disabled]{opacity:.35}
 .rec{display:none;align-items:center;gap:0.5rem;min-height:3rem;flex-wrap:wrap;padding:0.25rem 0.25rem}
 #c-today.recording .rec{display:flex}
-#c-today.recording>.evwrap,#c-today.recording>.crow{display:none!important}
+#c-today.recording>.crow{display:none!important}
 .rdot{width:0.625rem;height:0.625rem;border-radius:50%;background:#c0392b;flex:none}
 #recT{font-variant-numeric:tabular-nums;color:var(--ink2)}
 .vrow{display:flex;align-items:center;flex-wrap:wrap;gap:0.375rem 0.625rem;margin:0.125rem 0 0.25rem}
@@ -216,13 +216,8 @@ header{flex-wrap:wrap}
 #v-today .empty{--etop:4.1rem}
 #v-roots.on>.empty{margin-bottom:1.25rem}
 #v-roots.on:has(>.empty)>:first-child{margin-top:0}
-/* 今天 input bar: slim event row + filled fields */
-#cEvent{display:block;margin:0 0 0.375rem}
-.evwrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .18s ease-out,opacity .18s ease-out,visibility 0s .18s}
-.evwrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
-.evin{overflow:hidden;min-height:0}
-.evl{font-size:0.8125rem;color:var(--mut);margin:0 0.25rem 0.25rem}
-#cThought,#cEvent,#why,#qIn{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
+/* 今天 input bar: filled fields */
+#cThought,#why,#qIn{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
 /* active tab: pill covers icon + label; mic centred */
 nav button[data-v=today] b,nav button[data-v=today][aria-current=true] b{width:auto;margin:0 0 0.125rem;background:none}
 nav button[aria-current=true]{color:var(--acc)}
@@ -257,7 +252,6 @@ nav button{position:relative;z-index:1;background:none}
 <div class="dock">
   <!-- 今天: quick capture -->
   <div class="composer on" id="c-today">
-    <div class="evwrap" id="evwrap"><div class="evin"><div class="evl">当时发生什么事？（可不写）</div><input id="cEvent" aria-label="当时发生什么事（可不写）"></div></div>
     <div class="rec" id="rec"><i class="rdot"></i><span id="recT">在录 0:00</span><span style="flex:1"></span><button class="btn ghost s" id="recCancel">取消</button><button class="btn" id="recStop">停</button></div>
     <div class="crow">
       <textarea id="cThought" rows="1" aria-label="记下这个念头"></textarea>
@@ -414,14 +408,11 @@ new ResizeObserver(()=>pillTo(false)).observe(document.querySelector('nav'));pil
 const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
 
 // today composer
-// the event box opens above the textarea as soon as there is text; closes when both are empty
-const syncEv=()=>{$('#evwrap').classList.toggle('open',$('#cThought').value.trim()!==''||$('#cEvent').value.trim()!=='')};
-$('#cThought').addEventListener('input',syncEv);$('#cEvent').addEventListener('input',syncEv);
 $('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
   if(!th){ta.focus();return}
-  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:$('#cEvent').value.trim(),thought:th,layers:[],rootAt:null});
+  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:'',thought:th,layers:[],rootAt:null});
   if(!save()){S.thoughts.shift();return}
-  ta.value='';$('#cEvent').value='';setDraft('t','');syncEv();grow(ta);updMic();render();toBottom()};
+  ta.value='';setDraft('t','');grow(ta);updMic();render();toBottom()};
 $('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
 
 // peel composer
@@ -722,7 +713,7 @@ function renderSet(){
   $('#backupBtn').onclick=openBak}
 
 try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
-  if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;syncEv();grow($('#cThought'));updMic()}
+  if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;grow($('#cThought'));updMic()}
   if(typeof dr.w==='string'&&dr.w){$('#why').value=dr.w}}catch(e){}
 render();
 try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
