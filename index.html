@@ -358,8 +358,18 @@ document.querySelectorAll('.composer textarea').forEach(ta=>{
   ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'});
 });
 const isField=el=>el&&el.matches&&el.matches('.dock textarea,.dock input');
-document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing')});
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing')},50));
+// Android Back closes the keyboard but keeps the field focused: so "typing" also follows the viewport.
+// focus = hide at once; the viewport shrinking = keyboard is up; growing back (or blur) = show the tabs again.
+const vph=()=>(window.visualViewport&&visualViewport.height)||innerHeight;
+let baseH=vph(),kbUp=false;
+const setTyping=on=>document.body.classList.toggle('typing',on);
+function syncTyping(){const h=vph();
+  if(!isField(document.activeElement)){baseH=h;kbUp=false;setTyping(false);return}
+  baseH=Math.max(baseH,h);
+  if(h<baseH*0.8){kbUp=true;setTyping(true)}else if(kbUp){kbUp=false;setTyping(false)}}
+document.addEventListener('focusin',e=>{if(isField(e.target)){baseH=Math.max(baseH,vph());setTyping(true)}});
+document.addEventListener('focusout',()=>setTimeout(syncTyping,50));
+addEventListener('resize',syncTyping);if(window.visualViewport)visualViewport.addEventListener('resize',syncTyping);
 // keep the keyboard up when tapping dock buttons, so the layout never jumps under the thumb
 document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
 const grow=ta=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
@@ -534,49 +544,26 @@ function pocketShow(){const h=$('#pocketQ');if(!h)return;
   if(POCKET===undefined){POCKET=null;qaJSON('g/pocket.json').then(j=>{if(j&&typeof j.pocket==='string'){POCKET=j.pocket;pocketShow()}}).catch(()=>{})}}
 // ---- 問一問: offline, only 師父's own words. Files come from qa/ (served from the APK; absent on the public site).
 let askText=null,QX=null,qaP=null,qaOff=false,qa={q:'',items:[],i:0,res:null,pick:false,msg:'',safe:null,mode:'home',src:'',topic:null,add:[],tscroll:0};
-// everyday words (Simplified) -> terms the teacher's library uses (checked against the index in the tests)
-const QMAP={
-// feelings
-'不开心':'煩惱 情緒 難過','不高兴':'煩惱 情緒 難過','不快乐':'煩惱 情緒 難過','难过':'難過 傷心 悲傷','伤心':'傷心 難過 哀傷','心情不好':'情緒 煩惱 難過','情绪':'情緒 煩惱',
-'生气':'生氣 憤怒 情緒','愤怒':'憤怒 生氣','发火':'發脾氣 生氣 憤怒','发脾气':'發脾氣 生氣','脾气':'脾氣 發脾氣','火大':'生氣 憤怒',
-'烦':'煩惱 心煩 煩躁','心烦':'心煩 煩躁 煩惱','烦躁':'煩躁 心煩 煩惱','郁闷':'鬱悶 苦悶 情緒','焦虑':'焦慮 擔心 恐懼','担心':'擔心 焦慮','紧张':'焦慮 擔心 心慌','慌':'心慌 驚慌 恐慌',
-'害怕':'害怕 恐懼 好怕','怕':'害怕 恐懼 好怕','恐惧':'恐懼 害怕','委屈':'委屈 難過 情緒','后悔':'後悔 煩惱','嫉妒':'嫉妒 羨慕 比較','羡慕':'羨慕 嫉妒 比較','比较':'比較 羨慕 嫉妒',
-'失眠':'失眠 睡不著 睡眠 睡前','睡不着':'睡不著 失眠 睡不好 睡前','睡不好':'睡不好 失眠 睡眠 睡前','做梦':'做夢 夢境 夢到','噩梦':'惡夢 夢境 做夢','压力':'壓力 壓力大 擔心','压力大':'壓力大 壓力',
-'累':'疲憊 疲勞 勞累','好累':'疲憊 疲勞 勞累','心累':'心累 疲憊 勞累','疲惫':'疲憊 疲勞','想不开':'想不開 煩惱','想不通':'想不開 煩惱 放不下','放不下':'放不下 放下 執著','纠结':'煩惱 放不下 執著',
-'孤单':'情緒 難過 朋友','寂寞':'情緒 難過 朋友','孤独':'情緒 難過 朋友','抑郁':'憂鬱症 憂鬱','自卑':'比較 羨慕 煩惱','没信心':'比較 擔心 煩惱','迷茫':'煩惱 念頭 放不下','想哭':'想哭 難過 傷心',
-// relations
-'老公':'老公 先生 丈夫 夫妻吵架','老婆':'老婆 太太 妻子 夫妻吵架','丈夫':'丈夫 老公 先生','妻子':'妻子 老婆 太太','夫妻':'夫妻吵架 婚姻 吵架','婚姻':'婚姻 離婚 夫妻吵架',
-'孩子':'孩子 小孩 兒子 女兒','小孩':'小孩 孩子 兒子 女兒','儿子':'兒子 孩子 小孩','女儿':'女兒 孩子 小孩','叛逆':'叛逆 管教 孩子','管教':'管教 孩子 小孩',
-'父母':'父母 爸爸 媽媽','爸妈':'父母 爸爸 媽媽','爸爸':'爸爸 父母','妈妈':'媽媽 父母','婆婆':'婆婆 婆媳 媳婦','媳妇':'媳婦 婆媳 婆婆','公婆':'公婆 婆媳 婆婆',
-'同事':'同事 工作 小人','老板':'老闆 工作 同事','领导':'老闆 工作 同事','朋友':'朋友 欺負 小人','邻居':'朋友 吵架 欺負','家人':'家人 家庭 吵架','家庭':'家庭 家人 吵架',
-'吵架':'吵架 常吵 夫妻吵架','吵':'吵架 常吵','冷战':'冷戰 吵架 夫妻吵架','不理我':'冷戰 吵架 情緒','离婚':'離婚 婚姻 外遇','出轨':'外遇 婚姻 離婚','外遇':'外遇 婚姻 離婚',
-'分手':'分手 談戀愛 情緒','恋爱':'談戀愛 分手 情緒','被欺负':'被欺負 欺負 小人','欺负':'欺負 被欺負 小人','被骂':'被罵 罵人 欺負','小人':'小人 仇人 欺負','仇人':'仇人 小人 冤親債主',
-// body
-'生病':'生病 疾病 病痛','生病了':'生病 疾病 病痛','病':'疾病 生病 病痛','疾病':'疾病 生病 病痛','头痛':'頭痛 病痛 疾病','头疼':'頭痛 病痛 疾病','癌':'癌症 疾病 生病','癌症':'癌症 疾病 生病','身体':'身體 疾病 生病',
-// work and money
-'工作':'工作 失業 職業','失业':'失業 工作 負債','上班':'工作 同事 老闆','事业':'事業 工作 創業','创业':'創業 事業 生意','生意':'生意 創業 賺錢','客户':'生意 工作 賺錢',
-'钱':'錢 賺錢 缺錢','金钱':'錢 賺錢 缺錢','赚钱':'賺錢 缺錢 生意','没钱':'缺錢 負債 窮','缺钱':'缺錢 負債 窮','穷':'窮 缺錢 負債','亏钱':'吃虧 負債 缺錢','亏':'吃虧 負債 缺錢','赔钱':'吃虧 負債 缺錢',
-'债':'負債 欠錢 冤親債主','欠债':'負債 欠錢 冤親債主','负债':'負債 欠錢 缺錢','欠钱':'欠錢 負債','考试':'考試 學業','学业':'學業 考試','上学':'學業 考試 孩子',
-// practice
-'打坐':'打坐 靜坐 坐禪','静坐':'靜坐 打坐 坐禪','静不下来':'靜不下來 靜不下心 靜心','静不下心':'靜不下心 靜不下來 靜心','杂念':'念頭 靜不下來 靜心','走神':'念頭 靜不下來 靜心','念头':'念頭 靜不下來',
-'念经':'念經 誦經 讀經','诵经':'誦經 念經 讀經','读经':'讀經 念經 誦經','心经':'心經 念經 誦經','念佛':'念佛 阿彌陀佛 佛號','拜佛':'拜佛 念佛 佛堂','吃素':'吃素 修行','抄经':'抄經 念經 讀經',
-'忏悔':'懺悔 業障 業力','回向':'迴向 懺悔 福報','业障':'業障 業力 因果','业力':'業力 因果 業障','因果':'因果 業力 福報','福报':'福報 因果 業力','习气':'習氣 習慣 壞習慣','习惯':'習慣 壞習慣 習氣',
-'开悟':'開悟 見性 因地','执着':'執著 放下 放不下','修行':'修行 學佛 習氣','学佛':'學佛 修行 念佛','咒':'咒語 大悲咒 往生咒','大悲咒':'大悲咒 咒語 念經',
-};
 const qaJSON=p=>fetch('qa/'+p,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()});
 function qaReady(){if(qaP)return qaP;
   qaP=qaJSON('guide-index.json').then(ix=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qa/guide-match.js';sc.onload=()=>{try{window.YDXMatch.load(ix);QX={ix,byId:{}};ix.docs.forEach(d=>QX.byId[d.id]=d);ok()}catch(e){no(e)}};sc.onerror=()=>no(new Error('js'));document.head.appendChild(sc)}));
   qaP.catch(()=>{qaOff=true;renderAsk()});return qaP}
 const shardCache={};
 const qaText=id=>{const m=/^qa(\d+)-/.exec(id);if(!m)return Promise.reject(0);const p=m[1];return(shardCache[p]=shardCache[p]||qaJSON('g/'+p+'.json').catch(e=>{delete shardCache[p];throw e})).then(j=>j[id])};
-const HARD=/痛不欲生|生不如死|了無生趣|了无生趣|不如死了|不想活|想死|輕生|轻生|自殺|自杀|尋死|寻死|活不下去|不想再活|結束生命|结束生命|了結自己|了结自己/;
+// safety: same rules as assets/guide.js (HARD_RE, SOFT_RE, medical). Judged on what the person typed, never on terms the matcher added.
+const HARD_RE=/痛不欲生|生不如死|了無生趣|了无生趣|不如死了|不想活|想死|輕生|轻生|自殺|自杀|尋死|寻死|活不下去|不想再活|結束生命|结束生命|了結自己|了结自己/,SOFT_RE=/撐不住|撑不住|活著好累|活着好累|好累|好想哭|想哭|憂鬱|忧郁|抑鬱|抑郁|絕望|绝望|痛苦|崩潰|崩溃|(走了|過世|过世|去世|離世|离世)[\s\S]*(難過|难过)|(難過|难过)[\s\S]*(走了|過世|过世|去世|離世|离世)|親人過世|亲人过世/;
 const SAFE_ID='qa13-m29',SAFE_LINE='如果你现在真的很难受，不要一个人撑着。先找身边信任的家人、朋友说说话；如果有伤害自己的念头，请联系你所在地的紧急求助电话或心理支持专线，或就近求医。',MED_LINE='身体不舒服时，请照常就医、遵照医嘱；这里的话是帮助你回头看自己的心。',CARE_LINE='其中有段话牵涉身体或生死：请照常就医，身边有人陪伴。';
 const SUI={'qa30-m2':1,'qa07-m3':1};
+const normQ=t=>{try{return window.YDXMatch.norm(t)}catch(e){return t}};
+function distress(t){t=String(t||'');const n=normQ(t);let lv=(HARD_RE.test(t)||HARD_RE.test(n))?2:((SOFT_RE.test(t)||SOFT_RE.test(n))?1:0);
+  if(!lv){try{if(window.YDXMatch.distress(t))lv=1}catch(e){}}return lv}
+const mentionsSuicide=d=>!!SUI[d.id]||/輕生|自殺|轻生|自杀/.test((d.bh||'')+(d.title||'')+JSON.stringify(d.q||[]));
+const medical=t=>{try{return!!window.YDXMatch.medical(String(t||''))}catch(e){return false}};
 const dTitle=d=>{const t=(d.q&&d.q[0]&&d.q[0][0])||d.fp||d.id;return t};
 const dSrc=d=>'师父・'+String(d.d||'').replace(/（.*?）/,'')+(d.tm?' '+d.tm:'')+'・问答库 '+(d.p||'');
 // browse: which topic each answer sits in (first tag; untagged ones go to the topic whose words they share most)
 const bgs=s=>{const o=[];String(s||'').split(/[^㐀-鿿]+/).forEach(g=>{for(let i=0;i<g.length-1;i++)o.push(g[i]+g[i+1])});return o};
-let QB=null,QK=null;
+let QB=null;
 function qaBrowse(){if(QB)return QB;const M=window.YDXMatch,ix=QX.ix,T=Object.keys(ix.topics),stop=new Set(ix.params.stop||[]),TV={},df={},L={},prim={};
   T.forEach(t=>{TV[t]=new Set(bgs(M.norm(ix.tagText[t]+' '+ix.topics[t])));L[t]=[]});
   const docs=ix.docs.filter(d=>d.k==='qa');
@@ -586,27 +573,40 @@ function qaBrowse(){if(QB)return QB;const M=window.YDXMatch,ix=QX.ix,T=Object.ke
   docs.forEach(d=>{prim[d.id]=(d.tg&&TV[d.tg[0]]&&d.tg[0])||near(bgs(M.norm((d.q||[]).map(x=>x[0]).join(' ')+' '+(d.bh||'')+' '+(d.kw||''))))});
   for(let i=docs.length-1;i>=0;i--)L[prim[docs[i].id]].push(docs[i].id); // newest first
   return QB={T,L,near};}
-function qaExpand(q){const M=window.YDXMatch;if(!QK)QK=Object.keys(QMAP).map(k=>[M.norm(k),QMAP[k]]);const f=M.norm(q),add=[];
-  QK.forEach(r=>{if(f.indexOf(r[0])!==-1)r[1].split(' ').forEach(w=>{if(add.indexOf(w)<0)add.push(w)})});return add}
 const tName=t=>QX.ix.topics[t];
 const backBar=(label,to)=>`<div class="qbar"><button class="back" data-back="${to}"><span aria-hidden="true">‹</span><span>${esc(label)}</span></button></div>`;
 const topRow=(t,n)=>`<button class="item trow" data-tp="${t}"><span class="t tn">${esc(tName(t))}</span>${n!=null?`<span class="tag">${n}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`;
 function qaGo(mode,o){Object.assign(qa,o||{},{mode});$('#main').scrollTop=0;renderAsk()}
-function qaHome(){$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qa.i=0;qaGo('home')}
+function qaHome(){$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qa.i=0;qa.path=[];qaGo('home')}
+// 一步一步找 tree: optional file (an installed v1.4 APK does not have it) -> the page then falls back to the closest topic
+let treeP=null;
+const qaTree=()=>treeP||(treeP=qaJSON('guide-tree.json').then(t=>t&&Array.isArray(t.o)&&t.o.length?t:null).catch(()=>null).then(t=>{if(!t)treeP=null;return t}));
+const plain=l=>String(l||'').replace(/^[①-⑨]\s*/,'');
+const treeWalk=p=>{let node=qa.tree,labels=[],leaf=null;for(let i=0;i<p.length;i++){const o=node&&node.o&&node.o[p[i]];if(!o)return null;labels.push(plain(o.l));if(o.n)node=o.n;else{leaf=o;break}}return node?{node,labels,leaf}:null};
+const noteOf=(t,r)=>distress(t)?'care':((r&&r.medical)||medical(t))?'med':'';
+// OTA onto an installed v1.4 APK: its bundled index lacks the plain rows for these words -> expand the old way (only when nothing was found; no change with the new index)
+const OLDMAP={'不开心':'煩惱 情緒','烦':'煩惱 心煩 煩躁','郁闷':'鬱悶 苦悶 情緒','迷茫':'煩惱 念頭 放不下'};
+function qaOldFallback(q,res){try{const M=window.YDXMatch;if(QX.ix.plain&&QX.ix.plain['不开心'])return res;const f=M.norm(q),add=[];
+  Object.keys(OLDMAP).forEach(k=>{if(f.indexOf(M.norm(k))!==-1)OLDMAP[k].split(' ').forEach(w=>{if(add.indexOf(w)<0)add.push(w)})});
+  if(!add.length)return res;const r2=M.search(q+' '+add.join(' '));return r2&&r2.status!=='none'?r2:res}catch(e){return res}}
+// the site's own flow (assets/guide.js ask()): matcher order, no re-ranking; max 8 (3 when HARD)
 function qaSearch(q){q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=q;qa.pick=false;qa.msg='';
-  qaReady().then(()=>{const M=window.YDXMatch,add=qaExpand(q),res=M.search(add.length?q+' '+add.join(' '):q),hard=HARD.test(q)||HARD.test(M.norm(q));
-    const okd=d=>d&&d.k==='qa'&&!(hard&&(SUI[d.id]||/輕生|自殺|轻生|自杀/.test((d.bh||'')+JSON.stringify(d.q||[]))));
-    let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(okd);
-    // everyday words: re-rank by how many mapped/typed terms sit in question (3), summary (2), keywords (1); matcher order breaks ties; library answers that carry the terms join the list
-    if(add.length){const tw=M.norm(q).split(/\s+/).filter(w=>w.length>1),T=add.concat(tw.filter(w=>add.indexOf(w)<0));
-      const sc=d=>{const a=(d.q||[]).map(x=>x[0]).join(' '),b=d.bh||'',c=d.kw||'';let s=0;T.forEach(w=>{if(a.indexOf(w)>=0)s+=3;if(b.indexOf(w)>=0)s+=2;if(c.indexOf(w)>=0)s+=1});return s};
-      const seen=new Set(ids.map(d=>d.id));
-      QX.ix.docs.forEach(d=>{if(!seen.has(d.id)&&okd(d)&&sc(d)>=3)ids.push(d)});
-      ids=ids.map((d,i)=>({d,i,s:sc(d)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.d)}
-    if(hard)ids=ids.slice(0,3);
-    qa.res=res;qa.items=ids.map(d=>d.id);qa.i=0;qa.safe=null;qa.add=add;qa.src='search';qa.topic=null;qa.mode='card';$('#main').scrollTop=0;
-    if((res.distress||hard)&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
-    renderAsk()}).catch(()=>{})}
+  qaReady().then(()=>{const M=window.YDXMatch,lv=distress(q),hard=lv===2;let res=M.search(q)||{status:'none',hits:[]};
+    if(res.status==='none'&&!lv)res=qaOldFallback(q,res);
+    let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(d=>d&&d.k==='qa'&&!(hard&&mentionsSuicide(d))&&!(lv&&d.id===SAFE_ID)).map(d=>d.id);
+    let st=res.status;if(st!=='none'&&!ids.length)st='none';
+    ids=st==='none'?[]:ids.slice(0,hard?3:8);
+    const fin=tree=>{qa.res=res;qa.st=st;qa.lv=lv;qa.noteS=noteOf(q,res);qa.tree=tree;qa.path=[];qa.items=ids;qa.i=0;qa.add=res.added||[];qa.src='search';qa.topic=null;qa.mode='card';$('#main').scrollTop=0;
+      if(lv&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
+      renderAsk()};
+    if(st==='none'&&!lv)qaTree().then(fin);else fin(qa.tree||null)}).catch(()=>{})}
+// tapping an option in 一步一步找: a deeper list, or a leaf = 师父's replies for that situation
+function qaSit(p){const w=treeWalk(p);if(!w)return;
+  if(!w.leaf){qaGo('sit',{path:p,items:[],src:'search'});return}
+  const lvT=distress(w.labels.join(' ')),ids=(w.leaf.ids||[]).filter(id=>QX.byId[id]&&QX.byId[id].k==='qa'&&!(lvT&&id===SAFE_ID));
+  if(lvT&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
+  qaGo('card',{path:p,items:ids,i:0,src:'tree',res:null,lvT,noteT:lvT?'care':medical(w.labels[w.labels.length-1])?'med':'',trail:w.labels})}
+const qaUp=p=>{if(p.length)qaGo('sit',{path:p,items:[],src:'search'});else qaGo('card',{path:[],items:[],i:0,src:'search'})};
 function askEnter(){qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}}
 function renderAsk(){
@@ -616,7 +616,9 @@ function renderAsk(){
   v.classList.toggle('br',!card);
   if(qaOff){v.innerHTML='<div class="empty">问一问只在 app 里能用</div>';return}
   const wire=()=>{document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qaGo('topic',{topic:b.dataset.tp,tscroll:0})});
-    document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.dataset.back==='topic'){qaGo('topic');$('#main').scrollTop=qa.tscroll}else qaHome()});
+    document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const k=b.dataset.back;if(k==='topic'){qaGo('topic');$('#main').scrollTop=qa.tscroll}else if(k==='sit')qaUp((qa.path||[]).slice(0,-1));else qaHome()});
+    document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>qaSit([+b.dataset.sit]));
+    document.querySelectorAll('[data-sit2]').forEach(b=>b.onclick=()=>qaSit((qa.path||[]).concat(+b.dataset.sit2)));
     document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{qa.tscroll=$('#main').scrollTop;const L=qaBrowse().L[qa.topic];qaGo('card',{items:L.slice(),i:L.indexOf(b.dataset.op),src:'topic',res:null,q:''})})};
   const starters=()=>`<div class="empty l3">这里只拿出师父说过的原话，不替师父回答。</div><div class="chips" style="flex-wrap:wrap;justify-content:center">${['家人不和，怎么修？','被欺负时该怎么办？','怎么解因地？'].map(x=>`<button class="chip" data-qs="${x}">${x}</button>`).join('')}</div>`;
   const wireQs=()=>document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{$('#qIn').value=b.dataset.qs;qaSearch(b.dataset.qs)});
@@ -627,15 +629,23 @@ function renderAsk(){
     wireQs();wire();return}
   if(qa.mode==='topic'){const B=qaBrowse(),L=B.L[qa.topic]||[];
     v.innerHTML=backBar('目录','home')+`<h2 class="qh">${esc(tName(qa.topic))}</h2><p class="sm" style="margin:0 0 0.25rem">${L.length} 则 · 新的在前</p><div class="card">${L.map(id=>`<button class="item trow" data-op="${id}"><span class="t qn">${esc(dTitle(QX.byId[id]))}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
+  if(qa.mode==='sit'){const w=treeWalk(qa.path||[]);if(!w||w.leaf){qaUp([]);return}
+    v.innerHTML=backBar(qa.path.length>1?w.labels[w.labels.length-2]:'换个情况','sit')+`<h2 class="qh">${esc(w.labels[w.labels.length-1])}</h2><p class="sm" style="margin:0 0 0.25rem">${esc(w.node.q||'哪一种比较像你？')}</p><div class="card">${(w.node.o||[]).map((o,j)=>`<button class="item trow" data-sit2="${j}"><span class="t tn">${esc(plain(o.l))}${o.s?`<br><span class="sm">${esc(o.s)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
   const hasRoot=S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt);
-  const res=qa.res||{},n=qa.items.length,st=res.status,care=!!res.distress||HARD.test(qa.q)||HARD.test(window.YDXMatch.norm(qa.q)),d=n?QX.byId[qa.items[qa.i]]:null;
-  let h=backBar(qa.src==='topic'?tName(qa.topic):'目录',qa.src==='topic'?'topic':'home');
-  if(care)h+=`<div class="qnote" role="note">${qa.safeTxt?`<q>${esc(qa.safeTxt.split('\n\n')[0])}</q><span class="sm">师父</span><br>`:''}${SAFE_LINE}</div>`;
-  else if(res.medical)h+=`<div class="qnote" role="note">${MED_LINE}</div>`;
-  if(!n){const B=qaBrowse(),near=B.near(bgs(window.YDXMatch.norm(qa.q)).concat(...(qa.add||[]).map(bgs)));
-    h+=care?'':`<div class="empty l3">没找到这句话。看看这个主题：</div><div class="card qfb">${topRow(near,B.L[near].length)}</div><div class="qfb"><button class="lnk" data-back="home">看全部目录</button></div>`}
+  const srch=qa.src==='search',tr=qa.src==='tree',n=qa.items.length,st=srch?qa.st:'found',care=srch?!!qa.lv:tr?!!qa.lvT:false,note=srch?qa.noteS:tr?qa.noteT:'',d=n?QX.byId[qa.items[qa.i]]:null;
+  let h=backBar(tr?(qa.trail.length>1?qa.trail[qa.trail.length-2]:'换个情况'):qa.src==='topic'?tName(qa.topic):'目录',tr?'sit':qa.src==='topic'?'topic':'home');
+  if(note==='care')h+=`<div class="qnote" role="note">${qa.safeTxt?`<q>${esc(qa.safeTxt.split('\n\n')[0])}</q><span class="sm">师父</span><br>`:''}${SAFE_LINE}</div>`;
+  else if(note==='med')h+=`<div class="qnote" role="note">${MED_LINE}</div>`;
+  if(!n){
+    if(tr)h+=`<div class="empty l3">这一步还没有放进师父的回复。</div>`;
+    else if(qa.lv===2)h+=`<div class="empty l3">听起来你现在很不容易。先照顾好自己。</div>`;
+    else{const B=qaBrowse(),near=B.near(bgs(window.YDXMatch.norm(qa.q)).concat(...(qa.add||[]).map(bgs))),fb=`<div class="card qfb">${topRow(near,B.L[near].length)}</div><div class="qfb"><button class="lnk" data-back="home">看全部目录</button></div>`;
+      if(qa.lv)h+=`<div class="empty l3">听起来你现在很不容易。先照顾好自己。也许这个主题用得上：</div>`+fb;
+      else if(qa.tree&&qa.tree.o)h+=`<div class="empty l3">没找到这句话。师父可能用别的话讲过，选一个最接近你的情况：</div><div class="card qnone">${qa.tree.o.map((o,i)=>`<button class="item trow" data-sit="${i}"><span class="t tn">${esc(plain(o.l))}${o.s?`<br><span class="sm">${esc(o.s)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><div class="empty l3">或者看这个主题：</div>`+fb;
+      else h+=`<div class="empty l3">没找到这句话。看看这个主题：</div>`+fb}}
   else{
-    h+=`<p class="qcap">${st==='found'||qa.src==='topic'?'师父的回答':'最接近的'} · ${n} 则</p><div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
+    h+=`<p class="qcap">${st==='found'||!srch?'师父的回答':'最接近的'} · ${n} 则${srch&&st==='maybe'?`<br>${qa.lv?'下面是师父说过、也许用得上的话。':'没有正好回答这题的话。下面几段字面上最接近，请自己判断。'}`:''}${srch&&qa.add.length?`<br>也一起找了：${esc(qa.add.slice(0,6).join('、'))}`:''}</p>`;
+    h+=`<div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
       <div class="qs">${esc(dSrc(d))}${d.ai?' · AI 贴文':''}<button class="lnk" id="qmore" hidden>展开全文</button></div>${d.care&&!care?`<div class="qs">${CARE_LINE}</div>`:''}
       <div class="qb"><button class="btn ghost s" id="qCopy">复制</button>${hasRoot?'<button class="btn s" id="qSave">存到根</button>':''}</div>
       <div id="qPick"></div>${(()=>{const rel=window.YDXMatch.related(d.id,3);return rel.length?`<div class="chips"><span class="lab">也可能有关</span>${rel.map(r=>`<button class="chip" data-rel="${r}">${esc(dTitle(QX.byId[r]).slice(0,14))}</button>`).join('')}</div>`:''})()}</div>
