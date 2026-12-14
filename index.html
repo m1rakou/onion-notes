@@ -21,7 +21,7 @@ header h1{font-size:0.875rem;flex:1;color:var(--mut)}
 .ib{border:0;background:transparent;color:var(--mut);border-radius:10px;min-width:44px;height:44px;font-size:0.875rem;padding:0 0.5rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .ib:hover{color:var(--ink)}
 main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:contain}
-.wrap{max-width:35rem;margin:auto;min-height:100%;display:flex;flex-direction:column}
+.wrap{max-width:35rem;margin:auto;min-height:100%;display:flex;flex-direction:column;position:relative}
 #v-today.on,#v-peel.on,#v-ask.on{display:flex;flex-direction:column;justify-content:flex-end;flex:1}
 .mut{color:var(--ink2);font-size:0.875rem}
 .sm{font-size:0.8125rem;color:var(--mut)}
@@ -34,7 +34,7 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 .btn.s{min-height:2.25rem;padding:0 0.875rem;font-size:0.875rem}
 .btn.s::after,.chip::after{content:"";position:absolute;left:0;right:0;top:-0.25rem;bottom:-0.25rem}
 :focus-visible{outline:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--mut)}
-.view{display:none;animation:in .15s ease-out}
+.view{display:none}
 .view.on{display:block}
 @keyframes in{from{opacity:0}}
 .empty{text-align:center;color:var(--mut);padding:2.5rem 0.5rem;font-size:0.9375rem;line-height:1.8}
@@ -159,6 +159,22 @@ html.lens .composer{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-c
 .qcard .chip{min-height:2rem;font-size:0.8125rem;color:var(--mut)}
 .qcard .lnk{border:0;background:none;color:var(--acc);font:inherit;font-size:0.75rem;padding:0 0.25rem;min-height:0}
 #c-ask.res input{color:var(--mut)}
+/* 問一問 browse: topic list, one topic, back bar */
+#v-ask.br{justify-content:flex-start}
+#v-ask.br>.empty{margin:0}
+#v-ask.on{justify-content:flex-start;padding-bottom:var(--dockh,8.75rem)}
+.qbar{display:flex;margin:0.125rem 0 0.25rem}
+.back{border:0;background:none;color:var(--ink2);font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0 0.75rem 0 0;display:inline-flex;align-items:center;gap:0.375rem;text-align:left;overflow-wrap:anywhere;cursor:pointer;border-radius:0.625rem}
+.back:hover{color:var(--ink)}
+.qh{font-size:1.125rem;font-weight:500;margin:0.25rem 0 0.125rem;overflow-wrap:anywhere}
+.trow{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:3rem}
+.trow:first-child{border-top:0}
+.trow .tn{font-size:1rem;overflow-wrap:anywhere}
+.trow .qn{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+.trow .tag{font-variant-numeric:tabular-nums}
+.chev{flex:none;color:var(--mut)}
+.qfb{margin:0.25rem 0 0.5rem}
+.qfb .lnk{border:0;background:none;color:var(--ink2);font:inherit;font-size:0.875rem;min-height:2.75rem;padding:0;text-decoration:underline;cursor:pointer}
 #v-today [data-peel]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);box-shadow:none}
 #v-today [data-peel]:hover{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
 .peelhead svg{width:3.5rem;height:3.5rem}
@@ -209,7 +225,12 @@ header{flex-wrap:wrap}
 #cThought,#cEvent{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
 /* active tab: pill covers icon + label; mic centred */
 nav button[data-v=today] b,nav button[data-v=today][aria-current=true] b{width:auto;margin:0 0 0.125rem;background:none}
-nav button[aria-current=true]{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+nav button[aria-current=true]{color:var(--acc)}
+nav button{position:relative;z-index:1;background:none}
+.pill{position:absolute;left:0;top:0;z-index:0;height:3.25rem;width:0;border-radius:0.875rem;background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none;will-change:transform,width}
+.pill.go{transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
+.view.out{position:absolute;left:0;right:0;pointer-events:none}
+.composer.out{display:block;position:fixed;margin:0;pointer-events:none}
 #cMic{display:inline-grid;place-items:center;padding:0;min-width:3.5rem}
 #cMic svg{display:block}
 </style>
@@ -254,7 +275,7 @@ nav button[aria-current=true]{background:color-mix(in srgb,var(--acc) 14%,transp
       <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
     </div>
   </div>
-  <nav>
+  <nav><i class="pill" aria-hidden="true"></i>
     <button data-v="ask"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.5V16h-2A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5z"/><path d="M10 9.4a2 2 0 1 1 2.8 1.8c-.5.3-.8.6-.8 1.2"/><path d="M12 13.9v.1"/></svg></b>问一问</button>
     <button data-v="peel"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.4 6 6.2 6 9.8a6 6 0 0 1-12 0c0-3.6 3-6.4 6-9.8z"/><path d="M12 8.5c1.6 2 2.6 3.6 2.6 5.2"/></svg></b>晚上剥</button>
     <button data-v="today" aria-current="true"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l.8-4L16 4.8a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.5 18.7z"/><path d="M14 7l3 3"/></svg></b>今天</button>
@@ -313,11 +334,42 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.ac
 document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
 const grow=ta=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
 
+// haptics: one helper. tap 16ms, save 30ms, root [24,60,36], warn [12,40,12]. Stays on under reduced motion; never on scroll or typing.
+const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
+function buzz(kind){try{if(navigator.vibrate)navigator.vibrate(BUZZ[kind]||BUZZ.tap)}catch(e){}}
+function buzzKind(b){if(b.id==='isRoot')return null;
+  if(b.id==='cSave'||b.id==='qCopy'||b.id==='qSave'||b.dataset.saveto)return 'save';
+  if(b.dataset.solve!=null)return b.dataset.armed?'root':'warn';
+  if(b.id==='bakLoad')return b.dataset.armed?'save':'warn';
+  if(b.dataset.same!=null&&b.matches('[data-same]'))return b.classList.contains('armed')?'root':'warn';
+  return 'tap'}
 // tabs
-function show(v){if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);tab=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+const EASE='cubic-bezier(.22,1,.36,1)',NAVS=[...document.querySelectorAll('nav button')].map(b=>b.dataset.v);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pillTo(go){const pl=document.querySelector('.pill'),b=document.querySelector('nav button[aria-current=true]');if(!pl||!b||!b.offsetWidth)return;
+  pl.classList.toggle('go',!!go&&!calm());pl.style.width=b.offsetWidth+'px';pl.style.height=b.offsetHeight+'px';pl.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`}
+function clearOut(){document.querySelectorAll('.view.out,.composer.out').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());const v=x.classList.contains('view');x.classList.remove('out');if(v)x.classList.remove('on');x.style.cssText=''});
+  document.querySelectorAll('.view,.composer').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}
+function show(v){if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);
+  const from=tab,go=!calm()&&from!==v&&document.getElementById('v-'+from),dir=NAVS.indexOf(v)>=NAVS.indexOf(from)?1:-1,main=$('#main');
+  let oldV=null,oldOp=1;const oldC=[...document.querySelectorAll('.composer.on')].map(c=>[c,c.getBoundingClientRect(),+getComputedStyle(c).opacity]);
+  if(go){oldV=document.getElementById('v-'+from);oldOp=+getComputedStyle(oldV).opacity}
+  clearOut();tab=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#c-today').classList.toggle('on',v==='today');$('#c-ask').classList.toggle('on',v==='ask'&&!qaOff);render();if(v==='ask')askEnter()}
+  $('#c-today').classList.toggle('on',v==='today');$('#c-ask').classList.toggle('on',v==='ask'&&!qaOff);render();if(v==='ask')askEnter();
+  pillTo(true);
+  if(!go||!oldV)return;
+  const nv=document.getElementById('v-'+v);
+  oldV.classList.add('on','out');oldV.style.top=main.scrollTop+'px';
+  oldV.animate([{opacity:oldOp},{opacity:0}],{duration:120,easing:'linear',fill:'forwards'}).onfinish=()=>{oldV.classList.remove('on','out');oldV.style.cssText='';oldV.getAnimations().forEach(a=>a.cancel())};
+  nv.animate([{opacity:0,transform:`translateX(${dir*1.5}rem)`},{opacity:1,transform:'translateX(0)'}],{duration:260,easing:EASE});
+  oldC.forEach(([c,r,o])=>{if(c.classList.contains('on'))return;
+    c.classList.add('out');c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+    c.animate([{opacity:o},{opacity:0}],{duration:160,easing:'linear',fill:'forwards'}).onfinish=()=>{c.classList.remove('out');c.style.cssText='';c.getAnimations().forEach(a=>a.cancel())}});
+  document.querySelectorAll('.composer.on').forEach(c=>{if(!oldC.some(o=>o[0]===c))c.animate([{opacity:0},{opacity:1}],{duration:160,easing:'linear'})})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+new ResizeObserver(()=>pillTo(false)).observe(document.querySelector('nav'));pillTo(false);
 const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
 
 // today composer
@@ -333,7 +385,7 @@ $('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
 $('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
   t.layers.push(v);save();$('#why').value='';grow($('#why'));render();toBottom()};
 // root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
-function spark(el){try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
+function spark(el){buzz('root');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   for(let i=0;i<10;i++){const d=document.createElement('i'),a=i/10*Math.PI*2,L=34+(i%2)*14;
     d.style.cssText=`position:fixed;left:${x-3}px;top:${y-3}px;width:6px;height:6px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:99`;
@@ -422,7 +474,36 @@ $('#bakLoad').onclick=()=>{const bl=$('#bakLoad');try{const raw=$('#bakText').va
 
 
 // ---- 問一問: offline, only 師父's own words. Files come from qa/ (served from the APK; absent on the public site).
-let askText=null,QX=null,qaP=null,qaOff=false,qa={q:'',items:[],i:0,res:null,pick:false,msg:'',safe:null};
+let askText=null,QX=null,qaP=null,qaOff=false,qa={q:'',items:[],i:0,res:null,pick:false,msg:'',safe:null,mode:'home',src:'',topic:null,add:[],tscroll:0};
+// everyday words (Simplified) -> terms the teacher's library uses (checked against the index in the tests)
+const QMAP={
+// feelings
+'不开心':'煩惱 情緒 難過','不高兴':'煩惱 情緒 難過','不快乐':'煩惱 情緒 難過','难过':'難過 傷心 悲傷','伤心':'傷心 難過 哀傷','心情不好':'情緒 煩惱 難過','情绪':'情緒 煩惱',
+'生气':'生氣 憤怒 情緒','愤怒':'憤怒 生氣','发火':'發脾氣 生氣 憤怒','发脾气':'發脾氣 生氣','脾气':'脾氣 發脾氣','火大':'生氣 憤怒',
+'烦':'煩惱 心煩 煩躁','心烦':'心煩 煩躁 煩惱','烦躁':'煩躁 心煩 煩惱','郁闷':'鬱悶 苦悶 情緒','焦虑':'焦慮 擔心 恐懼','担心':'擔心 焦慮','紧张':'焦慮 擔心 心慌','慌':'心慌 驚慌 恐慌',
+'害怕':'害怕 恐懼 好怕','怕':'害怕 恐懼 好怕','恐惧':'恐懼 害怕','委屈':'委屈 難過 情緒','后悔':'後悔 煩惱','嫉妒':'嫉妒 羨慕 比較','羡慕':'羨慕 嫉妒 比較','比较':'比較 羨慕 嫉妒',
+'失眠':'失眠 睡不著 睡眠 睡前','睡不着':'睡不著 失眠 睡不好 睡前','睡不好':'睡不好 失眠 睡眠 睡前','做梦':'做夢 夢境 夢到','噩梦':'惡夢 夢境 做夢','压力':'壓力 壓力大 擔心','压力大':'壓力大 壓力',
+'累':'疲憊 疲勞 勞累','好累':'疲憊 疲勞 勞累','心累':'心累 疲憊 勞累','疲惫':'疲憊 疲勞','想不开':'想不開 煩惱','想不通':'想不開 煩惱 放不下','放不下':'放不下 放下 執著','纠结':'煩惱 放不下 執著',
+'孤单':'情緒 難過 朋友','寂寞':'情緒 難過 朋友','孤独':'情緒 難過 朋友','抑郁':'憂鬱症 憂鬱','自卑':'比較 羨慕 煩惱','没信心':'比較 擔心 煩惱','迷茫':'煩惱 念頭 放不下','想哭':'想哭 難過 傷心',
+// relations
+'老公':'老公 先生 丈夫 夫妻吵架','老婆':'老婆 太太 妻子 夫妻吵架','丈夫':'丈夫 老公 先生','妻子':'妻子 老婆 太太','夫妻':'夫妻吵架 婚姻 吵架','婚姻':'婚姻 離婚 夫妻吵架',
+'孩子':'孩子 小孩 兒子 女兒','小孩':'小孩 孩子 兒子 女兒','儿子':'兒子 孩子 小孩','女儿':'女兒 孩子 小孩','叛逆':'叛逆 管教 孩子','管教':'管教 孩子 小孩',
+'父母':'父母 爸爸 媽媽','爸妈':'父母 爸爸 媽媽','爸爸':'爸爸 父母','妈妈':'媽媽 父母','婆婆':'婆婆 婆媳 媳婦','媳妇':'媳婦 婆媳 婆婆','公婆':'公婆 婆媳 婆婆',
+'同事':'同事 工作 小人','老板':'老闆 工作 同事','领导':'老闆 工作 同事','朋友':'朋友 欺負 小人','邻居':'朋友 吵架 欺負','家人':'家人 家庭 吵架','家庭':'家庭 家人 吵架',
+'吵架':'吵架 常吵 夫妻吵架','吵':'吵架 常吵','冷战':'冷戰 吵架 夫妻吵架','不理我':'冷戰 吵架 情緒','离婚':'離婚 婚姻 外遇','出轨':'外遇 婚姻 離婚','外遇':'外遇 婚姻 離婚',
+'分手':'分手 談戀愛 情緒','恋爱':'談戀愛 分手 情緒','被欺负':'被欺負 欺負 小人','欺负':'欺負 被欺負 小人','被骂':'被罵 罵人 欺負','小人':'小人 仇人 欺負','仇人':'仇人 小人 冤親債主',
+// body
+'生病':'生病 疾病 病痛','生病了':'生病 疾病 病痛','病':'疾病 生病 病痛','疾病':'疾病 生病 病痛','头痛':'頭痛 病痛 疾病','头疼':'頭痛 病痛 疾病','癌':'癌症 疾病 生病','癌症':'癌症 疾病 生病','身体':'身體 疾病 生病',
+// work and money
+'工作':'工作 失業 職業','失业':'失業 工作 負債','上班':'工作 同事 老闆','事业':'事業 工作 創業','创业':'創業 事業 生意','生意':'生意 創業 賺錢','客户':'生意 工作 賺錢',
+'钱':'錢 賺錢 缺錢','金钱':'錢 賺錢 缺錢','赚钱':'賺錢 缺錢 生意','没钱':'缺錢 負債 窮','缺钱':'缺錢 負債 窮','穷':'窮 缺錢 負債','亏钱':'吃虧 負債 缺錢','亏':'吃虧 負債 缺錢','赔钱':'吃虧 負債 缺錢',
+'债':'負債 欠錢 冤親債主','欠债':'負債 欠錢 冤親債主','负债':'負債 欠錢 缺錢','欠钱':'欠錢 負債','考试':'考試 學業','学业':'學業 考試','上学':'學業 考試 孩子',
+// practice
+'打坐':'打坐 靜坐 坐禪','静坐':'靜坐 打坐 坐禪','静不下来':'靜不下來 靜不下心 靜心','静不下心':'靜不下心 靜不下來 靜心','杂念':'念頭 靜不下來 靜心','走神':'念頭 靜不下來 靜心','念头':'念頭 靜不下來',
+'念经':'念經 誦經 讀經','诵经':'誦經 念經 讀經','读经':'讀經 念經 誦經','心经':'心經 念經 誦經','念佛':'念佛 阿彌陀佛 佛號','拜佛':'拜佛 念佛 佛堂','吃素':'吃素 修行','抄经':'抄經 念經 讀經',
+'忏悔':'懺悔 業障 業力','回向':'迴向 懺悔 福報','业障':'業障 業力 因果','业力':'業力 因果 業障','因果':'因果 業力 福報','福报':'福報 因果 業力','习气':'習氣 習慣 壞習慣','习惯':'習慣 壞習慣 習氣',
+'开悟':'開悟 見性 因地','执着':'執著 放下 放不下','修行':'修行 學佛 習氣','学佛':'學佛 修行 念佛','咒':'咒語 大悲咒 往生咒','大悲咒':'大悲咒 咒語 念經',
+};
 const qaJSON=p=>fetch('qa/'+p,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()});
 function qaReady(){if(qaP)return qaP;
   qaP=qaJSON('guide-index.json').then(ix=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qa/guide-match.js';sc.onload=()=>{try{window.YDXMatch.load(ix);QX={ix,byId:{}};ix.docs.forEach(d=>QX.byId[d.id]=d);ok()}catch(e){no(e)}};sc.onerror=()=>no(new Error('js'));document.head.appendChild(sc)}));
@@ -434,34 +515,72 @@ const SAFE_ID='qa13-m29',SAFE_LINE='如果你现在真的很难受，不要一�
 const SUI={'qa30-m2':1,'qa07-m3':1};
 const dTitle=d=>{const t=(d.q&&d.q[0]&&d.q[0][0])||d.fp||d.id;return t};
 const dSrc=d=>'师父・'+String(d.d||'').replace(/（.*?）/,'')+(d.tm?' '+d.tm:'')+'・问答库 '+(d.p||'');
-function qaSearch(q){q=q.trim();if(!q)return;qa.q=q;qa.pick=false;qa.msg='';
-  qaReady().then(()=>{const M=window.YDXMatch,res=M.search(q),hard=HARD.test(q)||HARD.test(M.norm(q));
-    let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(d=>d&&d.k==='qa'&&!(hard&&(SUI[d.id]||/輕生|自殺|轻生|自杀/.test((d.bh||'')+JSON.stringify(d.q||[])))));
+// browse: which topic each answer sits in (first tag; untagged ones go to the topic whose words they share most)
+const bgs=s=>{const o=[];String(s||'').split(/[^㐀-鿿]+/).forEach(g=>{for(let i=0;i<g.length-1;i++)o.push(g[i]+g[i+1])});return o};
+let QB=null,QK=null;
+function qaBrowse(){if(QB)return QB;const M=window.YDXMatch,ix=QX.ix,T=Object.keys(ix.topics),stop=new Set(ix.params.stop||[]),TV={},df={},L={},prim={};
+  T.forEach(t=>{TV[t]=new Set(bgs(M.norm(ix.tagText[t]+' '+ix.topics[t])));L[t]=[]});
+  const docs=ix.docs.filter(d=>d.k==='qa');
+  docs.forEach(d=>(d.tg||[]).forEach(t=>{if(TV[t])bgs(M.norm(d.kw||'')).forEach(b=>TV[t].add(b))}));
+  T.forEach(t=>TV[t].forEach(b=>df[b]=(df[b]||0)+1));
+  const near=list=>{const u=[...new Set(list)].filter(b=>!stop.has(b));let best=null,bs=0;T.forEach(t=>{let s=0;u.forEach(b=>{if(TV[t].has(b))s+=1/df[b]});s/=Math.sqrt(TV[t].size);if(s>bs){bs=s;best=t}});return best||'zhengfa'};
+  docs.forEach(d=>{prim[d.id]=(d.tg&&TV[d.tg[0]]&&d.tg[0])||near(bgs(M.norm((d.q||[]).map(x=>x[0]).join(' ')+' '+(d.bh||'')+' '+(d.kw||''))))});
+  for(let i=docs.length-1;i>=0;i--)L[prim[docs[i].id]].push(docs[i].id); // newest first
+  return QB={T,L,near};}
+function qaExpand(q){const M=window.YDXMatch;if(!QK)QK=Object.keys(QMAP).map(k=>[M.norm(k),QMAP[k]]);const f=M.norm(q),add=[];
+  QK.forEach(r=>{if(f.indexOf(r[0])!==-1)r[1].split(' ').forEach(w=>{if(add.indexOf(w)<0)add.push(w)})});return add}
+const tName=t=>QX.ix.topics[t];
+const backBar=(label,to)=>`<div class="qbar"><button class="back" data-back="${to}"><span aria-hidden="true">‹</span><span>${esc(label)}</span></button></div>`;
+const topRow=(t,n)=>`<button class="item trow" data-tp="${t}"><span class="t tn">${esc(tName(t))}</span>${n!=null?`<span class="tag">${n}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`;
+function qaGo(mode,o){Object.assign(qa,o||{},{mode});$('#main').scrollTop=0;renderAsk()}
+function qaHome(){$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qa.i=0;qaGo('home')}
+function qaSearch(q){q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=q;qa.pick=false;qa.msg='';
+  qaReady().then(()=>{const M=window.YDXMatch,add=qaExpand(q),res=M.search(add.length?q+' '+add.join(' '):q),hard=HARD.test(q)||HARD.test(M.norm(q));
+    const okd=d=>d&&d.k==='qa'&&!(hard&&(SUI[d.id]||/輕生|自殺|轻生|自杀/.test((d.bh||'')+JSON.stringify(d.q||[]))));
+    let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(okd);
+    // everyday words: re-rank by how many mapped/typed terms sit in question (3), summary (2), keywords (1); matcher order breaks ties; library answers that carry the terms join the list
+    if(add.length){const tw=M.norm(q).split(/\s+/).filter(w=>w.length>1),T=add.concat(tw.filter(w=>add.indexOf(w)<0));
+      const sc=d=>{const a=(d.q||[]).map(x=>x[0]).join(' '),b=d.bh||'',c=d.kw||'';let s=0;T.forEach(w=>{if(a.indexOf(w)>=0)s+=3;if(b.indexOf(w)>=0)s+=2;if(c.indexOf(w)>=0)s+=1});return s};
+      const seen=new Set(ids.map(d=>d.id));
+      QX.ix.docs.forEach(d=>{if(!seen.has(d.id)&&okd(d)&&sc(d)>=3)ids.push(d)});
+      ids=ids.map((d,i)=>({d,i,s:sc(d)})).sort((x,y)=>y.s-x.s||x.i-y.i).map(x=>x.d)}
     if(hard)ids=ids.slice(0,3);
-    qa.res=res;qa.items=ids.map(d=>d.id);qa.i=0;qa.safe=null;
+    qa.res=res;qa.items=ids.map(d=>d.id);qa.i=0;qa.safe=null;qa.add=add;qa.src='search';qa.topic=null;qa.mode='card';$('#main').scrollTop=0;
     if(res.distress&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
     renderAsk()}).catch(()=>{})}
 function askEnter(){qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}}
 function renderAsk(){
-  const v=$('#v-ask');
-  $('#qGo').classList.toggle('ghost',qa.items.length>0&&!qaOff);$('#c-ask').classList.toggle('res',qa.items.length>0);
+  const v=$('#v-ask'),card=qa.mode==='card'&&qa.items.length>0;
+  $('#qGo').classList.toggle('ghost',card&&!qaOff);$('#c-ask').classList.toggle('res',card);
   $('#c-ask').classList.toggle('on',tab==='ask'&&!qaOff);
+  v.classList.toggle('br',!card);
   if(qaOff){v.innerHTML='<div class="empty">问一问只在 app 里能用</div>';return}
-  if(!qa.q){v.innerHTML=`<div class="empty l3">这里只拿出师父说过的原话，不替师父回答。</div><div class="chips" style="flex-wrap:wrap;justify-content:center">${['家人不和，怎么修？','被欺负时该怎么办？','怎么解因地？'].map(x=>`<button class="chip" data-qs="${x}">${x}</button>`).join('')}</div>`;
-    document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{$('#qIn').value=b.dataset.qs;qaSearch(b.dataset.qs)});return}
+  const wire=()=>{document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qaGo('topic',{topic:b.dataset.tp,tscroll:0})});
+    document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.dataset.back==='topic'){qaGo('topic');$('#main').scrollTop=qa.tscroll}else qaHome()});
+    document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{qa.tscroll=$('#main').scrollTop;const L=qaBrowse().L[qa.topic];qaGo('card',{items:L.slice(),i:L.indexOf(b.dataset.op),src:'topic',res:null,q:''})})};
+  const starters=()=>`<div class="empty l3">这里只拿出师父说过的原话，不替师父回答。</div><div class="chips" style="flex-wrap:wrap;justify-content:center">${['家人不和，怎么修？','被欺负时该怎么办？','怎么解因地？'].map(x=>`<button class="chip" data-qs="${x}">${x}</button>`).join('')}</div>`;
+  const wireQs=()=>document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{$('#qIn').value=b.dataset.qs;qaSearch(b.dataset.qs)});
+  if(!QX){v.innerHTML=starters();wireQs();qaReady().then(()=>{if(tab==='ask')renderAsk()}).catch(()=>{});return}
+  if(qa.mode==='home'){const B=qaBrowse();
+    v.innerHTML=starters()+`
+    <p class="qcap">目录 · 按主题看</p><div class="card">${B.T.map(t=>topRow(t,B.L[t].length)).join('')}</div>`;
+    wireQs();wire();return}
+  if(qa.mode==='topic'){const B=qaBrowse(),L=B.L[qa.topic]||[];
+    v.innerHTML=backBar('目录','home')+`<h2 class="qh">${esc(tName(qa.topic))}</h2><p class="sm" style="margin:0 0 0.25rem">${L.length} 则 · 新的在前</p><div class="card">${L.map(id=>`<button class="item trow" data-op="${id}"><span class="t qn">${esc(dTitle(QX.byId[id]))}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
   const res=qa.res||{},n=qa.items.length,st=res.status,care=!!res.distress,d=n?QX.byId[qa.items[qa.i]]:null;
-  let h='';
+  let h=backBar(qa.src==='topic'?tName(qa.topic):'目录',qa.src==='topic'?'topic':'home');
   if(care)h+=`<div class="qnote" role="note">${qa.safeTxt?`<q>${esc(qa.safeTxt.split('\n\n')[0])}</q><span class="sm">师父</span><br>`:''}${SAFE_LINE}</div>`;
   else if(res.medical)h+=`<div class="qnote" role="note">${MED_LINE}</div>`;
-  if(!n){h+=`<div class="empty l3">${care?'':'没找到师父说过的相关原话。<br>换个说法再问一次。'}</div>`}
+  if(!n){const B=qaBrowse(),near=B.near(bgs(window.YDXMatch.norm(qa.q)).concat(...(qa.add||[]).map(bgs)));
+    h+=care?'':`<div class="empty l3">没找到这句话。看看这个主题：</div><div class="card qfb">${topRow(near,B.L[near].length)}</div><div class="qfb"><button class="lnk" data-back="home">看全部目录</button></div>`}
   else{
-    h+=`<p class="qcap">${st==='found'?'师父的回答':'最接近的'} · ${n} 则</p><div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
+    h+=`<p class="qcap">${st==='found'||qa.src==='topic'?'师父的回答':'最接近的'} · ${n} 则</p><div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
       <div class="qs">${esc(dSrc(d))}${d.ai?' · AI 贴文':''}<button class="lnk" id="qmore" hidden>展开全文</button></div>${d.care&&!care?`<div class="qs">${CARE_LINE}</div>`:''}
       <div class="qb"><button class="btn ghost s" id="qCopy">复制</button><button class="btn s" id="qSave">存到根</button></div>
       <div id="qPick"></div>${(()=>{const rel=window.YDXMatch.related(d.id,3);return rel.length?`<div class="chips"><span class="lab">也可能有关</span>${rel.map(r=>`<button class="chip" data-rel="${r}">${esc(dTitle(QX.byId[r]).slice(0,14))}</button>`).join('')}</div>`:''})()}</div>
       <div class="qpg"><button class="btn ghost s" data-qp="-1" ${qa.i?'':'disabled'}>‹ 上一则</button><span>${qa.i+1}/${n}</span><button class="btn ghost s" data-qp="1" ${qa.i<n-1?'':'disabled'}>下一则 ›</button></div>`}
-  v.innerHTML=h;
+  v.innerHTML=h;wire();
   if(!n)return;
   const qt=$('#qt');
   qaText(d.id).then(t=>{if(!qt.isConnected||qt.dataset.id!==d.id)return;qt.textContent=t||'';qt.__t=t||'';if(qt.scrollHeight>qt.clientHeight+2)$('#qmore').hidden=false}).catch(()=>{qt.textContent='这则读不出来。'});
@@ -534,7 +653,7 @@ render();
 }
 const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
 // motion for every button (ripple, buzz, flash, pop the changed item)
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;{const k=buzzKind(b);if(k)buzz(k)}
   const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),i=document.createElement('i');i.className='rpl';
   i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
