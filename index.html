@@ -108,6 +108,17 @@ dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
 [data-theme=dark] .tm .sun{opacity:1;transform:none}[data-theme=dark] .tm .moon{opacity:0;transform:rotate(90deg) scale(.5)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) .tm .sun{opacity:1;transform:none}html:not([data-theme=light]) .tm .moon{opacity:0;transform:rotate(90deg) scale(.5)}}
 #themeBtn{color:var(--acc)}
+/* motion for every button: press spring, ripple from the finger, pop on the thing it changed */
+button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s,box-shadow .2s,border-color .2s}
+button:active{transform:scale(.93)}
+.rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rpl .55s ease-out forwards;pointer-events:none}
+@keyframes rpl{to{transform:scale(2.4);opacity:0}}
+.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{40%{transform:scale(1.04)}}
+.chip[aria-pressed=true]{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+.flash{animation:flash .5s ease-out}
+@keyframes flash{30%{filter:brightness(1.25);transform:scale(1.06)}}
+[data-theme=dark] .btn:not(.ghost):not(.okb){color:#0f1f19}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .btn:not(.ghost):not(.okb){color:#0f1f19}}
 </style>
 </head>
 <body>
@@ -155,10 +166,16 @@ dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
 </div>
 
 <dialog id="dBak">
-  <h2 style="font-size:18px">备份 / 还原</h2>
-  <p class="mut">笔记只存在这台手机里。删 app 会一起删掉。常复制这段文字，存到 WhatsApp 给自己。</p>
-  <textarea id="bakText" style="min-height:140px;font-size:12px;border-radius:12px"></textarea>
-  <div class="row"><button class="btn ghost" id="bakClose">关闭</button><button class="btn ghost" id="bakLoad">用上面文字还原</button><button class="btn" id="bakCopy">复制</button></div>
+  <div style="display:flex;align-items:center"><h2 style="font-size:18px;flex:1">备份</h2><button class="ib" id="bakClose" aria-label="关闭">✕</button></div>
+  <p class="mut" style="margin:6px 0 2px">笔记只存在这台手机里。删 app 或换手机，笔记就没了。</p>
+  <div class="card" style="margin:10px 0;text-align:center"><div class="big" id="bakCount">0</div><div class="sm" id="bakSub">个念头</div></div>
+  <ol class="mut" style="margin:0 0 12px;padding-left:20px;font-size:14px"><li>按「复制备份」</li><li>打开 WhatsApp，贴给自己，发送</li></ol>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="bakCopy">复制备份</button></div>
+  <details id="bakRestore" style="margin-top:14px"><summary class="mut" style="font-size:14px">换手机或重装后：还原备份</summary>
+    <p class="mut" style="font-size:13px;margin:8px 0">在 WhatsApp 长按之前发的备份 → 复制 → 贴在下面。</p>
+    <textarea id="bakText" rows="3" placeholder="贴在这里" style="font-size:12px;border-radius:12px"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="bakLoad">还原</button></div>
+  </details>
 </dialog>
 
 <script>
@@ -289,16 +306,25 @@ function render(){
 $('#why').addEventListener('input',()=>{$('#isRoot').style.display=(cur()&&cur().layers.length)||$('#why').value.trim()?'':'none'});
 
 // backup
-$('#backupBtn').onclick=()=>{$('#bakText').value=JSON.stringify(S);$('#dBak').showModal()};
+const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSON.stringify(S);
+$('#backupBtn').onclick=()=>{const n=S.thoughts.length,r=S.thoughts.filter(x=>x.rootAt&&!x.sameAs).length;$('#bakCount').textContent=n;$('#bakSub').textContent=`个念头 · ${r} 个根`;$('#bakCopy').textContent='复制备份';$('#bakText').value='';$('#bakLoad').textContent='还原';$('#bakRestore').open=false;$('#dBak').showModal()};
 $('#bakClose').onclick=()=>$('#dBak').close();
-$('#bakCopy').onclick=async()=>{const ta=$('#bakText');ta.select();try{await navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand('copy')}$('#bakCopy').textContent='已复制'};
-$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');try{const d=JSON.parse($('#bakText').value);if(!Array.isArray(d.thoughts))throw 0;
-  if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent='会取代现有笔记，再按一次';return}
-  delete bl.dataset.armed;bl.textContent='用上面文字还原';S=Object.assign({thoughts:[],morning:{}},d);save();$('#dBak').close();render()}catch(e){bl.textContent='这段文字不是备份格式'}};
+$('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}$('#bakCopy').textContent='✓ 已复制，去 WhatsApp 贴上'};
+$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');try{const raw=$('#bakText').value,i=raw.indexOf('{');const d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;
+  if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
+  delete bl.dataset.armed;bl.textContent='还原';S=Object.assign({thoughts:[],morning:{}},d);save();$('#dBak').close();render()}catch(e){bl.textContent='这不是备份，请再复制一次'}};
 
 render();
 }
 const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
+// motion for every button (ripple, buzz, flash, pop the changed item)
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),i=document.createElement('i');i.className='rpl';
+  i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id)setTimeout(()=>{const n=document.getElementById(b.id);if(n){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}},0);
+  const a=[...b.attributes].find(x=>x.name.startsWith('data-')&&x.name!=='data-armed'&&x.name!=='data-txt');
+  if(a)setTimeout(()=>{const n=document.querySelector(`[${a.name}="${CSS.escape(a.value)}"]`);const t=n&&(n.closest('.hero,.item,.card')||n);if(t){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}},0)});
 </script>
 </body>
 </html>
