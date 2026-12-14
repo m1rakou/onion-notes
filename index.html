@@ -129,6 +129,16 @@ button:active{transform:scale(.97)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){--glass:rgb(42 42 40/58%);--gedge:rgb(255 255 255/8%)}}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
 nav,.composer{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--shd),inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--gedge)}}
+/* ported from React Bits GlassSurface (MIT + Commons Clause): lens edge, sheen, rim */
+:root{--sheen:rgb(255 255 255/.55);--sheen2:rgb(255 255 255/.22);--rimA:rgb(255 255 255/.95);--rimB:rgb(255 255 255/.15);--sx:0%}
+[data-theme=dark]{--sheen:rgb(255 255 255/.12);--sheen2:rgb(255 255 255/.04);--rimA:rgb(255 255 255/.38);--rimB:rgb(255 255 255/.03)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--sheen:rgb(255 255 255/.12);--sheen2:rgb(255 255 255/.04);--rimA:rgb(255 255 255/.38);--rimB:rgb(255 255 255/.03)}}
+nav,.composer{position:relative;isolation:isolate}
+nav::before,.composer::before,nav::after,.composer::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+nav::before,.composer::before{background:linear-gradient(125deg,var(--sheen) calc(var(--sx) - 10%),transparent calc(var(--sx) + 30%),transparent calc(var(--sx) + 55%),var(--sheen2) calc(var(--sx) + 110%))}
+nav::after,.composer::after{padding:1.2px;background:linear-gradient(150deg,var(--rimA),var(--rimB) 40%,var(--rimB) 62%,var(--rimA));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.lens nav{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-nav);backdrop-filter:blur(10px) saturate(1.6) url(#lens-nav)}
+html.lens .composer{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-comp);backdrop-filter:blur(10px) saturate(1.6) url(#lens-comp)}
 </style>
 </head>
 <body>
@@ -335,6 +345,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id)setTimeout(()=>{const n=document.getElementById(b.id);if(n){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}},0);
   const a=[...b.attributes].find(x=>x.name.startsWith('data-')&&x.name!=='data-armed'&&x.name!=='data-txt');
   if(a)setTimeout(()=>{const n=document.querySelector(`[${a.name}="${CSS.escape(a.value)}"]`);const t=n&&(n.closest('.hero,.item,.card')||n);if(t){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}},0)});
+// lens edge (ported from React Bits GlassSurface, SVG mode): displacement map bends the backdrop near the rim
+(()=>{const NS='http://www.w3.org/2000/svg';
+  if(!CSS.supports('backdrop-filter','url(#x)')&&!CSS.supports('-webkit-backdrop-filter','url(#x)'))return;
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';svg.setAttribute('aria-hidden','true');document.body.appendChild(svg);
+  const mk=(id,el)=>{const f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('color-interpolation-filters','sRGB');f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');
+    f.innerHTML='<feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>'+
+      [['R','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0',0],['G','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0',4],['B','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0',8]]
+      .map(([c,m,o])=>`<feDisplacementMap in="SourceGraphic" in2="map" scale="${-34+o}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" type="matrix" values="${m}" result="${c}"/>`).join('')+
+      '<feBlend in="R" in2="G" mode="screen" result="rg"/><feBlend in="rg" in2="B" mode="screen"/>';
+    svg.appendChild(f);const img=f.querySelector('feImage');
+    const draw=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,e=Math.min(w,h)*.16;
+      const m=`<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient><linearGradient id="b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="${e*.45}"/></filter></defs><rect width="${w}" height="${h}" fill="black"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#r)"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#b)" style="mix-blend-mode:difference"/><rect x="${e}" y="${e}" width="${w-2*e}" height="${h-2*e}" rx="${Math.max(r-e,2)}" fill="hsl(0 0% 50% / .96)" filter="url(#s)"/></svg>`;
+      img.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(m))};
+    draw();new ResizeObserver(draw).observe(el)};
+  mk('lens-nav',document.querySelector('nav'));mk('lens-comp',document.querySelector('.composer'));document.documentElement.classList.add('lens')})();
+// shine drifts with scroll (calm; off for reduced motion)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let q=0;addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.documentElement.style.setProperty('--sx',(scrollY/8%60)+'%')})},{passive:true})}
 </script>
 </body>
 </html>
