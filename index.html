@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>念头剥洋葱</title>
+<meta name="claude:search" content="A phone practice journal: jot down a passing thought on the go, peel it layer by layer at night by asking why until the root shows, then track roots over weeks and mark them solved. Warm ivory and terracotta, onion-ring graphic, chat-style input docked at the bottom, bottom tabs.">
+<style>
+:root{--bg:#fcfcfb;--bar:#f9f9f7;--card:#fff;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;--line:hsl(60 3% 6% / 10%);--line2:hsl(60 3% 6% / 18%);--acc:#c6613f;--acch:#cc5a36;--acc2:#fbf3ef;--ok:#5b7f5a;--ok2:#e9f0e8;--sh:0 1px 2px 0 rgb(11 11 11/6%),0 2px 8px 0 rgb(11 11 11/8%);--shc:0 4px 20px rgba(0,0,0,.035)}
+[data-theme=dark]{--bg:#1e1e1d;--bar:#20201f;--card:#2c2c2a;--ink:#f0efec;--ink2:#c3c2b7;--mut:#898781;--line:hsl(60 3% 100% / 10%);--line2:hsl(60 3% 100% / 18%);--acc:#d97757;--acch:#e3866a;--acc2:#2d1006;--ok:#8fb38d;--ok2:#22301f;--sh:0 1px 2px 0 rgb(0 0 0/30%),0 2px 8px 0 rgb(0 0 0/25%);--shc:0 4px 20px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#1e1e1d;--bar:#20201f;--card:#2c2c2a;--ink:#f0efec;--ink2:#c3c2b7;--mut:#898781;--line:hsl(60 3% 100% / 10%);--line2:hsl(60 3% 100% / 18%);--acc:#d97757;--acch:#e3866a;--acc2:#2d1006;--ok:#8fb38d;--ok2:#22301f;--sh:0 1px 2px 0 rgb(0 0 0/30%),0 2px 8px 0 rgb(0 0 0/25%);--shc:0 4px 20px rgba(0,0,0,.25)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,"PingFang SC","Noto Sans SC",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+h1,h2{font-family:"Source Serif 4","Noto Serif SC",Georgia,serif;font-weight:600;margin:0}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px 8px;background:var(--bar);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;flex:1}
+.ib{border:0;box-shadow:0 0 0 1px var(--line);background:var(--card);color:var(--ink2);border-radius:8px;min-width:44px;height:40px;font-size:14px;padding:0 12px}
+main{flex:1;overflow-y:auto;padding:4px 16px 12px;overscroll-behavior:contain}
+.wrap{max-width:560px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+/* today + peel content sits at the bottom, next to the thumb */
+#v-today.on,#v-peel.on{display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.mut{color:var(--ink2);font-size:14px}
+.sm{font-size:12px;color:var(--mut)}
+.btn{border:0;border-radius:8px;min-height:44px;padding:0 18px;font:inherit;font-weight:600;background:var(--acc);color:#fff;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.btn:hover{background:var(--acch)}.btn.ghost:hover{background:var(--acc2)}
+.btn:active,.ib:active{transform:scale(.96)}
+:focus-visible{outline:0;box-shadow:inset 0 0 0 1px var(--bg),0 0 0 1.5px var(--acc),0 0 6px 1px rgba(217,119,87,.25)}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.okb{background:var(--ok)}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px}
+.view{display:none;animation:in .28s cubic-bezier(.2,.9,.3,1.1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+
+/* rank 1: the one thing per tab */
+.hero{background:var(--card);border:0;box-shadow:0 0 0 1.5px var(--acc),var(--sh);border-radius:12px;padding:14px 16px;margin:10px 0}
+.hero .k{font-size:13px;color:var(--acc);font-weight:600}
+.hero .v{font-family:"Noto Serif SC","Source Serif 4",serif;font-size:22px;line-height:1.35;font-weight:600;margin:4px 0}
+/* rank 2 */
+.card{background:var(--card);border:0;box-shadow:0 0 0 1px var(--line),var(--sh);border-radius:10px;padding:12px 14px;margin:10px 0}
+/* rank 3 */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1}
+.tag{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--ok2);color:var(--ok);white-space:nowrap}
+
+.layer{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}
+.layer .n{font-size:12px;color:var(--mut)}
+.layer.last{border-color:var(--acc)}
+.layer.last .n{color:var(--acc)}
+.peelhead{display:flex;align-items:center;gap:10px}
+.peelhead .t{flex:1}
+
+.stats{display:flex;gap:8px}
+.stats>div{flex:1;text-align:center}
+.big{font-size:26px;font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+blockquote{margin:0;border-left:2px solid var(--line);padding:0 0 0 10px;font-size:14px;color:var(--mut)}
+
+/* thumb zone: composer + tabs docked at the bottom */
+.dock{background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.composer{display:none;padding:8px 12px 6px;max-width:560px;margin:auto}
+.composer.on{display:block}
+.composer .q{font-size:13px;color:var(--acc);font-weight:600;margin:0 2px 6px}
+.crow{display:flex;gap:8px;align-items:flex-end}
+textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:0;box-shadow:var(--shc),inset 0 0 0 1px var(--line);border-radius:12px;padding:10px 14px}
+textarea{resize:none;min-height:44px;max-height:132px;line-height:1.45;display:block}
+textarea:focus,input:focus{outline:0;box-shadow:0 4px 24px rgba(0,0,0,.08),inset 0 0 0 1px var(--line2),0 0 0 1px var(--line2)}
+.crow textarea{flex:1;width:auto}
+.crow .acts{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.crow>.btn{flex:none}
+.evt{margin-bottom:6px;display:none}
+.evt.on{display:block}
+nav{display:flex;padding:4px 8px 6px;max-width:560px;margin:auto}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:4px 0 6px;margin:0 4px;border-radius:10px;transition:background .25s,color .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+nav button b{display:block;font-size:20px;line-height:1.25;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+nav button[aria-current=true]{color:var(--acc);font-weight:700;background:var(--acc2);transform:translateY(-2px)}
+nav button[aria-current=true] b{transform:scale(1.15)}
+body.typing nav{display:none}
+
+dialog{border:0;border-radius:20px 20px 0 0;width:100%;max-width:560px;margin:auto auto 0;background:var(--card);color:var(--ink);padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>念头剥洋葱</h1>
+  <button class="ib" id="themeBtn" aria-label="切换深浅色">◐</button>
+  <button class="ib" id="backupBtn">备份</button>
+</header>
+
+<main id="main"><div class="wrap">
+  <section class="view" id="v-peel"></section>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-roots"></section>
+</div></main>
+
+<div class="dock">
+  <!-- 今天: quick capture -->
+  <div class="composer on" id="c-today">
+    <div class="chips" style="padding-top:0">
+      <button class="chip" id="modeThought" aria-pressed="true">✍️ 记念头</button>
+      <button class="chip" id="modeMorning" aria-pressed="false">☀️ 早上一想</button>
+      <button class="chip" id="evtToggle" aria-pressed="false">＋ 发生什么事</button>
+    </div>
+    <input class="evt" id="cEvent" placeholder="发生什么事（可不写）例：客户说要再考虑">
+    <div class="crow">
+      <textarea id="cThought" rows="1" placeholder="心里一动？马上记下这个念头"></textarea>
+      <button class="btn" id="cSave">记下</button>
+    </div>
+  </div>
+  <!-- 晚上剥: answer why -->
+  <div class="composer" id="c-peel">
+    <div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div>
+    <div class="crow">
+      <textarea id="why" rows="1" placeholder="老实写，不用写得好看"></textarea>
+      <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
+    </div>
+  </div>
+  <nav>
+    <button data-v="peel"><b>🧅</b>晚上剥</button>
+    <button data-v="today" aria-current="true"><b>☀️</b>今天</button>
+    <button data-v="roots"><b>🌱</b>根</button>
+  </nav>
+</div>
+
+<dialog id="dBak">
+  <h2 style="font-size:18px">备份 / 还原</h2>
+  <p class="mut">笔记只存在这台手机里。删 app 会一起删掉。常复制这段文字，存到 WhatsApp 给自己。</p>
+  <textarea id="bakText" style="min-height:140px;font-size:12px;border-radius:12px"></textarea>
+  <div class="row"><button class="btn ghost" id="bakClose">关闭</button><button class="btn ghost" id="bakLoad">用上面文字还原</button><button class="btn" id="bakCopy">复制</button></div>
+</dialog>
+
+<script>
+{
+const KEY='onion-journal-v1';
+let S={thoughts:[],morning:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){document.title='⚠ 存不进去'}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const today=()=>day(Date.now());
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const wkStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
+let tab='today',peelId=null,mode='thought';
+
+// theme
+const applyTheme=t=>{document.documentElement.dataset.theme=t||''};
+try{applyTheme(localStorage.getItem('onion-theme'))}catch(e){}
+$('#themeBtn').onclick=()=>{const dark=matchMedia('(prefers-color-scheme:dark)').matches;const cur=document.documentElement.dataset.theme||(dark?'dark':'light');const n=cur==='dark'?'light':'dark';applyTheme(n);try{localStorage.setItem('onion-theme',n)}catch(e){}};
+
+// auto-grow inputs; hide tabs while typing so the keyboard has room
+document.querySelectorAll('.composer textarea').forEach(ta=>{
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,132)+'px'});
+});
+const isField=el=>el&&el.matches&&el.matches('.dock textarea,.dock input');
+document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing')},50));
+// keep the keyboard up when tapping dock buttons, so the layout never jumps under the thumb
+document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
+const grow=ta=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,132)+'px'};
+
+// tabs
+function show(v){tab=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  $('#c-today').classList.toggle('on',v==='today');render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
+
+// today composer
+function setMode(m){mode=m;$('#modeThought').setAttribute('aria-pressed',m==='thought');$('#modeMorning').setAttribute('aria-pressed',m==='morning');
+  $('#evtToggle').style.display=m==='thought'?'':'none';if(m==='morning')$('#cEvent').classList.remove('on');
+  const ta=$('#cThought');ta.placeholder=m==='morning'?'今天第一件让我心里一动的事，可能会是什么？':'心里一动？马上记下这个念头';
+  ta.value=m==='morning'?(S.morning[today()]||''):'';grow(ta);$('#cSave').textContent=m==='morning'?'存好':'记下'}
+$('#modeThought').onclick=()=>setMode('thought');
+$('#modeMorning').onclick=()=>setMode('morning');
+$('#evtToggle').onclick=()=>{const on=$('#cEvent').classList.toggle('on');$('#evtToggle').setAttribute('aria-pressed',on);if(on)$('#cEvent').focus()};
+$('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
+  if(mode==='morning'){S.morning[today()]=th;save();ta.blur();render();return}
+  if(!th){ta.focus();return}
+  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:$('#cEvent').value.trim(),thought:th,layers:[],rootAt:null});save();
+  ta.value='';$('#cEvent').value='';$('#cEvent').classList.remove('on');$('#evtToggle').setAttribute('aria-pressed',false);grow(ta);render();toBottom()};
+
+// peel composer
+$('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
+  t.layers.push(v);save();$('#why').value='';grow($('#why'));render();toBottom()};
+$('#isRoot').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();if(v)t.layers.push(v);
+  if(!t.layers.length){$('#why').focus();return}
+  t.rootAt=Date.now();save();$('#why').value='';grow($('#why'));$('#why').blur();peelId=null;show('roots')};
+const cur=()=>{const open=S.thoughts.filter(t=>!t.rootAt);return open.find(x=>x.id===peelId)||open[0]};
+
+function onionSvg(n){let s='';const R=26;for(let i=0;i<=n;i++){const r=R-i*(R-5)/Math.max(n,1);s+=`<circle cx="28" cy="28" r="${Math.max(r,4)}" fill="${i%2?'var(--acc2)':'var(--card)'}" stroke="var(--acc)" stroke-width="1.2"/>`}return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`}
+
+function render(){
+  // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 2 = morning line; rank 3 = date
+  const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
+  const mo=S.morning[today()];
+  const d=new Date();
+  $('#v-today').innerHTML=`<p class="sm" style="margin:6px 2px 0">${d.getMonth()+1}月${d.getDate()}日 · 今天记了 ${td.length} 个念头</p>
+    ${mo?`<div class="card" style="padding:8px 14px"><span class="sm">☀️ 早上一想</span><div>${esc(mo)}</div></div>`:''}
+    ${td.length?`<div class="card">${td.map(t=>`<div class="item"><div class="t"><div style="font-weight:600">${esc(t.thought)}</div>${t.event?`<div class="mut">${esc(t.event)}</div>`:''}<div class="sm">${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${t.id}">🧅 剥</button>`}</div>`).join('')}</div>`
+      :'<div class="empty">遇事心里一动，就在下面打字记下。<br>晚上再一个人慢慢剥。</div>'}`;
+  document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
+
+  // ---- 晚上剥: rank 1 = the layer chain + question in the dock; rank 2 = onion count; rank 3 = other open thoughts
+  const open=S.thoughts.filter(t=>!t.rootAt);const t=cur();
+  $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
+  if(!t){$('#v-peel').innerHTML='<div class="empty">没有待剥的念头。<br>白天先在「今天」记几个。</div>'}
+  else{peelId=t.id;const n=t.layers.length;
+    $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
+    $('#isRoot').style.display=n||$('#why').value.trim()?'':'none';
+    $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${o.id}" aria-pressed="${o.id===t.id}">${esc(o.thought.slice(0,8))}${o.thought.length>8?'…':''}</button>`).join('')}</div>`:''}
+      <div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div><div class="v">${esc(t.thought)}</div>${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
+      ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div>${esc(l)}</div>`).join('')}
+      <div class="sm" style="text-align:right">已剥 ${n} 层</div></div>`;
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';render()});
+  }
+
+  // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
+  const roots=S.thoughts.filter(x=>x.rootAt);const y=new Date().getFullYear();
+  const yr=roots.filter(x=>new Date(x.rootAt).getFullYear()===y).length;
+  const solved=roots.filter(x=>x.solvedAt).length;
+  roots.sort((a,b)=>(!!a.solvedAt-!!b.solvedAt)||((b.again||[]).length-(a.again||[]).length)||(b.rootAt-a.rootAt));
+  const top=roots.find(x=>!x.solvedAt);const rest=roots.filter(x=>x!==top);
+  const rootTxt=x=>esc(x.layers[x.layers.length-1]||x.thought);
+  const acts=x=>`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost s" data-again="${x.id}">又遇到</button><button class="btn okb s" data-solve="${x.id}">解了</button></div>`;
+  $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">🌱 最常回来的根${(top.again||[]).length?` · 又遇到 ${(top.again||[]).length} 次`:''}</div>
+      <div class="item" style="border:0;padding:0"><div class="t"><div class="v">${rootTxt(top)}</div><div class="mut">起于：${esc(top.thought)} · 剥 ${top.layers.length} 层</div></div>${acts(top)}</div></div>`
+      :`<div class="empty">${roots.length?'所有根都解了 🌿':'还没挖到根。晚上剥到底，按「这就是根」。'}</div>`}
+    <div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年（目标 50+）</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div>
+      <div class="bar"><i style="width:${Math.min(100,yr*2)}%"></i></div><div class="sm" style="text-align:right">离 50 个还差 ${Math.max(0,50-yr)}</div></div>
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.55':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(x.thought)}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div></div>${x.solvedAt?'<span class="tag">已解</span>':acts(x)}</div>`}).join('')}</div>`:''}
+    <blockquote>口袋放小筆記本！臨事應緣時，如果有看到『起心動念』立即紀錄下來，事後一個人時，好好『解心』、『解因地』。<br><span class="sm">師父原話 · qa32-m6 · 115.10.1</span></blockquote>`;
+  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);(x.again=x.again||[]).push(Date.now());save();render()});
+  // two-tap confirm: confirm() is blocked in some viewers
+  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){S.thoughts.find(q=>q.id===b.dataset.solve).solvedAt=Date.now();save();render()}else{b.dataset.armed=1;b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
+}
+$('#why').addEventListener('input',()=>{$('#isRoot').style.display=(cur()&&cur().layers.length)||$('#why').value.trim()?'':'none'});
+
+// backup
+$('#backupBtn').onclick=()=>{$('#bakText').value=JSON.stringify(S);$('#dBak').showModal()};
+$('#bakClose').onclick=()=>$('#dBak').close();
+$('#bakCopy').onclick=async()=>{const ta=$('#bakText');ta.select();try{await navigator.clipboard.writeText(ta.value)}catch(e){document.execCommand('copy')}$('#bakCopy').textContent='已复制'};
+$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');try{const d=JSON.parse($('#bakText').value);if(!Array.isArray(d.thoughts))throw 0;
+  if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent='会取代现有笔记，再按一次';return}
+  delete bl.dataset.armed;bl.textContent='用上面文字还原';S=Object.assign({thoughts:[],morning:{}},d);save();$('#dBak').close();render()}catch(e){bl.textContent='这段文字不是备份格式'}};
+
+render();
+}
+</script>
+</body>
+</html>
