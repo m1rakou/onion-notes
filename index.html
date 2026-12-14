@@ -43,6 +43,7 @@ main{flex:1;overflow-y:auto;padding:4px 16px 12px;overscroll-behavior:contain}
 /* rank 3 */
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:14px}
+.same:empty{display:none}.same .lab{flex:none;font-size:13px;color:var(--mut);align-self:center}.chip.armed{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
 
 .item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -123,6 +124,7 @@ dialog[open]{animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
   <!-- 晚上剥: answer why -->
   <div class="composer" id="c-peel">
     <div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div>
+    <div class="chips same" id="same"></div>
     <div class="crow">
       <textarea id="why" rows="1" placeholder="老实写，不用写得好看"></textarea>
       <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
@@ -232,10 +234,18 @@ function render(){
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div>${esc(l)}</div>`).join('')}
       <div class="sm" style="text-align:right">已剥 ${n} 层</div></div>`;
     document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';render()});
+    // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
+    const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt).sort((a,b)=>(b.again||[]).length-(a.again||[]).length);
+    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||x.thought;return `<button class="chip" data-same="${x.id}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join(''):'';
+    document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{
+      if(!b.classList.contains('armed')){document.querySelectorAll('[data-same].armed').forEach(o=>{o.classList.remove('armed');o.textContent=o.dataset.txt});b.dataset.txt=b.textContent;b.classList.add('armed');b.textContent='确定一样？';return}
+      const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();if(v)t.layers.push(v);
+      t.sameAs=r.id;t.rootAt=Date.now();(r.again=r.again||[]).push(Date.now());save();spark(b);
+      $('#why').value='';grow($('#why'));$('#why').blur();peelId=null;show('roots')});
   }
 
   // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
-  const roots=S.thoughts.filter(x=>x.rootAt);const y=new Date().getFullYear();
+  const roots=S.thoughts.filter(x=>x.rootAt&&!x.sameAs);const linked=x=>S.thoughts.filter(q=>q.sameAs===x.id).length;const y=new Date().getFullYear();
   const yr=roots.filter(x=>new Date(x.rootAt).getFullYear()===y).length;
   const solved=roots.filter(x=>x.solvedAt).length;
   roots.sort((a,b)=>(!!a.solvedAt-!!b.solvedAt)||((b.again||[]).length-(a.again||[]).length)||(b.rootAt-a.rootAt));
@@ -243,11 +253,11 @@ function render(){
   const rootTxt=x=>esc(x.layers[x.layers.length-1]||x.thought);
   const acts=x=>`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost s" data-again="${x.id}">又遇到</button><button class="btn okb s" data-solve="${x.id}">解了</button></div>`;
   $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">🌱 最常回来的根${(top.again||[]).length?` · 又遇到 ${(top.again||[]).length} 次`:''}</div>
-      <div class="item" style="border:0;padding:0"><div class="t"><div class="v">${rootTxt(top)}</div><div class="mut">起于：${esc(top.thought)} · 剥 ${top.layers.length} 层</div></div>${acts(top)}</div></div>`
+      <div class="item" style="border:0;padding:0"><div class="t"><div class="v">${rootTxt(top)}</div><div class="mut">起于：${esc(top.thought)}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div></div>${acts(top)}</div></div>`
       :`<div class="empty">${roots.length?'所有根都解了 🌿':'还没挖到根。晚上剥到底，按「这就是根」。'}</div>`}
     <div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年（目标 50+）</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div>
       <div class="bar"><i style="width:${Math.min(100,yr*2)}%"></i></div><div class="sm" style="text-align:right">离 50 个还差 ${Math.max(0,50-yr)}</div></div>
-    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.55':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(x.thought)}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div></div>${x.solvedAt?'<span class="tag">已解</span>':acts(x)}</div>`}).join('')}</div>`:''}
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.55':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(x.thought)}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div></div>${x.solvedAt?'<span class="tag">已解</span>':acts(x)}</div>`}).join('')}</div>`:''}
     <blockquote>口袋放小筆記本！臨事應緣時，如果有看到『起心動念』立即紀錄下來，事後一個人時，好好『解心』、『解因地』。<br><span class="sm">師父原話 · qa32-m6 · 115.10.1</span></blockquote>`;
   document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);(x.again=x.again||[]).push(Date.now());save();render()});
   // two-tap confirm: confirm() is blocked in some viewers
