@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,maximum-scale=1,user-scalable=no">
+<title>念</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="念">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1f1e1d" media="(prefers-color-scheme:dark)">
+<meta name="format-detection" content="telephone=no">
+<!-- installed apps check this marker before using a downloaded page; keep it -->
+<meta name="app-marker" content="念头剥洋葱">
+<meta name="claude:search" content="A phone practice journal: jot down a passing thought on the go, peel it layer by layer at night by asking why until the root shows, then track roots over weeks and mark them solved. Quiet warm-grey restyle (direction A), serif only for the thought itself, bamboo-green accent, input docked at the bottom, bottom tabs.">
+<style>
+:root{--bg:#faf9f7;--card:#fff;--ink:#1a1a19;--ink2:#5c5b57;--mut:#75746f;--tint:#f3f2ef;--line:rgb(26 26 25/9%);--line2:rgb(26 26 25/16%);--acc:#5f7f4c;--acch:#526f41;--acc2:#f0efeb;--ok:#5c5b57;--sh:0 1px 2px rgb(26 26 25/4%),0 4px 16px rgb(26 26 25/4%);--shd:0 1px 2px rgb(26 26 25/5%),0 8px 28px rgb(26 26 25/9%);--onacc:#fff;--scrim:rgb(26 26 25/30%)}
+[data-theme=dark]{--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
+html{font-size:calc(16px * var(--fs,1))}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+h1,h2{font-weight:500;margin:0;letter-spacing:.01em}
+header{display:flex;align-items:center;gap:0.25rem;padding:0.5rem 0.875rem 0.25rem 1.375rem;background:transparent}
+header h1{font-size:0.875rem;flex:1;color:var(--mut)}
+.ib{border:0;background:transparent;color:var(--mut);border-radius:10px;min-width:44px;height:44px;font-size:0.875rem;padding:0 0.5rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{color:var(--ink)}
+main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:contain}
+.wrap{max-width:35rem;margin:auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+#v-today.on,#v-peel.on,#v-ask.on{display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.mut{color:var(--ink2);font-size:0.875rem}
+.sm{font-size:0.8125rem;color:var(--mut)}
+.btn{border:0;border-radius:0.625rem;min-height:2.75rem;padding:0 1.25rem;font:inherit;font-weight:500;background:var(--acc);color:var(--onacc);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--acch)}
+.btn.ghost{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{background:var(--tint);color:var(--ink)}
+.btn.okb{background:var(--tint);color:var(--ink2)}
+.btn.okb:hover{background:var(--acc2);color:var(--ink)}
+.btn.s{min-height:2.25rem;padding:0 0.875rem;font-size:0.875rem}
+.btn.s::after,.chip::after{content:"";position:absolute;left:0;right:0;top:-0.25rem;bottom:-0.25rem}
+:focus-visible{outline:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--mut)}
+.view{display:none}
+.view.on{display:block}
+@keyframes in{from{opacity:0}}
+.empty{text-align:center;color:var(--mut);padding:2.5rem 0.5rem;font-size:0.9375rem;line-height:1.8}
+
+/* the one thing per tab */
+.hero{background:var(--card);border:0;box-shadow:var(--sh);border-radius:0.75rem;padding:1.375rem 1.375rem 1.125rem;margin:0.75rem 0}
+.hero .k{font-size:0.8125rem;color:var(--mut);font-weight:400;letter-spacing:.02em}
+.hero .v{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:clamp(22px,1.625rem,30px);line-height:1.45;font-weight:400;margin:0.625rem 0 0.5rem;color:var(--ink)}
+.card{background:var(--card);border:0;box-shadow:var(--sh);border-radius:0.75rem;padding:0.375rem 1.25rem;margin:0.75rem 0}
+.chips{display:flex;gap:0.375rem;overflow-x:auto;padding:0.25rem 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;border:0;background:var(--tint);color:var(--ink2);border-radius:62.4375rem;min-height:2.25rem;padding:0 0.875rem;font:inherit;font-size:0.875rem}
+.same:empty,.topics:empty{display:none}.topics .chip{min-height:2.125rem;font-size:0.8125rem}
+.tdots{display:flex;flex-wrap:wrap;gap:0.375rem;margin-top:0.375rem}.tdots span{font-size:0.8125rem;color:var(--mut);background:var(--tint);border:0;border-radius:6.1875rem;padding:0 0.625rem}
+.chips .lab{flex:none;font-size:0.8125rem;color:var(--mut);align-self:center;margin-right:0.125rem}
+.chip.armed{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true]{background:var(--acc2);color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1px var(--line2)}
+
+.item{display:flex;gap:0.875rem;align-items:center;padding:1rem 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1}
+.tag{font-size:0.8125rem;padding:0;background:none;color:var(--mut);white-space:nowrap}
+#v-today .item .t>div:first-child{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-weight:400!important;font-size:1.125rem;line-height:1.5;color:var(--ink)}
+#v-roots .card .item .t>div:first-child{font-weight:400!important;font-size:0.9375rem;color:var(--ink)}
+#v-roots .item .t .sm{margin-top:0.125rem}
+
+.layer{border-left:1px solid var(--line2);padding:0.125rem 0 0.125rem 1rem;margin:1rem 0;color:var(--ink2);font-size:0.9375rem}
+.layer .n{font-size:0.8125rem;color:var(--mut)}
+.layer.last{border-color:var(--ink2);color:var(--ink)}
+.layer.last .n{color:var(--ink2)}
+.peelhead{display:flex;align-items:flex-start;gap:0.875rem}
+.peelhead .t{flex:1}
+.peelhead svg{flex:none;margin-top:0.125rem;opacity:.85}
+.peelhead svg circle{stroke:var(--line2)!important;stroke-width:1!important}
+
+.stats{display:flex;gap:0.5rem;padding:0.75rem 0 0.375rem}
+.stats>div{flex:1;text-align:left}.stats>div:nth-child(2){flex:1.7}
+.big{font-size:1.5rem;font-weight:400;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
+.big[style]{color:var(--ink)!important}
+.bar{height:0.1875rem;background:var(--line);border-radius:6.1875rem;overflow:hidden;margin:0.875rem 0 0.375rem}
+.bar i{display:block;height:100%;background:var(--ink2);border-radius:6.1875rem;transition:width .4s ease-out}
+#v-roots .card>.sm,#v-roots .card .sm:last-child{padding-bottom:0.75rem}
+blockquote{margin:1.5rem 0 0.5rem;border-left:1px solid var(--line2);padding:0 0 0 0.875rem;font-size:0.8125rem;line-height:1.8;color:var(--mut)}
+
+@media (display-mode:standalone){header{padding-top:max(0.5rem,env(safe-area-inset-top))}body{padding-top:0}.dock{padding-left:max(0.75rem,env(safe-area-inset-left));padding-right:max(0.75rem,env(safe-area-inset-right))}}
+/* thumb zone: composer + tabs docked at the bottom, solid and quiet */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 0.75rem calc(0.625rem + env(safe-area-inset-bottom));pointer-events:none}
+.dock>*{pointer-events:auto}
+main{padding-bottom:0.75rem!important;margin-bottom:var(--dockh,8.75rem);scroll-padding:0}
+.composer{display:none;padding:0.625rem 0.75rem 0.75rem;max-width:35rem;margin:0 auto 0.625rem;border-radius:1rem;background:var(--card);box-shadow:var(--shd)}
+.composer.on{display:block}
+.composer .q{font-size:1rem;color:var(--ink2);margin:0.125rem 0.25rem 0.375rem}
+.crow{display:flex;gap:0.5rem;align-items:flex-end}
+textarea,input{width:100%;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:var(--tint);border:0;box-shadow:none;border-radius:0.625rem;padding:0.625rem 0.875rem}
+textarea::placeholder,input::placeholder{color:var(--mut)}
+textarea{resize:none;min-height:2.75rem;max-height:8.25rem;line-height:1.45;display:block}
+textarea:focus,input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--line2)}
+.crow textarea{flex:1;width:auto}
+.crow .acts{flex:none;display:flex;flex-direction:column;gap:0.375rem;align-items:stretch}
+.crow>.btn{flex:none}
+nav{display:flex;align-items:flex-start;padding:0.25rem;max-width:26.25rem;margin:auto;border-radius:1.125rem;background:var(--card);box-shadow:var(--shd)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:0.75rem;padding:0.375rem 0 0.375rem;margin:0;border-radius:0.875rem;min-height:3.25rem}
+nav button b{display:flex;align-items:center;justify-content:center;height:1.875rem;line-height:0;margin-bottom:0.125rem}
+nav button svg{width:1.375rem;height:1.375rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=true]{color:var(--acc)}
+nav button[data-v=today] b{width:min(2.75rem,100%);margin:0 auto 0.125rem;border-radius:0.75rem;background:var(--tint)}
+nav button[data-v=today] svg{width:1.5rem;height:1.5rem}
+nav button[data-v=today][aria-current=true] b{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+nav button[data-v=today][aria-current=true]{color:var(--acc)}
+body.typing nav{display:none}
+
+dialog{border:0;border-radius:1rem 1rem 0 0;width:100%;max-width:35rem;margin:auto auto 0;background:var(--card);color:var(--ink);padding:1.125rem 1.25rem calc(1.125rem + env(safe-area-inset-bottom));box-shadow:var(--shd)}
+dialog::backdrop{background:var(--scrim)}
+dialog[open]{animation:in .15s ease-out}
+dialog .card{box-shadow:none;background:var(--tint)}
+details summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center}
+.row{display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.625rem;flex-wrap:wrap}
+/* theme toggle: light shows the moon (go dark), dark shows the sun (go light) */
+.tm g{transform-origin:12px 12px;transition:opacity .15s}
+.tm .moon{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.tm .moon path{fill:none;stroke:currentColor}
+.tm .sun{opacity:0}.tm .sun *{fill:none}
+[data-theme=dark] .tm .sun{opacity:1}[data-theme=dark] .tm .moon{opacity:0}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .tm .sun{opacity:1}html:not([data-theme=light]) .tm .moon{opacity:0}}
+.tm .sun{stroke-width:1.5}
+#themeBtn{color:var(--mut)}
+#setBtn svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.noask [data-askroot]{display:none}
+#setBtn[aria-current=true]{color:var(--acc)}
+.pill.hide{opacity:0}
+/* motion: press only, 150ms. ripple / pop / flash from the script are switched off here */
+button{position:relative;-webkit-tap-highlight-color:transparent;transition:transform .15s ease-out,background .15s,color .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+.rpl{display:none!important}
+.pop,.flash,.chip[aria-pressed=true]{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* quiet liquid glass: frosted nav + composer only (idea from React Bits GlassSurface, written fresh) */
+:root{--glass:rgb(255 255 255/62%);--gedge:rgb(255 255 255/70%)}
+[data-theme=dark]{--glass:rgb(42 42 40/58%);--gedge:rgb(255 255 255/8%)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--glass:rgb(42 42 40/58%);--gedge:rgb(255 255 255/8%)}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+nav,.composer{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--shd),inset 0 0 0 .5px var(--gedge),inset 0 1px 0 var(--gedge)}}
+/* lens edge (ported from React Bits GlassSurface): frosted blur + hairline + SVG lens filters, no sheen or rim */
+nav,.composer{position:relative;isolation:isolate}
+html.lens nav{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-nav);backdrop-filter:blur(10px) saturate(1.6) url(#lens-nav)}
+html.lens .composer{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-comp);backdrop-filter:blur(10px) saturate(1.6) url(#lens-comp)}
+/* 問一問 */
+.qcap{font-size:0.8125rem;color:var(--mut);margin:0.375rem 0.125rem 0}
+.qcard .qt{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:1.25rem;line-height:1.75;white-space:pre-wrap;color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer;margin:0.375rem 0 0.5rem}
+.qcard .qt.open{-webkit-line-clamp:unset;display:block}
+.qcard .qs{font-size:0.75rem;color:var(--mut)}
+.qcard .qb{display:flex;gap:0.5rem;justify-content:flex-end;margin:0.375rem 0 0.5rem;flex-wrap:wrap}
+.qpg{display:flex;align-items:center;justify-content:center;gap:0.625rem;margin:0.125rem 0 0.375rem;font-size:0.875rem;color:var(--ink2)}
+.qpg .btn{min-width:5.25rem;padding:0 0.625rem}
+.qpg .btn[disabled]{opacity:.35}
+.qnote{background:var(--tint);border-radius:0.75rem;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.875rem;color:var(--ink2);line-height:1.7}
+.qnote q{display:block;font-family:"Source Serif 4","Noto Serif CJK SC",Georgia,serif;white-space:pre-wrap;quotes:none;margin-bottom:0.375rem;color:var(--ink)}
+.rq{border-left:1px solid var(--line2);padding:0 0 0 0.75rem;margin:0.5rem 0 0.25rem;font-size:0.875rem;line-height:1.7;color:var(--ink2);white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}
+.rq.open{-webkit-line-clamp:unset;display:block}
+.crow>input{flex:1;width:auto}
+#v-roots .big{font-size:0.9375rem}
+#v-roots .stats{padding:0.375rem 0 0.625rem}
+#v-today .item .t>div:first-child{font-size:1rem!important}
+#v-roots .card .item .t>div:first-child{font-size:1rem}
+.empty.l3{font-size:0.875rem;color:var(--ink2)}
+.qcard .k{font-size:0.75rem}
+.qcard .chip{min-height:2rem;font-size:0.8125rem;color:var(--mut)}
+.qcard .lnk{border:0;background:none;color:var(--acc);font:inherit;font-size:0.75rem;padding:0 0.25rem;min-height:0}
+#c-ask.res input{color:var(--mut)}
+/* 問一問 browse: topic list, one topic, back bar */
+#v-ask.br{justify-content:flex-start}
+#v-ask.br>.empty{margin:0}
+#v-ask.on{justify-content:flex-start}
+.qbar{display:flex;margin:0.125rem 0 0.25rem}
+.back{border:0;background:none;color:var(--ink2);font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0 0.75rem 0 0;display:inline-flex;align-items:center;gap:0.375rem;text-align:left;overflow-wrap:anywhere;cursor:pointer;border-radius:0.625rem}
+.back:hover{color:var(--ink)}
+.qh{font-size:1.125rem;font-weight:500;margin:0.25rem 0 0.125rem;overflow-wrap:anywhere}
+.trow{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:3rem}
+.trow:first-child{border-top:0}
+.trow .tn{font-size:1rem;overflow-wrap:anywhere}
+.trow .qn{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+.trow .tag{font-variant-numeric:tabular-nums}
+.chev{flex:none;color:var(--mut)}
+.qfb{margin:0.25rem 0 0.5rem}
+.qfb .lnk{border:0;background:none;color:var(--ink2);font:inherit;font-size:0.875rem;min-height:2.75rem;padding:0;text-decoration:underline;cursor:pointer}
+#v-today [data-peel]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);box-shadow:none}
+#v-today [data-peel]:hover{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.peelhead svg{width:3.5rem;height:3.5rem}
+.ib svg{width:1.375rem;height:1.375rem}
+.fsb{font-size:.8125rem}
+.fsb[disabled]{opacity:.35}
+header{flex-wrap:wrap}
+#v-roots .hero .item{flex-wrap:wrap}
+#v-roots .hero .item>.t{flex:1 1 9rem}
+.qpg{flex-wrap:wrap}.qpg span{white-space:nowrap}
+#v-set .row2{display:flex;align-items:center;gap:0.75rem;padding:1rem 0;border-top:1px solid var(--line);min-height:4rem;flex-wrap:wrap}
+#v-set .row2:first-child{border-top:0}
+#v-set .row2 .l{flex:1 1 6rem;font-size:1rem}
+#v-set .row2 .r{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+#v-set .pc{min-width:3.25rem;text-align:center;font-size:0.9375rem;font-variant-numeric:tabular-nums;color:var(--ink2)}
+#v-set .btn[disabled]{opacity:.35}
+.rec{display:none;align-items:center;gap:0.5rem;min-height:3rem;flex-wrap:wrap;padding:0.25rem 0.25rem}
+#c-today.recording .rec{display:flex}
+#c-today.recording>.crow{display:none!important}
+.rdot{width:0.625rem;height:0.625rem;border-radius:50%;background:#c0392b;flex:none}
+#recT{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.vrow{display:flex;align-items:center;flex-wrap:wrap;gap:0.375rem 0.625rem;margin:0.125rem 0 0.25rem}
+.vrow .wv{flex:0 1 4rem;width:4rem;min-width:1.5rem;height:1.25rem;color:var(--mut)}
+.vrow .vd{font-size:0.8125rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pbtn svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pbtn[disabled]{opacity:.35}
+.vnote{margin-top:0.5rem}
+#cMic{min-width:3.5rem;padding:0 1rem}
+#bakText{font-size:max(16px,.75rem)!important}
+/* balanced empty states */
+#v-roots.on{display:flex;flex-direction:column;flex:1}
+.empty::before{content:"";display:block;width:4.5rem;height:4.5rem;margin:0 auto 1.25rem;background:var(--mut);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
+.empty.l3::before{display:none}
+.empty::before{margin-bottom:1rem}
+.view.on>.empty{margin:0 0 auto}
+.empty::before{margin-top:calc(25dvh - var(--etop,2.4rem) - 2.25rem)}
+#v-today .empty{--etop:4.1rem}
+#v-roots.on>.empty{margin-bottom:1.25rem}
+#v-roots.on:has(>.empty)>:first-child{margin-top:0}
+/* 今天 input bar: filled fields */
+#cThought,#why,#qIn{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:0.9rem}
+/* active tab: pill covers icon + label; mic centred */
+nav button[data-v=today] b,nav button[data-v=today][aria-current=true] b{width:auto;margin:0 0 0.125rem;background:none}
+nav button[aria-current=true]{color:var(--acc)}
+nav button{position:relative;z-index:1;background:none}
+.pill{position:absolute;left:0;top:0;z-index:0;height:3.25rem;width:0;border-radius:0.875rem;background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none;will-change:transform,width}
+.pill.go{transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
+#topics{flex-wrap:wrap}
+.tb{position:relative;border:0;background:none;color:var(--mut);font:inherit;font-size:0.8125rem;min-height:2.25rem;padding:0 0.625rem 0 0;cursor:pointer}
+.tb::after{content:"";position:absolute;left:0;right:0;top:-0.25rem;bottom:-0.25rem}
+.tb:hover{color:var(--ink)}
+.tbs{display:flex;flex-wrap:wrap;gap:0.375rem 0.5rem;margin-top:0.125rem}
+#cMic{display:inline-grid;place-items:center;padding:0;min-width:3.5rem}
+#cMic svg{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>念</h1>
+  <button class="ib" id="setBtn" aria-label="设置"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="translate(12 12) scale(.82) translate(-12 -12)"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></button>
+</header>
+
+<main id="main"><div class="wrap">
+  <p class="sm" id="svmsg" role="alert" hidden style="margin:0.375rem 0.125rem 0;color:var(--ink)">存不进去：手机存储可能满了。写的字还在框里，先复制出来留着。</p>
+  <section class="view" id="v-ask"></section>
+  <section class="view" id="v-peel"></section>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-roots"></section>
+  <section class="view" id="v-set"></section>
+</div></main>
+
+<div class="dock">
+  <!-- 今天: quick capture -->
+  <div class="composer on" id="c-today">
+    <div class="rec" id="rec"><i class="rdot"></i><span id="recT">在录 0:00</span><span style="flex:1"></span><button class="btn ghost s" id="recCancel">取消</button><button class="btn" id="recStop">停</button></div>
+    <div class="crow">
+      <textarea id="cThought" rows="1" aria-label="记下这个念头"></textarea>
+      <button class="btn" id="cSave">记下</button><button class="btn" id="cMic" aria-label="语音记念头" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
+    </div>
+  </div>
+  <!-- 問一問: offline Q&A, the teacher's own words -->
+  <div class="composer" id="c-ask">
+    <div class="crow">
+      <input id="qIn" type="text" enterkeyhint="search" autocomplete="off" aria-label="用自己的话问">
+      <button class="btn" id="qGo">问</button>
+    </div>
+  </div>
+  <!-- 晚上剥: answer why -->
+  <div class="composer" id="c-peel">
+    <div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div>
+    <div class="chips topics" id="topics"></div>
+    <div class="chips same" id="same"></div>
+    <div class="crow">
+      <textarea id="why" rows="1" aria-label="老实写，不用写得好看"></textarea>
+      <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
+    </div>
+  </div>
+  <nav><i class="pill" aria-hidden="true"></i>
+    <button data-v="ask"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.5V16h-2A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5z"/><path d="M10 9.4a2 2 0 1 1 2.8 1.8c-.5.3-.8.6-.8 1.2"/><path d="M12 13.9v.1"/></svg></b>问一问</button>
+    <button data-v="peel"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.4 6 6.2 6 9.8a6 6 0 0 1-12 0c0-3.6 3-6.4 6-9.8z"/><path d="M12 8.5c1.6 2 2.6 3.6 2.6 5.2"/></svg></b>晚上剥</button>
+    <button data-v="today" aria-current="true"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l.8-4L16 4.8a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.5 18.7z"/><path d="M14 7l3 3"/></svg></b>今天</button>
+    <button data-v="roots"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5V12"/><path d="M12 12.5c0-3.2-2.2-5.2-6.5-5.2 0 3.2 2.2 5.2 6.5 5.2z"/><path d="M12 15c0-2.6 1.9-4.6 5.5-4.6 0 2.8-1.9 4.6-5.5 4.6z"/></svg></b>根</button>
+  </nav>
+</div>
+
+<audio id="vp" hidden></audio>
+<dialog id="dBak">
+  <div style="display:flex;align-items:center"><h2 style="font-size:1.125rem;flex:1">备份</h2><button class="ib" id="bakClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="mut" style="margin:0.375rem 0 0.125rem">笔记只存在这台手机里。删 app 或换手机，笔记就没了。</p>
+  <div class="card" style="margin:0.625rem 0;text-align:center"><div class="big" id="bakCount">0</div><div class="sm" id="bakSub">个念头</div></div>
+  <p class="sm" style="margin:0 0 0.5rem">语音不在备份里，只存在这台手机。</p>
+  <ol class="mut" style="margin:0 0 0.75rem;padding-left:1.25rem;font-size:0.875rem"><li>按「复制备份」</li><li>打开 WhatsApp，贴给自己，发送</li></ol>
+  <p class="sm" id="bakLen" style="margin:0 0 0.5rem"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="bakShare" hidden>分享文件</button><button class="btn" id="bakCopy">复制备份</button></div>
+  <details id="bakRestore" style="margin-top:0.875rem"><summary class="mut" style="font-size:0.875rem">换手机或重装后：还原备份</summary>
+    <p class="mut" style="font-size:0.8125rem;margin:0.5rem 0">在 WhatsApp 长按之前发的备份 → 复制 → 贴在下面。</p>
+    <textarea id="bakText" rows="3" placeholder="贴在这里" style="font-size:0.75rem;border-radius:0.75rem"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:0.5rem"><button class="btn ghost" id="bakLoad">还原</button></div>
+  </details>
+</dialog>
+
+<script>
+{
+const KEY='nian-ios-journal-v1',KPREV='nian-ios-journal-prev',KBAD='nian-ios-journal-bad',KDRAFT='nian-ios-draft';
+const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
+const $=s=>document.querySelector(s);
+// 问一问 is switched off in this build (set true to bring it back; the code and the qa/ data stay in the repo)
+const ASK_ON=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// every journal item is cleaned on load and on restore: ids digits only, topic one of the known names, lists are lists
+let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
+function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const t={};
+  t.id=digits(x.id)||(Date.now()+''+(idSeq++));t.at=num(x.at)||Date.now();
+  t.thought=typeof x.thought==='string'?x.thought:'';t.event=typeof x.event==='string'?x.event:'';
+  t.layers=Array.isArray(x.layers)?x.layers.filter(l=>l!=null&&typeof l!=='object').map(String):[];
+  t.rootAt=num(x.rootAt);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
+  if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
+  if(x.sameAs!=null){const q=digits(x.sameAs);if(q)t.sameAs=q}
+  if(x.again!=null)t.again=Array.isArray(x.again)?x.again.map(num).filter(v=>v!=null):[];
+  if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
+  if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
+  return t}
+function cleanS(d){if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
+  const o={morning:{}};o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];
+  if(d.morning&&typeof d.morning==='object'&&!Array.isArray(d.morning))Object.keys(d.morning).forEach(k=>{if(k!=='__proto__')o.morning[k]=d.morning[k]});return o}
+let S={thoughts:[],morning:{}};
+try{const r=localStorage.getItem(KEY);if(r){try{S=cleanS(JSON.parse(r))}catch(e){try{localStorage.setItem(KBAD,r)}catch(_){}}}}catch(e){}
+// a failed save is shown on screen; callers keep what was typed
+let warnT=null;
+function warnSave(){const p=$('#svmsg');if(!p)return;p.hidden=false;clearTimeout(warnT);warnT=setTimeout(()=>{p.hidden=true},8000)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){warnSave();return false}};
+// change something, save it; if the save fails put everything back and show the warning (typed text is left alone by the callers)
+function attempt(mut){const snap=JSON.stringify(S);mut();if(save())return true;S=JSON.parse(snap);render();return false}
+const setDraft=(k,v)=>{try{const d=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};if(v)d[k]=v;else delete d[k];if(Object.keys(d).length)localStorage.setItem(KDRAFT,JSON.stringify(d));else localStorage.removeItem(KDRAFT)}catch(e){}};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const today=()=>day(Date.now());
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const wkStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
+let tab='today',peelId=null;
+
+// font size: whole layout is in rem, so this scales everything; multiplies on top of the phone's own setting
+const FS=[85,100,115,130,150];let fsI=1;
+try{const v=+localStorage.getItem('nian-ios-fs');if(FS.includes(v))fsI=FS.indexOf(v)}catch(e){}
+const applyFs=()=>{document.documentElement.style.setProperty('--fs',FS[fsI]/100)};
+const setFs=d=>{fsI=Math.max(0,Math.min(FS.length-1,fsI+d));try{localStorage.setItem('nian-ios-fs',FS[fsI])}catch(e){}applyFs();document.querySelectorAll('.composer textarea').forEach(grow);renderSet()};
+applyFs();
+// iOS Safari ignores user-scalable=no: stop pinch (gesture*, 2-finger touchmove); double-tap zoom is off via touch-action
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// theme
+const applyTheme=t=>{document.documentElement.dataset.theme=t||''};
+try{applyTheme(localStorage.getItem('nian-ios-theme'))}catch(e){}
+
+// auto-grow inputs; hide tabs while typing so the keyboard has room
+document.querySelectorAll('.composer textarea').forEach(ta=>{
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'});
+});
+const isField=el=>el&&el.matches&&el.matches('.dock textarea,.dock input');
+// Android Back closes the keyboard but keeps the field focused: so "typing" also follows the viewport.
+// focus = hide at once; the viewport shrinking = keyboard is up; growing back (or blur) = show the tabs again.
+const vph=()=>(window.visualViewport&&visualViewport.height)||innerHeight;
+let baseH=vph(),kbUp=false;
+const setTyping=on=>document.body.classList.toggle('typing',on);
+function syncTyping(){const h=vph();
+  if(!isField(document.activeElement)){baseH=h;kbUp=false;setTyping(false);return}
+  baseH=Math.max(baseH,h);
+  if(h<baseH*0.8){kbUp=true;setTyping(true)}else if(kbUp){kbUp=false;setTyping(false)}}
+document.addEventListener('focusin',e=>{if(isField(e.target)){baseH=Math.max(baseH,vph());setTyping(true)}});
+document.addEventListener('focusout',()=>setTimeout(syncTyping,50));
+addEventListener('resize',syncTyping);if(window.visualViewport)visualViewport.addEventListener('resize',syncTyping);
+// keep the keyboard up when tapping dock buttons, so the layout never jumps under the thumb
+document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
+const grow=ta=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
+
+// haptics: one helper. tap 16ms, save 30ms, root [24,60,36], warn [12,40,12]. Stays on under reduced motion; never on scroll or typing.
+const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
+function buzz(kind){try{if(navigator.vibrate)navigator.vibrate(BUZZ[kind]||BUZZ.tap)}catch(e){}}
+function buzzKind(b){if(b.id==='isRoot')return null;
+  if(b.id==='cSave'||b.id==='qCopy'||b.id==='qSave'||b.dataset.saveto)return 'save';
+  if(b.dataset.del!=null)return 'warn';
+  if(b.dataset.solve!=null)return b.dataset.armed?'root':'warn';
+  if(b.id==='bakLoad')return b.dataset.armed?'save':'warn';
+  if(b.dataset.same!=null&&b.matches('[data-same]'))return b.classList.contains('armed')?'root':'warn';
+  return 'tap'}
+// tabs
+const EASE='cubic-bezier(.22,1,.36,1)',NAVS=[...document.querySelectorAll('nav button')].map(b=>b.dataset.v);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pillTo(go){const pl=document.querySelector('.pill'),b=document.querySelector('nav button[aria-current=true]');if(!pl)return;pl.classList.toggle('hide',!b);if(!b||!b.offsetWidth)return;
+  pl.classList.toggle('go',!!go&&!calm());pl.style.width=b.offsetWidth+'px';pl.style.height=b.offsetHeight+'px';pl.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`}
+let prevTab='today',skipPop=false,popping=false;
+function show(v){if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);
+  const from=tab;
+  document.querySelectorAll('.view,.composer').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));tab=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$('#setBtn').setAttribute('aria-current',v==='set');
+  if(v==='set'&&from!=='set'){prevTab=from;try{history.pushState({set:1},'')}catch(e){}}
+  else if(from==='set'&&v!=='set'&&!popping){try{if(history.state&&history.state.set){skipPop=true;history.back()}}catch(e){}}
+  $('#c-today').classList.toggle('on',v==='today');if(ASK_ON)$('#c-ask').classList.toggle('on',v==='ask'&&!qaOff);render();if(v==='ask')askEnter();
+  pillTo(true);
+  // old page is gone at once; the new page only fades in (no slide, no overlap, composer and nav stay put)
+  if(from!==v&&!calm())document.getElementById('v-'+v).animate([{opacity:0},{opacity:1}],{duration:120,easing:'linear'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#setBtn').onclick=()=>show('set');
+// Android Back from settings returns to the tab it came from
+addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if(tab==='set'){popping=true;show(prevTab||'today');popping=false}});
+new ResizeObserver(()=>pillTo(false)).observe(document.querySelector('nav'));pillTo(false);
+const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
+
+// today composer
+$('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
+  if(!th){ta.focus();return}
+  S.thoughts.unshift({id:Date.now()+'',at:Date.now(),event:'',thought:th,layers:[],rootAt:null});
+  if(!save()){S.thoughts.shift();return}
+  ta.value='';setDraft('t','');grow(ta);updMic();render();toBottom()};
+$('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
+
+// peel composer
+$('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
+  t.layers.push(v);if(!save()){t.layers.pop();return}$('#why').value='';setDraft('w','');grow($('#why'));render();toBottom()};
+// root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
+function spark(el){buzz('root');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<10;i++){const d=document.createElement('i'),a=i/10*Math.PI*2,L=34+(i%2)*14;
+    d.style.cssText=`position:fixed;left:${x-3}px;top:${y-3}px;width:6px;height:6px;border-radius:50%;background:var(--acc);pointer-events:none;z-index:99`;
+    document.body.appendChild(d);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(.3)`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>d.remove()}}
+$('#isRoot').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();
+  if(!v&&!t.layers.length){$('#why').focus();return}
+  if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.rootAt=Date.now()}))return;spark($('#isRoot'));$('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')};
+// topics: universal life areas; guess from the words, the user can change it with one tap
+const TOPICS=[['工作','工作 老板 上司 同事 客户 公司 开会 加班 业绩 生意 面试 升职'],['钱','钱 股 投资 亏 赚 买 卖 账单 贷 工资 价 花费'],['家人','妈 爸 父母 孩子 儿子 女儿 老婆 老公 家 兄弟 姐妹'],['感情','男朋友 女朋友 伴侣 对象 约会 分手 喜欢 吵架 结婚'],['身体','累 病 睡 痛 胖 瘦 吃 运动 健康 医生'],['人际','朋友 别人 同学 邻居 群 聚会 社交']];
+const guessTopic=t=>{const s=(t.event||'')+(t.thought||'')+t.layers.join('');let best='',n=0;TOPICS.forEach(([k,w])=>{const c=w.split(' ').filter(x=>s.includes(x)).length;if(c>n){n=c;best=k}});return best};
+const topicOf=t=>t.topic||guessTopic(t)||'其他';
+const ttxt=t=>t.thought||(t.voice?'语音 '+fmt(t.at):'');
+const cur=()=>{const open=S.thoughts.filter(t=>!t.rootAt);return open.find(x=>x.id===peelId)||open[0]};
+
+function onionSvg(n){let s='';const R=26;for(let i=0;i<=n;i++){const r=R-i*(R-5)/Math.max(n,1);s+=`<circle cx="28" cy="28" r="${Math.max(r,4)}" fill="${i%2?'var(--acc2)':'var(--card)'}" stroke="var(--acc)" stroke-width="1.2"/>`}return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`}
+
+const fail=e=>{try{console.error(e)}catch(_){}};
+function render(){
+  try{ // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
+  const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
+  const d=new Date();
+  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日${td.length?` · 今天记了 ${td.length} 个念头`:''}</p>
+    ${td.length?`<div class="card">${td.map(t=>`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`).join('')}</div>`
+      :'<div class="empty">心里一动的念头，记在这里。</div>'}`;
+  document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
+  }catch(e){fail(e)}
+
+  try{ // ---- 晚上剥: rank 1 = the layer chain + question in the dock; rank 2 = onion count; rank 3 = other open thoughts
+  const open=S.thoughts.filter(t=>!t.rootAt);const t=cur();
+  $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
+  if(!t){$('#v-peel').innerHTML='<div class="empty">没有待剥的念头。</div>'}
+  else{peelId=t.id;const n=t.layers.length;
+    $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
+    $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
+      <div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
+      ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div>${esc(l)}</div>`).join('')}
+      <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`;
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='真的删？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='删掉'}},4000);return}
+      const old=S.thoughts,gone=old.find(q=>q.id===b.dataset.del);S.thoughts=old.filter(q=>q.id!==b.dataset.del);if(!save()){S.thoughts=old;return}
+      if(gone&&gone.voice)idbDel(gone.id);peelId=null;render()});
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';setDraft('w','');render()});
+    const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
+    document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+    // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
+    const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt).sort((a,b)=>(b.again||[]).length-(a.again||[]).length);
+    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-same="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join(''):'';
+    document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{
+      if(!b.classList.contains('armed')){document.querySelectorAll('[data-same].armed').forEach(o=>{o.classList.remove('armed');o.textContent=o.dataset.txt});b.dataset.txt=b.textContent;b.classList.add('armed');b.textContent='确定一样？';return}
+      const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();
+      if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.sameAs=r.id;t.rootAt=Date.now();(r.again=r.again||[]).push(Date.now())}))return;spark(b);
+      $('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')});
+  }
+  peelRows();
+  const pc=document.querySelector('#v-peel [data-pick][aria-pressed=true]');if(pc&&pc.scrollIntoView)pc.scrollIntoView({inline:'center',block:'nearest'});
+  }catch(e){fail(e)}
+
+  try{if(tab==='set')renderSet()}catch(e){fail(e)}
+  try{if(tab==='ask')renderAsk()}catch(e){fail(e)}
+  try{
+  if($('#vnote'))$('#vnote').oninput=e=>{const c=cur();if(c){c.thought=e.target.value;save()}};
+  bindPlay();
+  }catch(e){fail(e)}
+
+  try{ // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
+  const roots=S.thoughts.filter(x=>x.rootAt&&!x.sameAs);const linked=x=>S.thoughts.filter(q=>q.sameAs===x.id).length;const dots=x=>{const c={};[x,...S.thoughts.filter(q=>q.sameAs===x.id)].forEach(q=>{const k=topicOf(q);c[k]=(c[k]||0)+1});const e=Object.entries(c).sort((a,b)=>b[1]-a[1]);return e.length>1||e[0][1]>1?`<div class="tdots">${e.map(([k,n])=>`<span>${esc(k)} ${n}</span>`).join('')}</div>`:`<div class="tdots"><span>${esc(e[0][0])}</span></div>`};const y=new Date().getFullYear();
+  const yr=roots.filter(x=>new Date(x.rootAt).getFullYear()===y).length;
+  const solved=roots.filter(x=>x.solvedAt).length;
+  roots.sort((a,b)=>(!!a.solvedAt-!!b.solvedAt)||((b.again||[]).length-(a.again||[]).length)||(b.rootAt-a.rootAt));
+  const top=roots.find(x=>!x.solvedAt);const rest=roots.filter(x=>x!==top);
+  const rootTxt=x=>esc(x.layers[x.layers.length-1]||ttxt(x));
+  const acts=x=>`<div style="display:flex;flex-direction:column;gap:0.375rem"><button class="btn ghost s" data-again="${esc(x.id)}">又遇到</button><button class="btn ghost s" data-solve="${esc(x.id)}">解了</button><button class="btn ghost s" data-askroot="${esc(x.id)}">问师父</button></div>`;
+  const acts2=x=>`<div class="tbs">${x.solvedAt?'':`<button class="tb" data-again="${esc(x.id)}">又遇到</button><button class="tb" data-solve="${esc(x.id)}">解了</button>`}<button class="tb" data-askroot="${esc(x.id)}">问师父</button></div>`;
+  const quotes=x=>(x.quotes||[]).map(q=>`<div class="rq" data-rq>师父说：${esc(q.text)}</div>`).join('');
+  $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
+      <div class="item" style="border:0;padding:0"><div class="t"><div class="v">${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div></div>`
+      :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。剥到底的根，会留在这里。'}</div>`}
+    ${roots.length?`<div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>`:''}
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${acts2(x)}</div></div>`}).join('')}</div>`:''}
+    <div id="pocketQ"></div>`;
+  pocketShow();
+  document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
+  document.querySelectorAll('[data-askroot]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.askroot);if(!x)return;askText=x.layers[x.layers.length-1]||ttxt(x);show('ask')});
+  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);if(x&&attempt(()=>{(x.again=x.again||[]).push(Date.now())}))render()});
+  // two-tap confirm: confirm() is blocked in some viewers
+  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){const x=S.thoughts.find(q=>q.id===b.dataset.solve);if(x&&attempt(()=>{x.solvedAt=Date.now()}))render()}else{b.dataset.armed=1;b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
+  }catch(e){fail(e)}
+}
+$('#why').addEventListener('input',()=>{setDraft('w',$('#why').value);peelRows()});
+function peelRows(){const c=cur(),on=!!((c&&c.layers.length)||$('#why').value.trim());$('#isRoot').style.display=on?'':'none';$('#topics').style.display=on?'':'none';$('#same').style.display=on?'':'none'}
+
+// backup
+const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSON.stringify(S);
+const openBak=()=>{const n=S.thoughts.length,r=S.thoughts.filter(x=>x.rootAt&&!x.sameAs).length;$('#bakCount').textContent=n;$('#bakSub').textContent=`个念头 · ${r} 个根`;$('#bakCopy').textContent='复制备份';$('#bakLen').textContent='';$('#bakShare').hidden=true;$('#bakText').value='';$('#bakLoad').textContent='还原';$('#bakRestore').open=false;$('#dBak').showModal()};
+$('#bakClose').onclick=()=>$('#dBak').close();
+const bakFile=v=>{try{return new File([v],'念-备份.txt',{type:'text/plain'})}catch(e){return null}};
+function bakInfo(v){const n=v.length,b=$('#bakShare'),f=bakFile(v);
+  $('#bakLen').textContent=`共 ${n.toLocaleString('en-US')} 字`+(n>60000?'。太长了，贴进聊天可能被截断，备份会不完整。请用「分享文件」。':'');
+  b.hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}
+$('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}$('#bakCopy').textContent='✓ 已复制';bakInfo(v)};
+$('#bakShare').onclick=async()=>{const f=bakFile(bakStr());if(f)try{await navigator.share({files:[f],title:'念 备份'})}catch(e){}};
+$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');let d;try{const raw=$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
+  if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
+  delete bl.dataset.armed;const old=S;
+  try{localStorage.setItem(KPREV,JSON.stringify(old))}catch(e){bl.textContent='存不进去，没有还原';return}
+  S=d;if(!save()){S=old;bl.textContent='存不进去，没有还原';return}
+  bl.textContent='还原';$('#dBak').close();render()};
+
+
+// 口袋小笔记本 line: lives in the Q&A data the APK ships (qa/g/pocket.json); nothing is shown when qa/ is absent
+let POCKET;
+function pocketShow(){const h=$('#pocketQ');if(!h)return;
+  if(typeof POCKET==='string'){h.innerHTML=`<blockquote>${esc(POCKET)}<br><span class="sm">师父原话 · 问答库 32</span></blockquote>`;return}
+  if(POCKET===undefined){POCKET=null;qaJSON('g/pocket.json').then(j=>{if(j&&typeof j.pocket==='string'){POCKET=j.pocket;pocketShow()}}).catch(()=>{})}}
+// ---- 問一問: offline, only 師父's own words. Files come from qa/ (served from the APK; absent on the public site).
+let askText=null,QX=null,qaP=null,qaOff=false,qa={q:'',items:[],i:0,res:null,pick:false,msg:'',safe:null,mode:'home',src:'',topic:null,add:[],tscroll:0};
+const qaJSON=p=>Promise.reject(new Error('no corpus in the iPhone web app'));
+function qaReady(){if(qaP)return qaP;
+  qaP=qaJSON('guide-index.json').then(ix=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='qa/guide-match.js';sc.onload=()=>{try{window.YDXMatch.load(ix);QX={ix,byId:{}};ix.docs.forEach(d=>QX.byId[d.id]=d);ok()}catch(e){no(e)}};sc.onerror=()=>no(new Error('js'));document.head.appendChild(sc)}));
+  qaP.catch(()=>{qaOff=true;renderAsk()});return qaP}
+const shardCache={};
+const qaText=id=>{const m=/^qa(\d+)-/.exec(id);if(!m)return Promise.reject(0);const p=m[1];return(shardCache[p]=shardCache[p]||qaJSON('g/'+p+'.json').catch(e=>{delete shardCache[p];throw e})).then(j=>j[id])};
+// safety: same rules as assets/guide.js (HARD_RE, SOFT_RE, medical). Judged on what the person typed, never on terms the matcher added.
+const HARD_RE=/痛不欲生|生不如死|了無生趣|了无生趣|不如死了|不想活|想死|輕生|轻生|自殺|自杀|尋死|寻死|活不下去|不想再活|結束生命|结束生命|了結自己|了结自己/,SOFT_RE=/撐不住|撑不住|活著好累|活着好累|好累|好想哭|想哭|憂鬱|忧郁|抑鬱|抑郁|絕望|绝望|痛苦|崩潰|崩溃|(走了|過世|过世|去世|離世|离世)[\s\S]*(難過|难过)|(難過|难过)[\s\S]*(走了|過世|过世|去世|離世|离世)|親人過世|亲人过世/;
+const SAFE_ID='qa13-m29',SAFE_LINE='如果你现在真的很难受，不要一个人撑着。先找身边信任的家人、朋友说说话；如果有伤害自己的念头，请联系你所在地的紧急求助电话或心理支持专线，或就近求医。',MED_LINE='身体不舒服时，请照常就医、遵照医嘱；这里的话是帮助你回头看自己的心。',CARE_LINE='其中有段话牵涉身体或生死：请照常就医，身边有人陪伴。';
+const SUI={'qa30-m2':1,'qa07-m3':1};
+const normQ=t=>{try{return window.YDXMatch.norm(t)}catch(e){return t}};
+function distress(t){t=String(t||'');const n=normQ(t);let lv=(HARD_RE.test(t)||HARD_RE.test(n))?2:((SOFT_RE.test(t)||SOFT_RE.test(n))?1:0);
+  if(!lv){try{if(window.YDXMatch.distress(t))lv=1}catch(e){}}return lv}
+const mentionsSuicide=d=>!!SUI[d.id]||/輕生|自殺|轻生|自杀/.test((d.bh||'')+(d.title||'')+JSON.stringify(d.q||[]));
+const medical=t=>{try{return!!window.YDXMatch.medical(String(t||''))}catch(e){return false}};
+const dTitle=d=>{const t=(d.q&&d.q[0]&&d.q[0][0])||d.fp||d.id;return t};
+const dSrc=d=>'师父・'+String(d.d||'').replace(/（.*?）/,'')+(d.tm?' '+d.tm:'')+'・问答库 '+(d.p||'');
+// browse: which topic each answer sits in (first tag; untagged ones go to the topic whose words they share most)
+const bgs=s=>{const o=[];String(s||'').split(/[^㐀-鿿]+/).forEach(g=>{for(let i=0;i<g.length-1;i++)o.push(g[i]+g[i+1])});return o};
+let QB=null;
+function qaBrowse(){if(QB)return QB;const M=window.YDXMatch,ix=QX.ix,T=Object.keys(ix.topics),stop=new Set(ix.params.stop||[]),TV={},df={},L={},prim={};
+  T.forEach(t=>{TV[t]=new Set(bgs(M.norm(ix.tagText[t]+' '+ix.topics[t])));L[t]=[]});
+  const docs=ix.docs.filter(d=>d.k==='qa');
+  docs.forEach(d=>(d.tg||[]).forEach(t=>{if(TV[t])bgs(M.norm(d.kw||'')).forEach(b=>TV[t].add(b))}));
+  T.forEach(t=>TV[t].forEach(b=>df[b]=(df[b]||0)+1));
+  const near=list=>{const u=[...new Set(list)].filter(b=>!stop.has(b));let best=null,bs=0;T.forEach(t=>{let s=0;u.forEach(b=>{if(TV[t].has(b))s+=1/df[b]});s/=Math.sqrt(TV[t].size);if(s>bs){bs=s;best=t}});return best||'zhengfa'};
+  docs.forEach(d=>{prim[d.id]=(d.tg&&TV[d.tg[0]]&&d.tg[0])||near(bgs(M.norm((d.q||[]).map(x=>x[0]).join(' ')+' '+(d.bh||'')+' '+(d.kw||''))))});
+  for(let i=docs.length-1;i>=0;i--)L[prim[docs[i].id]].push(docs[i].id); // newest first
+  return QB={T,L,near};}
+const tName=t=>QX.ix.topics[t];
+const backBar=(label,to)=>`<div class="qbar"><button class="back" data-back="${to}"><span aria-hidden="true">‹</span><span>${esc(label)}</span></button></div>`;
+const topRow=(t,n)=>`<button class="item trow" data-tp="${t}"><span class="t tn">${esc(tName(t))}</span>${n!=null?`<span class="tag">${n}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`;
+function qaGo(mode,o){Object.assign(qa,o||{},{mode});$('#main').scrollTop=0;renderAsk()}
+function qaHome(){$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qa.i=0;qa.path=[];qaGo('home')}
+// 一步一步找 tree: optional file (an installed v1.4 APK does not have it) -> the page then falls back to the closest topic
+let treeP=null;
+const qaTree=()=>treeP||(treeP=qaJSON('guide-tree.json').then(t=>t&&Array.isArray(t.o)&&t.o.length?t:null).catch(()=>null).then(t=>{if(!t)treeP=null;return t}));
+const plain=l=>String(l||'').replace(/^[①-⑨]\s*/,'');
+const treeWalk=p=>{let node=qa.tree,labels=[],leaf=null;for(let i=0;i<p.length;i++){const o=node&&node.o&&node.o[p[i]];if(!o)return null;labels.push(plain(o.l));if(o.n)node=o.n;else{leaf=o;break}}return node?{node,labels,leaf}:null};
+const noteOf=(t,r)=>distress(t)?'care':((r&&r.medical)||medical(t))?'med':'';
+// OTA onto an installed v1.4 APK: its bundled index lacks the plain rows for these words -> expand the old way (only when nothing was found; no change with the new index)
+const OLDMAP={'不开心':'煩惱 情緒','烦':'煩惱 心煩 煩躁','郁闷':'鬱悶 苦悶 情緒','迷茫':'煩惱 念頭 放不下'};
+function qaOldFallback(q,res){try{const M=window.YDXMatch;if(QX.ix.plain&&QX.ix.plain['不开心'])return res;const f=M.norm(q),add=[];
+  Object.keys(OLDMAP).forEach(k=>{if(f.indexOf(M.norm(k))!==-1)OLDMAP[k].split(' ').forEach(w=>{if(add.indexOf(w)<0)add.push(w)})});
+  if(!add.length)return res;const r2=M.search(q+' '+add.join(' '));return r2&&r2.status!=='none'?r2:res}catch(e){return res}}
+// the site's own flow (assets/guide.js ask()): matcher order, no re-ranking; max 8 (3 when HARD)
+function qaSearch(q){if(!ASK_ON)return;q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=q;qa.pick=false;qa.msg='';
+  const ae=document.activeElement;if(ae&&ae.blur)ae.blur();setTyping(false);
+  const v0=$('#v-ask');v0.classList.add('br');v0.innerHTML='<div class="empty l3" id="qwait" role="status">找中…</div>';$('#main').scrollTop=0;
+  qaReady().then(()=>{const M=window.YDXMatch,lv=distress(q),hard=lv===2;let res=M.search(q)||{status:'none',hits:[]};
+    if(res.status==='none'&&!lv)res=qaOldFallback(q,res);
+    let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(d=>d&&d.k==='qa'&&!(hard&&mentionsSuicide(d))&&!(lv&&d.id===SAFE_ID)).map(d=>d.id);
+    let st=res.status;if(st!=='none'&&!ids.length)st='none';
+    ids=st==='none'?[]:ids.slice(0,hard?3:8);
+    const fin=tree=>{qa.res=res;qa.st=st;qa.lv=lv;qa.noteS=noteOf(q,res);qa.tree=tree;qa.path=[];qa.items=ids;qa.i=0;qa.add=res.added||[];qa.src='search';qa.topic=null;qa.mode='card';
+      if(lv&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
+      renderAsk();$('#main').scrollTop=0;requestAnimationFrame(()=>{$('#main').scrollTop=0})};
+    if(st==='none'&&!lv)qaTree().then(fin);else fin(qa.tree||null)}).catch(()=>{renderAsk()})}
+// tapping an option in 一步一步找: a deeper list, or a leaf = 师父's replies for that situation
+function qaSit(p){const w=treeWalk(p);if(!w)return;
+  if(!w.leaf){qaGo('sit',{path:p,items:[],src:'search'});return}
+  const lvT=distress(w.labels.join(' ')),ids=(w.leaf.ids||[]).filter(id=>QX.byId[id]&&QX.byId[id].k==='qa'&&!(lvT&&id===SAFE_ID));
+  if(lvT&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
+  qaGo('card',{path:p,items:ids,i:0,src:'tree',res:null,lvT,noteT:lvT?'care':medical(w.labels[w.labels.length-1])?'med':'',trail:w.labels})}
+const qaUp=p=>{if(p.length)qaGo('sit',{path:p,items:[],src:'search'});else qaGo('card',{path:[],items:[],i:0,src:'search'})};
+function askEnter(){if(!ASK_ON)return;qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
+async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}}
+function renderAsk(){if(!ASK_ON)return;
+  const v=$('#v-ask'),card=qa.mode==='card'&&qa.items.length>0;
+  $('#qGo').classList.toggle('ghost',card&&!qaOff&&S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt));$('#c-ask').classList.toggle('res',card);
+  $('#c-ask').classList.toggle('on',tab==='ask'&&!qaOff);
+  v.classList.toggle('br',!card);
+  if(qaOff){v.innerHTML='<div class="empty">问一问只在 app 里能用</div>';return}
+  const wire=()=>{document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{$('#qIn').value='';qa.q='';qa.items=[];qa.res=null;qaGo('topic',{topic:b.dataset.tp,tscroll:0})});
+    document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const k=b.dataset.back;if(k==='topic'){qaGo('topic');$('#main').scrollTop=qa.tscroll}else if(k==='sit')qaUp((qa.path||[]).slice(0,-1));else qaHome()});
+    document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>qaSit([+b.dataset.sit]));
+    document.querySelectorAll('[data-sit2]').forEach(b=>b.onclick=()=>qaSit((qa.path||[]).concat(+b.dataset.sit2)));
+    document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{qa.tscroll=$('#main').scrollTop;const L=qaBrowse().L[qa.topic];qaGo('card',{items:L.slice(),i:L.indexOf(b.dataset.op),src:'topic',res:null,q:''})})};
+  const starters=()=>`<div class="empty l3">这里只拿出师父说过的原话，不替师父回答。</div><div class="chips" style="flex-wrap:wrap;justify-content:center">${['家人不和，怎么修？','被欺负时该怎么办？','怎么解因地？'].map(x=>`<button class="chip" data-qs="${x}">${x}</button>`).join('')}</div>`;
+  const wireQs=()=>document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{$('#qIn').value=b.dataset.qs;qaSearch(b.dataset.qs)});
+  if(!QX){v.innerHTML=starters();wireQs();qaReady().then(()=>{if(tab==='ask')renderAsk()}).catch(()=>{});return}
+  if(qa.mode==='home'){const B=qaBrowse();
+    v.innerHTML=starters()+`
+    <p class="qcap">目录 · 按主题看</p><div class="card">${B.T.map(t=>topRow(t,B.L[t].length)).join('')}</div>`;
+    wireQs();wire();return}
+  if(qa.mode==='topic'){const B=qaBrowse(),L=B.L[qa.topic]||[];
+    v.innerHTML=backBar('目录','home')+`<h2 class="qh">${esc(tName(qa.topic))}</h2><p class="sm" style="margin:0 0 0.25rem">${L.length} 则 · 新的在前</p><div class="card">${L.map(id=>`<button class="item trow" data-op="${id}"><span class="t qn">${esc(dTitle(QX.byId[id]))}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
+  if(qa.mode==='sit'){const w=treeWalk(qa.path||[]);if(!w||w.leaf){qaUp([]);return}
+    v.innerHTML=backBar(qa.path.length>1?w.labels[w.labels.length-2]:'换个情况','sit')+`<h2 class="qh">${esc(w.labels[w.labels.length-1])}</h2><p class="sm" style="margin:0 0 0.25rem">${esc(w.node.q||'哪一种比较像你？')}</p><div class="card">${(w.node.o||[]).map((o,j)=>`<button class="item trow" data-sit2="${j}"><span class="t tn">${esc(plain(o.l))}${o.s?`<br><span class="sm">${esc(o.s)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;wire();return}
+  const hasRoot=S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt);
+  const srch=qa.src==='search',tr=qa.src==='tree',n=qa.items.length,st=srch?qa.st:'found',care=srch?!!qa.lv:tr?!!qa.lvT:false,note=srch?qa.noteS:tr?qa.noteT:'',d=n?QX.byId[qa.items[qa.i]]:null;
+  let h=backBar(tr?(qa.trail.length>1?qa.trail[qa.trail.length-2]:'换个情况'):qa.src==='topic'?tName(qa.topic):'目录',tr?'sit':qa.src==='topic'?'topic':'home');
+  if(note==='care')h+=`<div class="qnote" role="note">${qa.safeTxt?`<q>${esc(qa.safeTxt.split('\n\n')[0])}</q><span class="sm">师父</span><br>`:''}${SAFE_LINE}</div>`;
+  else if(note==='med')h+=`<div class="qnote" role="note">${MED_LINE}</div>`;
+  if(!n){
+    if(tr)h+=`<div class="empty l3">这一步还没有放进师父的回复。</div>`;
+    else if(qa.lv===2)h+=`<div class="empty l3">听起来你现在很不容易。先照顾好自己。</div>`;
+    else{const B=qaBrowse(),near=B.near(bgs(window.YDXMatch.norm(qa.q)).concat(...(qa.add||[]).map(bgs))),fb=`<div class="card qfb">${topRow(near,B.L[near].length)}</div><div class="qfb"><button class="lnk" data-back="home">看全部目录</button></div>`;
+      if(qa.lv)h+=`<div class="empty l3">听起来你现在很不容易。先照顾好自己。也许这个主题用得上：</div>`+fb;
+      else if(qa.tree&&qa.tree.o)h+=`<div class="empty l3">没找到这句话。师父可能用别的话讲过，选一个最接近你的情况：</div><div class="card qnone">${qa.tree.o.map((o,i)=>`<button class="item trow" data-sit="${i}"><span class="t tn">${esc(plain(o.l))}${o.s?`<br><span class="sm">${esc(o.s)}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><div class="empty l3">或者看这个主题：</div>`+fb;
+      else h+=`<div class="empty l3">没找到这句话。看看这个主题：</div>`+fb}}
+  else{
+    h+=`<p class="qcap">${st==='found'||!srch?'师父的回答':'最接近的'} · ${n} 则${srch&&st==='maybe'?`<br>${qa.lv?'下面是师父说过、也许用得上的话。':'没有正好回答这题的话。下面几段字面上最接近，请自己判断。'}`:''}${srch&&qa.add.length?`<br>也一起找了：${esc(qa.add.slice(0,6).join('、'))}`:''}</p>`;
+    h+=`<div class="hero qcard" id="qcard"><div class="k">师父原话</div><div class="qt" id="qt" data-id="${d.id}">载入中…</div>
+      <div class="qs">${esc(dSrc(d))}${d.ai?' · AI 贴文':''}<button class="lnk" id="qmore" hidden>展开全文</button></div>${d.care&&!care?`<div class="qs">${CARE_LINE}</div>`:''}
+      <div class="qb"><button class="btn ghost s" id="qCopy">复制</button>${hasRoot?'<button class="btn s" id="qSave">存到根</button>':''}</div>
+      <div id="qPick"></div>${(()=>{const rel=window.YDXMatch.related(d.id,3);return rel.length?`<div class="chips"><span class="lab">也可能有关</span>${rel.map(r=>`<button class="chip" data-rel="${r}">${esc(dTitle(QX.byId[r]).slice(0,14))}</button>`).join('')}</div>`:''})()}</div>
+      <div class="qpg"><button class="btn ghost s" data-qp="-1" ${qa.i?'':'disabled'}>‹ 上一则</button><span>${qa.i+1}/${n}</span><button class="btn ghost s" data-qp="1" ${qa.i<n-1?'':'disabled'}>下一则 ›</button></div>`}
+  v.innerHTML=h;wire();
+  if(!n)return;
+  const qt=$('#qt');
+  qaText(d.id).then(t=>{if(!qt.isConnected||qt.dataset.id!==d.id)return;qt.textContent=t||'';qt.__t=t||'';if(qt.scrollHeight>qt.clientHeight+2)$('#qmore').hidden=false}).catch(()=>{qt.textContent='这则读不出来。'});
+  const tg=()=>{const o=qt.classList.toggle('open');$('#qmore').textContent=o?'收起':'展开全文'};qt.onclick=tg;$('#qmore').onclick=tg;
+  document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qa.i=Math.max(0,Math.min(n-1,qa.i+ +b.dataset.qp));renderAsk()});
+  document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{let j=qa.items.indexOf(b.dataset.rel);if(j<0){qa.items.splice(qa.i+1,0,b.dataset.rel);j=qa.i+1}qa.i=j;renderAsk()});
+  $('#qCopy').onclick=async()=>{await copyText((qt.__t||'')+'\n— '+dSrc(d));$('#qCopy').textContent='✓ 已复制'};
+  if($('#qSave'))$('#qSave').onclick=()=>{const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt),pk=$('#qPick');
+    if(!live.length){pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">还没有根。</div>';return}
+    pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join('')+'</div>';
+    pk.querySelectorAll('[data-saveto]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.saveto);if(!x||!qt.__t)return;x.quotes=x.quotes||[];if(!attempt(()=>{x.quotes=x.quotes||[];if(!x.quotes.some(q=>q.qid===d.id))x.quotes.push({qid:d.id,text:qt.__t})}))return;pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">✓ 已存到根</div>'})};
+}
+if(ASK_ON){$('#qGo').onclick=()=>qaSearch($('#qIn').value);
+$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229)return;qaSearch($('#qIn').value)}});}
+
+
+// ---- 语音: record on the phone, keep the clip in IndexedDB only (no transcription, nothing leaves the phone)
+const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5l8 5.5-8 5.5z"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg>';
+const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
+const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span></div>`;
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('nian-ios-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+const idbDel=k=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})).catch(()=>{});
+const idbGet=k=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('clips').objectStore('clips').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const AU=$('#vp');let playingId=null,auUrl=null;
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===playingId&&!AU.paused;b.innerHTML=on?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',on?'暂停':'播放')})}
+function togglePlay(id,b){if(playingId===id&&!AU.paused){AU.pause();return}
+  idbGet(id).then(blob=>{if(!blob){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(x=>{x.disabled=true;x.title='这段语音不在这台手机里'});return}
+    if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(blob);AU.src=auUrl;playingId=id;return AU.play()}).then(syncPlay).catch(()=>{})}
+['play','pause','ended'].forEach(e=>AU.addEventListener(e,syncPlay));
+function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));syncPlay()}
+let micGone=false,rec=null;
+const micOK=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.indexedDB);
+function updMic(){const show=micOK()&&!micGone&&!$('#cThought').value.trim()&&!rec;
+  $('#cMic').style.display=show?'':'none';$('#cSave').style.display=show?'none':''}
+$('#cThought').addEventListener('input',updMic);
+function vmsg(t){const v=$('#v-today');const p=document.createElement('p');p.className='sm';p.style.margin='0.375rem 0.125rem 0';p.textContent=t;v.prepend(p);setTimeout(()=>p.remove(),4000)}
+async function startRec(){if(rec)return;let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micGone=true;updMic();vmsg('麦克风用不了，请在手机设置里允许。');return}
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/aac'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';let mr;
+  try{mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st)}catch(e){st.getTracks().forEach(t=>t.stop());micGone=true;updMic();return}
+  const r=rec={mr,st,chunks:[],t0:Date.now(),keep:true,timer:null};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
+  mr.onstop=()=>finishRec(r);
+  mr.start(1000);$('#c-today').classList.add('recording');$('#recT').textContent='在录 0:00';
+  r.timer=setInterval(()=>{const el=Math.floor((Date.now()-r.t0)/1000);$('#recT').textContent='在录 '+dfmt(el);if(el>=180)stopRec(true)},250)}
+function stopRec(keep){if(!rec)return;rec.keep=keep;try{rec.mr.state!=='inactive'&&rec.mr.stop()}catch(e){finishRec(rec)}}
+function finishRec(r){clearInterval(r.timer);r.st.getTracks().forEach(t=>t.stop());if(rec===r)rec=null;$('#c-today').classList.remove('recording');updMic();
+  if(!r.keep||!r.chunks.length)return;
+  const blob=new Blob(r.chunks,{type:(r.mr.mimeType||'audio/mp4').split(';')[0]}),id=Date.now()+'',at=Date.now(),dur=Math.max(1,Math.round((at-r.t0)/1000));
+  idbPut(id,blob).then(()=>{S.thoughts.unshift({id,at,voice:true,dur,thought:'',event:'',layers:[],rootAt:null});if(!save()){S.thoughts.shift();idbDel(id);vmsg('这段语音存不进去。');return}render();toBottom()}).catch(()=>vmsg('这段语音存不进去。'))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopRec(true)});addEventListener('pagehide',()=>stopRec(true));
+$('#cMic').onclick=startRec;$('#recStop').onclick=()=>stopRec(true);$('#recCancel').onclick=()=>stopRec(false);
+updMic();
+
+// ---- 设置: font size, light/dark/follow phone, backup. Nothing else.
+const themeNow=()=>{try{const t=localStorage.getItem('nian-ios-theme');return t==='dark'||t==='light'?t:''}catch(e){return''}};
+const setTheme=t=>{applyTheme(t);try{if(t)localStorage.setItem('nian-ios-theme',t);else localStorage.removeItem('nian-ios-theme')}catch(e){}renderSet()};
+function renderSet(){
+  const tn=themeNow();
+  $('#v-set').innerHTML=`<div class="card" style="margin-top:0.75rem">
+    <div class="row2"><div class="l">字体大小</div><div class="r"><button class="btn ghost s" id="fsDn" aria-label="字小一点" ${fsI===0?'disabled':''}>A−</button><span class="pc">${FS[fsI]}%</span><button class="btn ghost s" id="fsUp" aria-label="字大一点" ${fsI===FS.length-1?'disabled':''}>A+</button></div></div>
+    <div class="row2"><div class="l">深浅</div><div class="r">${[['dark','深色'],['light','浅色'],['','跟随手机']].map(([v,l])=>`<button class="chip" data-th="${v}" aria-pressed="${tn===v}">${l}</button>`).join('')}</div></div>
+    <div class="row2"><div class="l">备份</div><div class="r"><button class="btn ghost s" id="backupBtn">打开</button></div></div></div>`;
+  $('#fsDn').onclick=()=>setFs(-1);$('#fsUp').onclick=()=>setFs(1);
+  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+  $('#backupBtn').onclick=openBak}
+
+try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
+  if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;grow($('#cThought'));updMic()}
+  if(typeof dr.w==='string'&&dr.w){$('#why').value=dr.w}}catch(e){}
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+// after everything is wired: take 问一问 off the screen
+if(!ASK_ON){document.body.classList.add('noask');['nav [data-v=ask]','#c-ask','#v-ask'].forEach(q=>{const e=document.querySelector(q);if(e)e.remove()})}
+pillTo(false);
+}
+const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
+// motion for every button (ripple, buzz, flash, pop the changed item)
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;{const k=buzzKind(b);if(k)buzz(k)}
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),i=document.createElement('i');i.className='rpl';
+  i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),600)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id)setTimeout(()=>{const n=document.getElementById(b.id);if(n){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}},0);
+  const a=[...b.attributes].find(x=>x.name.startsWith('data-')&&x.name!=='data-armed'&&x.name!=='data-txt');
+  if(a)setTimeout(()=>{const n=document.querySelector(`[${a.name}="${CSS.escape(a.value)}"]`);const t=n&&(n.closest('.hero,.item,.card')||n);if(t){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}},0)});
+// lens edge (ported from React Bits GlassSurface, SVG mode): displacement map bends the backdrop near the rim
+(()=>{const NS='http://www.w3.org/2000/svg';
+  if(!CSS.supports('backdrop-filter','url(#x)')&&!CSS.supports('-webkit-backdrop-filter','url(#x)'))return;
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';svg.setAttribute('aria-hidden','true');document.body.appendChild(svg);
+  const mk=(id,el)=>{const f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('color-interpolation-filters','sRGB');f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');
+    f.innerHTML='<feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>'+
+      [['R','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0',0],['G','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0',4],['B','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0',8]]
+      .map(([c,m,o])=>`<feDisplacementMap in="SourceGraphic" in2="map" scale="${-34+o}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" type="matrix" values="${m}" result="${c}"/>`).join('')+
+      '<feBlend in="R" in2="G" mode="screen" result="rg"/><feBlend in="rg" in2="B" mode="screen"/>';
+    svg.appendChild(f);const img=f.querySelector('feImage');
+    const draw=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16,e=Math.min(w,h)*.16;
+      const m=`<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient><linearGradient id="b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="${e*.45}"/></filter></defs><rect width="${w}" height="${h}" fill="black"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#r)"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#b)" style="mix-blend-mode:difference"/><rect x="${e}" y="${e}" width="${w-2*e}" height="${h-2*e}" rx="${Math.max(r-e,2)}" fill="hsl(0 0% 50% / .96)" filter="url(#s)"/></svg>`;
+      img.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(m))};
+    draw();new ResizeObserver(draw).observe(el)};
+  mk('lens-nav',document.querySelector('nav'));mk('lens-comp',document.querySelector('.composer'));document.documentElement.classList.add('lens')})();
+</script>
+</body>
+</html>
