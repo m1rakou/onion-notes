@@ -55,6 +55,16 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 
 .item{display:flex;gap:0.875rem;align-items:center;padding:1rem 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
+/* swipe to delete: row slides left over a red 删掉 */
+.sw{position:relative}.sw.on{overflow:hidden}
+.card>.sw{margin:0 -1.25rem}.card>.sw>.swc{padding:0 1.25rem}
+.sw.sh{margin:0.75rem 0;border-radius:0.75rem}.sw.sh>.swc>.hero{margin:0}
+.swc{position:relative;background:var(--card);touch-action:pan-y;-webkit-touch-callout:none;will-change:transform}
+.sw.sh>.swc{background:none}
+.sw+.sw>.swc>.item{border-top:1px solid var(--line)}
+.swc{user-select:none;-webkit-user-select:none}.swc .edbox,.swc .edbox *{user-select:text;-webkit-user-select:text}
+.swb{position:absolute;top:0;right:0;bottom:0;width:6.25rem;white-space:nowrap;border:0;background:#c0392b;color:#fff;font:inherit;font-size:0.9375rem;font-weight:500;cursor:pointer;padding:0 0.25rem;visibility:hidden}
+.sw.on>.swb{visibility:visible}.swb[data-armed]{background:#8e1f14}
 .item .t{flex:1}
 .tag{font-size:0.8125rem;padding:0;background:none;color:var(--mut);white-space:nowrap}
 #v-today .item .t>div:first-child{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-weight:400!important;font-size:1.125rem;line-height:1.5;color:var(--ink)}
@@ -365,7 +375,7 @@ function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;cons
   if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
   return t}
 function cleanS(d){if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
-  const o={morning:{}};o.labels=cleanL(d.labels);o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];
+  const o={morning:{}};o.labels=cleanL(d.labels);o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];{const seen=new Set();o.thoughts.forEach(t=>{if(seen.has(t.id))t.id=Date.now()+''+(idSeq++);seen.add(t.id)})} // ids digits-only can collide (a5 / 5): keep ids unique
   if(d.morning&&typeof d.morning==='object'&&!Array.isArray(d.morning))Object.keys(d.morning).forEach(k=>{if(k!=='__proto__')o.morning[k]=d.morning[k]});return o}
 let S={thoughts:[],morning:{},labels:presetLabels()};
 try{const r=localStorage.getItem(KEY);if(r){try{const raw=JSON.parse(r);S=cleanS(raw);
@@ -424,7 +434,7 @@ const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
 function buzz(kind){try{if(navigator.vibrate)navigator.vibrate(BUZZ[kind]||BUZZ.tap)}catch(e){}}
 function buzzKind(b){if(b.id==='isRoot')return null;
   if(b.id==='cSave'||b.id==='qCopy'||b.id==='qSave'||b.dataset.saveto)return 'save';
-  if(b.dataset.del!=null)return 'warn';
+  if(b.dataset.del!=null||b.dataset.swd!=null)return 'warn';
   if(b.dataset.solve!=null)return b.dataset.armed?'root':'warn';
   if(b.id==='bakLoad')return b.dataset.armed?'save':'warn';
   if(b.dataset.same!=null&&b.matches('[data-same]'))return b.classList.contains('armed')?'root':'warn';
@@ -521,7 +531,7 @@ const edA=(id,k,i)=>`data-ed="${esc(id)}:${k}:${i==null?0:i}" tabindex="0" role=
 function openEd(el){if(el.querySelector('.edbox'))return;const [id,k,i]=el.dataset.ed.split(':'),t=S.thoughts.find(q=>q.id===id);if(!t)return;
   const v=k==='L'?t.layers[+i]:t.thought;if(typeof v!=='string')return;
   el.removeAttribute('role');el.removeAttribute('tabindex');
-  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;
+  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);
   const ta=el.querySelector('textarea'),msg=el.querySelector('.edmsg');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
   el.querySelector('[data-edc]').onclick=e=>{e.stopPropagation();render()};
   el.querySelector('[data-eds]').onclick=e=>{e.stopPropagation();const nv=ta.value.trim();
@@ -534,13 +544,54 @@ function openEd(el){if(el.querySelector('.edbox'))return;const [id,k,i]=el.datas
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ed]');if(!el||e.target.closest('.edbox,button,a,input,audio'))return;openEd(el)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-ed]')){e.preventDefault();openEd(e.target)}});
 
+// ---- delete a note (swipe left, long-press, or 删掉 in the edit box / 晚上剥): two taps within 4 s
+const swRow=(id,inner,cls)=>`<div class="sw ${cls||''}" data-sw="${esc(id)}"><button class="swb" data-swd="${esc(id)}" tabindex="-1" aria-hidden="true">删掉</button><div class="swc">${inner}</div></div>`;
+let swOpen=null,swSwallow=0;
+function delNote(id){const gone=S.thoughts.find(q=>q.id===id);if(!gone)return;const snap=JSON.stringify(S);
+  S.thoughts=S.thoughts.filter(q=>q.id!==id);S.thoughts.forEach(q=>{if(q.sameAs===id)delete q.sameAs}); // notes that pointed at it stand on their own (they keep their layers and 根)
+  if(!save()){S=JSON.parse(snap);render();return} // save() also rewrites the labels mirror from what is left
+  if(gone.voice)idbDel(gone.id);if(peelId===id){peelId=null;$('#why').value='';setDraft('w','')}swOpen=null;render()}
+function swSet(r,x,anim){const c=r.querySelector(':scope>.swc');c.style.transition=anim&&!calm()?'transform .28s '+EASE:'none';c.style.transform=x?`translateX(${x}px)`:''}
+function disarm(b){if(!b)return;clearTimeout(b._t);delete b.dataset.armed;b.textContent='删掉'}
+function swClose(r){r=r||swOpen;if(!r)return;if(swOpen===r)swOpen=null;const b=r.querySelector(':scope>.swb');disarm(b);b.tabIndex=-1;b.setAttribute('aria-hidden','true');swSet(r,0,true);
+  r.classList.remove('open');setTimeout(()=>{if(!r.classList.contains('open'))r.classList.remove('on')},calm()?0:300)}
+function swShow(r){if(swOpen&&swOpen!==r)swClose(swOpen);swOpen=r;r.classList.add('on','open');const b=r.querySelector(':scope>.swb');b.tabIndex=0;b.removeAttribute('aria-hidden');swSet(r,-b.offsetWidth,true)}
+function bindDel(root){(root||document).querySelectorAll('[data-del],[data-swd]').forEach(b=>{if(b._d)return;b._d=1;b.onclick=e=>{e.stopPropagation();const id=b.dataset.del||b.dataset.swd;
+  if(!b.dataset.armed){b.dataset.armed=1;b._at=Date.now();b.textContent='确定删掉？';clearTimeout(b._t);b._t=setTimeout(()=>{if(!b.isConnected)return;disarm(b);const r=b.closest('.sw');if(r&&r.classList.contains('open'))swClose(r)},4000);return}
+  if(Date.now()-(b._at||0)<400)return; // a double tap / bounce is not a confirm
+  clearTimeout(b._t);delNote(id)}})}
+(()=>{let st=null,lp=null;
+  document.addEventListener('pointerdown',e=>{
+    if(swSwallow===Infinity)swSwallow=0; // a long-press hold only swallows its own click
+    if(swOpen&&!swOpen.isConnected)swOpen=null;
+    const T=e.target,inB=T.closest&&T.closest('.swb'),tb=T.closest&&T.closest('button');
+    document.querySelectorAll('[data-armed][data-del],[data-armed][data-swd]').forEach(b=>{if(b!==tb)disarm(b)}); // a tap elsewhere disarms every armed 删掉
+    if(swOpen&&!(inB&&swOpen.contains(inB))){if(T.closest&&T.closest('.swc'))swSwallow=Date.now()+600;swClose(swOpen)}
+    const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio')||(T.closest('button')&&!T.closest('.pbtn')))return;
+    if(st)return; // a second finger does not take over a swipe in progress
+    const r=c.parentElement;
+    st={r,c,id:e.pointerId,x0:e.clientX,y0:e.clientY,base:r.classList.contains('open')?-r.querySelector(':scope>.swb').offsetWidth:0,on:false,lx:e.clientX,lt:Date.now(),v:0};
+    clearTimeout(lp);lp=setTimeout(()=>{if(st&&!st.on&&!st.dead&&!st.r.classList.contains('open')){st.dead=1;swSwallow=Infinity;buzz('tap');swShow(st.r)}},600)},true);
+  document.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+    if(!st.on){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){clearTimeout(lp);st=null;return}
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){st.on=true;clearTimeout(lp);st.r.classList.add('on');if(swOpen&&swOpen!==st.r)swClose(swOpen);try{st.c.setPointerCapture(e.pointerId)}catch(_){}}
+      else{if(Math.abs(dx)>8||Math.abs(dy)>8)clearTimeout(lp);return}}
+    const w=st.r.querySelector(':scope>.swb').offsetWidth;let x=st.base+dx;if(x>0)x=x/4;if(x<-w)x=-w+(x+w)/4;
+    st.v=(e.clientX-st.lx)/Math.max(1,Date.now()-st.lt);st.lx=e.clientX;st.lt=Date.now();st.x=x;swSet(st.r,x,false)},true);
+  const end=e=>{clearTimeout(lp);if(!st||e.pointerId!==st.id)return;const s=st;st=null;if(s.dead||!s.on)return;
+    swSwallow=Date.now()+400;const w=s.r.querySelector(':scope>.swb').offsetWidth,x=s.x==null?s.base:s.x;
+    if(x<-w/2||(s.v<-0.5&&x<-8)){buzz('tap');swShow(s.r)}else swClose(s.r)};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  document.addEventListener('click',e=>{if(Date.now()<swSwallow&&!(e.target.closest&&e.target.closest('.swb,nav'))){e.stopPropagation();e.preventDefault();swSwallow=0}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.swc')&&!e.target.closest('.edbox,input,textarea'))e.preventDefault()});
+})();
 const fail=e=>{try{console.error(e)}catch(_){}};
 function render(){
   try{ // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
   const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
   const d=new Date();
-  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日${td.length?` · 今天记了 ${td.length} 个念头 · 点一下可以改`:''}</p>
-    ${td.length?`<div class="card">${td.map(t=>`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${lblHtml(t)}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`).join('')}</div>`
+  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日${td.length?` · 今天记了 ${td.length} 个念头 · 点一下可以改，左滑可以删`:''}</p>
+    ${td.length?`<div class="card">${td.map(t=>swRow(t.id,`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${lblHtml(t)}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`)).join('')}</div>`
       :'<div class="empty">心里一动的念头，记在这里。</div>'}`;
   document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
   }catch(e){fail(e)}
@@ -552,12 +603,9 @@ function render(){
   else{peelId=t.id;const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
     $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
-      <div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
+      ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
-      <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`;
-    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='真的删？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='删掉'}},4000);return}
-      const old=S.thoughts,gone=old.find(q=>q.id===b.dataset.del);S.thoughts=old.filter(q=>q.id!==b.dataset.del);if(!save()){S.thoughts=old;return}
-      if(gone&&gone.voice)idbDel(gone.id);peelId=null;render()});
+      <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
     document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';setDraft('w','');render()});
     const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
@@ -591,13 +639,13 @@ function render(){
   const acts=x=>`<div style="display:flex;flex-direction:column;gap:0.375rem"><button class="btn ghost s" data-again="${esc(x.id)}">又遇到</button><button class="btn ghost s" data-solve="${esc(x.id)}">解了</button><button class="btn ghost s" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const acts2=x=>`<div class="tbs">${x.solvedAt?'':`<button class="tb" data-again="${esc(x.id)}">又遇到</button><button class="tb" data-solve="${esc(x.id)}">解了</button>`}<button class="tb" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const quotes=x=>(x.quotes||[]).map(q=>`<div class="rq" data-rq>师父说：${esc(q.text)}</div>`).join('');
-  $('#v-roots').innerHTML=`${top?`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
-      <div class="item" style="border:0;padding:0"><div class="t"><div class="v ed" ${rootEd(top)}>${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div>${rLab(top)}</div>`
+  $('#v-roots').innerHTML=`${top?swRow(top.id,`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
+      <div class="item" style="border:0;padding:0"><div class="t"><div class="v ed" ${rootEd(top)}>${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div>${rLab(top)}</div>`,'sh')
       :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。剥到底的根，会留在这里。'}</div>`}
     ${roots.length?`<div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>`:''}
-    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return `<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div class="ed" ${rootEd(x)} style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${rLab(x)}${acts2(x)}</div></div>`}).join('')}</div>`:''}
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return swRow(x.id,`<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div class="ed" ${rootEd(x)} style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${rLab(x)}${acts2(x)}</div></div>`)}).join('')}</div>`:''}
     <div id="pocketQ"></div>`;
-  pocketShow();
+  pocketShow();bindDel();
   document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
   document.querySelectorAll('[data-rlc]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.closest('[data-rl]').dataset.rl),id=b.dataset.rlc;if(!x||!lget(id))return;
     if(attempt(()=>{const a=(x.labels||[]).filter(v=>v!==id);if(!(x.labels||[]).includes(id))a.push(id);if(a.length)x.labels=a;else delete x.labels})){b.setAttribute('aria-pressed',String((x.labels||[]).includes(id)));b.closest('[data-rl]').nextElementSibling.innerHTML=rMsg(x)}});
