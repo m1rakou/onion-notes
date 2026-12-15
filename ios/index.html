@@ -10,8 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="念">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1f1e1d" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ebe8e1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme:dark)">
 <meta name="format-detection" content="telephone=no">
 <!-- installed apps check this marker before using a downloaded page; keep it -->
 <meta name="app-marker" content="念头剥洋葱">
@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
 html{font-size:calc(16px * var(--fs,1))}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 h1,h2{font-weight:500;margin:0;letter-spacing:.01em}
 header{display:flex;align-items:center;gap:0.25rem;padding:0.5rem 0.875rem 0.25rem 1.375rem;background:transparent}
 header h1{font-size:0.875rem;flex:1;color:var(--mut)}
@@ -98,7 +98,7 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 #v-roots .card>.sm,#v-roots .card .sm:last-child{padding-bottom:0.75rem}
 blockquote{margin:1.5rem 0 0.5rem;border-left:1px solid var(--line2);padding:0 0 0 0.875rem;font-size:0.8125rem;line-height:1.8;color:var(--mut)}
 
-@media (display-mode:standalone){header{padding-top:max(0.5rem,env(safe-area-inset-top))}body{padding-top:0}.dock{padding-left:max(0.75rem,env(safe-area-inset-left));padding-right:max(0.75rem,env(safe-area-inset-right))}}
+@media (display-mode:standalone){header{padding-top:max(0.5rem,env(safe-area-inset-top))}body{padding-top:0}}
 /* thumb zone: composer + tabs docked at the bottom, solid and quiet */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 0.75rem calc(0.625rem + env(safe-area-inset-bottom));pointer-events:none}
 .dock>*{pointer-events:auto}
@@ -124,6 +124,8 @@ nav button[data-v=today] svg{width:1.5rem;height:1.5rem}
 nav button[data-v=today][aria-current=true] b{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 nav button[data-v=today][aria-current=true]{color:var(--acc)}
 body.typing nav{display:none}
+body.typing.tight #topics,body.typing.tight #same{display:none!important}
+body:has(#main textarea:focus,#main input:focus) .dock{display:none}
 
 dialog{border:0;border-radius:1rem 1rem 0 0;width:100%;max-width:35rem;margin:auto auto 0;background:var(--card);color:var(--ink);padding:1.125rem 1.25rem calc(1.125rem + env(safe-area-inset-bottom));box-shadow:var(--shd)}
 dialog::backdrop{background:var(--scrim)}
@@ -267,7 +269,6 @@ nav button{position:relative;z-index:1;background:none}
 #cMic svg{display:block}
 /* labels: chips above the composer row, manager in a sheet */
 .chip{transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}.chip:active{transform:scale(.96)}
-#lchips{margin:0 0 0.25rem}#lchips:empty{display:none}
 #lmsg{font-size:0.8125rem;color:var(--ink2);margin:0 0.25rem 0.375rem;white-space:pre-wrap}#lmsg:empty{display:none}
 #lmsg .m{animation:in .18s ease-out}
 .rlab{margin:0.375rem 0 0}.rlab:empty{display:none}.rlab .chip{min-height:2rem;font-size:0.8125rem;padding:0 0.625rem}
@@ -469,7 +470,7 @@ html .composer{border-radius:1.75rem;padding:.875rem 1rem 1rem;margin-bottom:.75
 html nav{border-radius:1.75rem;padding:.375rem}
 html nav button{border-radius:1.375rem}
 html .pill{border-radius:1.375rem}
-html .dock{padding:0 1rem calc(.75rem + env(safe-area-inset-bottom))}
+html .dock{padding:0 max(1rem,env(safe-area-inset-right)) calc(.75rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 html #cThought,html #why,html #qIn{border-radius:1.25rem;background:var(--chipf);box-shadow:none;padding:.75rem 1rem}
 html #cThought:focus,html #why:focus,html #qIn:focus{box-shadow:inset 0 0 0 1.5px var(--line2)}
 html .vnote,html #labNew{background:var(--chipf);border-radius:1rem;padding:.75rem 1rem;box-shadow:none}
@@ -495,7 +496,7 @@ html .lrow .stp .btn+.btn{box-shadow:inset 1px 0 0 var(--edge)}
 html .lrow .stp .btn:first-child{border-radius:.875rem 0 0 .875rem}html .lrow .stp .btn:last-child{border-radius:0 .875rem .875rem 0}
 .lrow .stp .btn::after{top:min(-.25rem,calc((100% - 44px)/2));bottom:min(-.25rem,calc((100% - 44px)/2))}
 html .lrow [data-lx]{min-height:2.25rem;padding:0 .5rem}
-html .lrow .lmsg{padding-left:.75rem;padding-right:.5rem}html .lrow .lmsg::placeholder{font-size:.9375rem}
+html .lrow .lmsg{padding-left:.75rem;padding-right:.5rem}html .lrow .lmsg::placeholder{font-size:.875rem}
 html #v-set .row2{padding:1.125rem 0;border-top-color:var(--rule)}
 html #bakCount{font-size:2.25rem}
 html #dBak .card{padding:.5rem 1.5rem}
@@ -504,6 +505,49 @@ html .view.on{animation:vin .46s var(--ease)}
 html dialog[open]{animation:sheet .5s cubic-bezier(.32,.72,0,1)}
 html button:active{transform:scale(.96)}
 }
+/* 标签 ^ picker */
+html #lbBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 .625rem;min-width:44px;max-width:min(5.5rem,64px);min-height:2.75rem;font-size:min(.8125rem,13px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html #lbBtn[hidden]{display:none}
+#lbBtn .lbt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#lbBtn .lbn{flex:none;white-space:nowrap}
+#lbBtn .lbn[hidden]{display:none}
+#lbBtn svg{flex:none;display:block}
+html #lbBtn.on{background:var(--acc);color:var(--onacc);box-shadow:none}
+@media (prefers-reduced-motion:no-preference){#lbBtn svg{transition:transform .22s var(--ease,cubic-bezier(.22,1,.36,1))}}
+#lbBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#lbPop{position:absolute;z-index:8;left:0;bottom:100%}
+#lbPop[hidden]{display:none}
+#lbPop.quick{pointer-events:none}
+#lbPop.quick .lbc{position:absolute;pointer-events:auto}
+#lbPop.full{display:grid;gap:6px;padding:8px;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:1.25rem;box-shadow:var(--shd),inset 0 0 0 .5px var(--edge)}
+.lbc{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .75rem;border:0;border-radius:62.4375rem;font:inherit;font-size:.8125rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);color:var(--ink2);box-shadow:var(--shd),inset 0 0 0 1px var(--edge);cursor:pointer;touch-action:manipulation}
+#lbPop.full .lbc{box-shadow:inset 0 0 0 1px var(--edge);background:transparent}
+.lbc[aria-pressed=true]{background:var(--accT);color:var(--acch);box-shadow:inset 0 0 0 1px var(--acc)}
+.lbc.more{color:var(--l4)}
+.lbc.hot{background:var(--acc);color:var(--onacc);box-shadow:none}
+/* 标签 manage: the first 5 are the quick layer */
+.q5{margin:-.375rem 0 1rem;padding-top:.375rem;border-top:1px solid var(--rule);font-size:.75rem;color:var(--l4)}
+/* 安装 row */
+#v-set .row2.inst{display:block}#v-set .row2.inst .sm{margin-top:.5rem}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* keep the 今天 row inside narrow screens at large font: paddings and buttons shrink in px (the dock is the container; rem = the page's own font scale) */
+html .dock{container:dk/inline-size}
+@container dk (max-width:21.5rem){
+html #c-today{padding-left:min(.625rem,10px);padding-right:min(.625rem,10px)}
+html #c-today .crow{gap:min(.375rem,6px)}
+html #c-today #cThought{padding-left:min(.75rem,12px);padding-right:min(.75rem,12px)}
+html #c-today #cCam,html #c-today #cMic{min-width:44px;padding:0}
+html #c-today #cSave{font-size:min(1rem,16px);min-width:44px;padding:0 min(.75rem,12px)}
+html #lbBtn{padding:0 min(.5rem,8px)}}
+@container dk (max-width:17rem){
+html #c-today{padding-left:min(.5rem,8px);padding-right:min(.5rem,8px)}
+html #c-today .crow{gap:min(.3125rem,5px)}
+html #c-today #cThought{padding-left:min(.625rem,10px);padding-right:min(.625rem,10px)}
+html #c-today #cSave{padding:0 min(.625rem,10px)}
+html #lbBtn{padding:0 min(.375rem,6px)}}
+/* keyboard focus: outline beats the box-shadow chips and ghost buttons set later */
+html button:focus-visible,html [data-ed]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
 </style>
 </head>
 <body>
@@ -525,10 +569,11 @@ html button:active{transform:scale(.96)}
   <!-- 今天: quick capture -->
   <div class="composer on" id="c-today">
     <div class="rec" id="rec"><i class="rdot"></i><span id="recT">在录 0:00</span><span style="flex:1"></span><button class="btn ghost s" id="recCancel">取消</button><button class="btn" id="recStop">停</button></div>
-    <div class="chips" id="lchips" role="group" aria-label="标签"></div>
     <div id="lmsg" aria-live="polite"></div>
     <div id="cPrev"></div>
+    <div id="lbPop" role="group" aria-label="标签" hidden></div>
     <div class="crow">
+      <button class="btn ghost" id="lbBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lbPop" hidden><span class="lbt">标签</span><span class="lbn" hidden></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
       <textarea id="cThought" rows="1" aria-label="记下这个念头"></textarea>
       <button class="btn ghost" id="cCam" aria-label="拍照"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="btn" id="cSave">记下</button><button class="btn" id="cMic" aria-label="语音记念头" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
@@ -563,10 +608,14 @@ html button:active{transform:scale(.96)}
 <audio id="vp" hidden></audio>
 <dialog id="dLab">
   <div style="display:flex;align-items:center"><h2 class="ttl dt" style="flex:1">标签</h2><button class="ib" id="labClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="sm" style="margin:0.25rem 0 0">每个标签可以放进一个「根」的方面，也可以写一句自己的话。留空就什么都不显示。</p>
+  <p class="sm" style="margin:0.25rem 0 0">每个标签可以放进一个「根」的方面，也可以写一句给自己的提醒：它会显示在这个标签的念下面。留空就不显示。</p>
   <div class="add"><input id="labNew" maxlength="12" placeholder="新标签" aria-label="新标签名字"><button class="btn" id="labAdd">加</button></div>
   <div id="labList"></div>
   <div class="row" style="justify-content:flex-end;margin-top:0.5rem"><button class="btn ghost s" id="labReset">补回预设</button></div>
+</dialog>
+<dialog id="dInst">
+  <div style="display:flex;align-items:center"><h2 class="ttl dt" style="flex:1">安装到主屏幕</h2><button class="ib" id="instClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="mut" id="instSteps" style="margin:0.5rem 0 0"></p>
 </dialog>
 <dialog id="dPh"><img id="dPhImg" alt="照片"><button class="btn ghost" id="phClose">关</button></dialog>
 <dialog id="dBak">
@@ -635,6 +684,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));try{const by={};
 // change something, save it; if the save fails put everything back and show the warning (typed text is left alone by the callers)
 function attempt(mut){const snap=JSON.stringify(S);mut();if(save())return true;S=JSON.parse(snap);render();return false}
 const setDraft=(k,v)=>{try{const d=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};if(v)d[k]=v;else delete d[k];if(Object.keys(d).length)localStorage.setItem(KDRAFT,JSON.stringify(d));else localStorage.removeItem(KDRAFT)}catch(e){}};
+const getDraft=k=>{try{return(JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{})[k]||''}catch(e){return''}};
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const today=()=>day(Date.now());
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -651,7 +701,7 @@ applyFs();
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 // theme
-const applyTheme=t=>{document.documentElement.dataset.theme=t||''};
+const applyTheme=t=>{const r=document.documentElement;r.dataset.theme=t||'';r.style.colorScheme=t||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const k=m.dataset.k||(m.dataset.k=m.media);m.media=t?(k.includes(t)?'all':'not all'):k})};
 try{applyTheme(localStorage.getItem('nian-ios-theme'))}catch(e){}
 
 // auto-grow inputs; hide tabs while typing so the keyboard has room
@@ -663,8 +713,9 @@ const isField=el=>el&&el.matches&&el.matches('.dock textarea,.dock input');
 // focus = hide at once; the viewport shrinking = keyboard is up; growing back (or blur) = show the tabs again.
 const vph=()=>(window.visualViewport&&visualViewport.height)||innerHeight;
 let baseH=vph(),kbUp=false;
-const setTyping=on=>document.body.classList.toggle('typing',on);
-function syncTyping(){const h=vph();
+const tightUpd=()=>{const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;document.body.classList.toggle('tight',vph()<30*rem)};
+const setTyping=on=>{document.body.classList.toggle('typing',on);tightUpd()};
+function syncTyping(){const h=vph();tightUpd();
   if(!isField(document.activeElement)){baseH=h;kbUp=false;setTyping(false);return}
   baseH=Math.max(baseH,h);
   if(h<baseH*0.8){kbUp=true;setTyping(true)}else if(kbUp){kbUp=false;setTyping(false)}}
@@ -691,7 +742,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pillTo(go){const pl=document.querySelector('.pill'),b=document.querySelector('nav button[aria-current=true]');if(!pl)return;pl.classList.toggle('hide',!b);if(!b||!b.offsetWidth)return;
   pl.classList.toggle('go',!!go&&!calm());pl.style.width=b.offsetWidth+'px';pl.style.height=b.offsetHeight+'px';pl.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`}
 let prevTab='today',skipPop=false,popping=false;
-function show(v){if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);
+function show(v){lbClose();if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);
   const from=tab;
   document.querySelectorAll('.view,.composer').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));tab=v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
@@ -716,15 +767,60 @@ const rMsg=t=>(t.labels||[]).map(lget).filter(l=>l&&l.msg).map(l=>`<div>${esc(l.
 const rLab=t=>`<div class="chips rlab" role="group" aria-label="标签" data-rl="${esc(t.id)}">${S.labels.map(l=>`<button class="chip" data-rlc="${esc(l.id)}" aria-pressed="${(t.labels||[]).includes(l.id)}">${esc(l.name)}</button>`).join('')}</div><div class="sm rmsg">${rMsg(t)}</div>`;
 const lblHtml=t=>{const ls=(t.labels||[]).map(lget).filter(Boolean);return ls.length?`<div class="lbl">${ls.map(l=>`<span>${esc(l.name)}</span>`).join('')}</div>${ls.filter(l=>l.msg).map(l=>`<div class="sm lm">${esc(l.msg)}</div>`).join('')}`:''};
 function renderLmsg(){const m=[...pick].map(lget).filter(l=>l&&l.msg);$('#lmsg').innerHTML=m.map(l=>`<div class="m">${esc(l.msg)}</div>`).join('')}
-function renderLchips(){[...pick].forEach(id=>{if(!lget(id))pick.delete(id)});
-  $('#lchips').innerHTML=S.labels.map(l=>`<button class="chip" data-lc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}">${esc(l.name)}</button>`).join('');
-  document.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{const id=b.dataset.lc;if(pick.has(id))pick.delete(id);else pick.add(id);b.setAttribute('aria-pressed',pick.has(id));renderLmsg()});renderLmsg()}
+// ---- 标签 ^ picker: one button left of the text field. Tap = quick layer (first 5 labels in 管理 order + 更多); press-hold, slide, release = pick one; 更多 = full grid
+const lb=$('#lbBtn'),lbp=$('#lbPop');let lbMode='',lbHold=false,lbDown=false,lbT=0,lbHot=null,lbSw=0,lbWas=false;
+const lbVib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const lbShort=n=>{const a=[...n];return a.length>4?a.slice(0,4).join('')+'…':n};
+const lbCells=()=>lbMode==='full'?S.labels.map(l=>`<button type="button" class="lbc" data-qc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}">${esc(l.name)}</button>`).join('')
+  :S.labels.slice(0,5).map(l=>`<button type="button" class="lbc" data-qc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}" aria-label="${esc(l.name)}">${esc(lbShort(l.name))}</button>`).join('')+(S.labels.length>=6?'<button type="button" class="lbc more" data-more>更多</button>':'');
+function lbSync(){[...pick].forEach(id=>{if(!lget(id))pick.delete(id)});
+  const ps=S.labels.filter(l=>pick.has(l.id));lb.hidden=!S.labels.length;if(!S.labels.length)lbClose();
+  lb.classList.toggle('on',ps.length>0);lb.querySelector('.lbt').textContent=ps.length?ps[0].name:'标签';const ln=lb.querySelector('.lbn');ln.textContent=ps.length>1?' +'+(ps.length-1):'';ln.hidden=ps.length<2;
+  lbp.querySelectorAll('[data-qc]').forEach(c=>c.setAttribute('aria-pressed',pick.has(c.dataset.qc)));renderLmsg()}
+function lbLayout(){
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16,vv=window.visualViewport,vw=document.documentElement.clientWidth,vh=vv?vv.height:innerHeight,vt=vv?vv.offsetTop:0;
+  const comp=$('#c-today').getBoundingClientRect(),b=lb.getBoundingClientRect(),M=8,G=6;let L;
+  lbp.className=lbMode;lbp.style.cssText='';lbp.innerHTML=lbCells();
+  if(lbMode==='full'){const W=Math.min(vw-2*M,20*rem),cols=Math.max(2,Math.min(3,Math.floor(W/(6.25*rem))));
+    lbp.style.width=W+'px';lbp.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;lbp.style.maxHeight=Math.floor(vh*0.5)+'px';L=Math.max(M,Math.min(b.left,vw-M-W))}
+  else{lbp.style.visibility='hidden';const cs=[...lbp.children];let cw=44,ch=44;cs.forEach(c=>{cw=Math.max(cw,Math.ceil(c.offsetWidth));ch=Math.max(ch,Math.ceil(c.offsetHeight))});
+    const n=cs.length,ss=14,room=vw-2*M;let cols=1;
+    for(const c of [3,2]){const r=Math.ceil(n/c);if(c*cw+(c-1)*G+(r-1)*ss<=room){cols=c;break}}
+    const rows=Math.ceil(n/cols),W=cols*cw+(cols-1)*G+(rows-1)*ss,H=rows*ch+(rows-1)*G;
+    cs.forEach((c,i)=>{const t=Math.floor(i/cols),k=i%cols;c.style.width=cw+'px';c.style.height=ch+'px';c.style.left=(k*(cw+G)+(rows-1-t)*ss)+'px';c.style.top=((rows-1-t)*(ch+G))+'px'});
+    lbp.style.width=W+'px';lbp.style.height=H+'px';L=Math.max(M,Math.min(b.left,vw-M-W))}
+  lbp.style.left=(L-comp.left)+'px';lbp.style.bottom=(comp.bottom-b.top+8)+'px';lbp.style.visibility='';lbp.style.transformOrigin='left bottom'}
+function lbOpen(mode){lbMode=mode;lbp.hidden=false;lb.setAttribute('aria-expanded','true');lbHot=null;lbLayout();
+  if(!calm())lbp.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:220,easing:EASE})}
+function lbClose(){if(!lbMode)return;lbMode='';lbHot=null;lbp.hidden=true;lb.setAttribute('aria-expanded','false')}
+const lbTap=()=>{lbMode?lbClose():lbOpen('quick')};
+const lbAt=(x,y)=>{const e=document.elementFromPoint(x,y),c=e&&e.closest&&e.closest('[data-qc],[data-more]');return c&&lbp.contains(c)?c:null};
+function lbSetHot(c){if(c===lbHot)return;if(lbHot)lbHot.classList.remove('hot');lbHot=c;if(c){c.classList.add('hot');lbVib()}}
+lb.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();try{lb.setPointerCapture(e.pointerId)}catch(_){}
+  lbDown=true;lbHold=false;lbWas=!!lbMode;clearTimeout(lbT);
+  if(!lbWas)lbT=setTimeout(()=>{if(!lbDown)return;lbHold=true;lbOpen('quick');lbVib()},250)});
+lb.addEventListener('pointermove',e=>{if(lbHold)lbSetHot(lbAt(e.clientX,e.clientY))});
+lb.addEventListener('pointerup',e=>{if(!lbDown)return;lbDown=false;clearTimeout(lbT);
+  if(lbHold){lbHold=false;lbSw=Date.now();const c=lbAt(e.clientX,e.clientY);lbSetHot(null);
+    if(c&&c.hasAttribute('data-more'))lbOpen('full');else if(c){pick.add(c.dataset.qc);lbClose();lbSync()}else lbClose();return}
+  lbTap()});
+lb.addEventListener('pointercancel',()=>{lbDown=false;clearTimeout(lbT);if(lbHold){lbHold=false;lbSw=Date.now();lbSetHot(null);lbClose()}});
+lb.addEventListener('click',e=>{if(Date.now()-lbSw<500)return;if(e.detail===0)lbTap()}); // keyboard Enter/Space; a pointer tap was handled on pointerup
+lb.addEventListener('contextmenu',e=>e.preventDefault());
+lbp.addEventListener('mousedown',e=>e.preventDefault()); // keep the keyboard up
+lbp.addEventListener('click',e=>{const c=e.target.closest('[data-qc],[data-more]');if(!c)return;
+  if(c.hasAttribute('data-more')){lbOpen('full');return}
+  const id=c.dataset.qc;if(pick.has(id))pick.delete(id);else pick.add(id);if(lbMode==='quick')lbClose();lbSync()});
+document.addEventListener('pointerdown',e=>{if(lbMode&&!lbp.contains(e.target)&&!lb.contains(e.target))lbClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lbMode){e.preventDefault();lbClose();lb.focus()}});
+const lbRelayout=()=>{if(lbMode)lbLayout()};addEventListener('resize',lbRelayout);if(window.visualViewport)visualViewport.addEventListener('resize',lbRelayout);
+function renderLchips(){lbSync();lbRelayout()}
 const lcommit=mut=>{if(!attempt(mut)){renderLab();renderLchips();return false}renderLchips();return true};
 function renderLab(flip){const L=$('#labList'),tops={};if(flip)L.querySelectorAll('[data-lid]').forEach(r=>tops[r.dataset.lid]=r.getBoundingClientRect().top);
   L.innerHTML=S.labels.length?S.labels.map((l,i)=>`<div class="lrow${flip===l.id?' new':''}" data-lid="${esc(l.id)}"><div class="lmain"><input class="lname" value="${esc(l.name)}" maxlength="12" aria-label="名字">
     <div class="chips"><span class="lab">根</span>${['',...TNAMES].map(k=>`<button class="chip" data-lr="${esc(k)}" aria-pressed="${l.root===k}">${k||'无'}</button>`).join('')}</div>
-    <input class="lmsg" value="${esc(l.msg)}" maxlength="200" placeholder="关心的话" aria-label="这个标签的话"></div>
-    <div class="lact"><span class="stp"><button class="btn ghost s" data-lu aria-label="上移" ${i===0?'disabled':''}>↑</button><button class="btn ghost s" data-ld aria-label="下移" ${i===S.labels.length-1?'disabled':''}>↓</button></span><button class="btn ghost s" data-lx aria-label="删除">删</button></div></div>`).join(''):'<div class="empty">没有标签。可以加一个，或补回预设。</div>';
+    <input class="lmsg" value="${esc(l.msg)}" maxlength="200" placeholder="给自己的提醒" aria-label="给自己的提醒，显示在这个标签的念下面"></div>
+    <div class="lact"><span class="stp"><button class="btn ghost s" data-lu aria-label="上移" ${i===0?'disabled':''}>↑</button><button class="btn ghost s" data-ld aria-label="下移" ${i===S.labels.length-1?'disabled':''}>↓</button></span><button class="btn ghost s" data-lx aria-label="删除">删</button></div></div>${i===4&&S.labels.length>5?'<div class="q5" role="separator">前 5 个会出现在快捷选择</div>':''}`).join(''):'<div class="empty">没有标签。可以加一个，或补回预设。</div>';
   if(flip&&!calm())L.querySelectorAll('[data-lid]').forEach(r=>{const o=tops[r.dataset.lid];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})})}
 function openLab(){renderLab();$('#dLab').showModal()}
 $('#labClose').onclick=()=>$('#dLab').close();
@@ -739,7 +835,7 @@ $('#labList').addEventListener('click',e=>{const b=e.target.closest('button'),r=
   if(b.hasAttribute('data-lr')){if(lcommit(()=>{l.root=b.dataset.lr}))r.querySelectorAll('[data-lr]').forEach(o=>o.setAttribute('aria-pressed',o===b))}
   else if(b.hasAttribute('data-lu')||b.hasAttribute('data-ld')){const j=i+(b.hasAttribute('data-lu')?-1:1);if(j<0||j>=S.labels.length)return;
     if(lcommit(()=>{S.labels.splice(j,0,S.labels.splice(i,1)[0])}))renderLab(true)}
-  else if(b.hasAttribute('data-lx')){const go=()=>{const k=S.labels.findIndex(x=>x.id===l.id);if(k<0){renderLab();return}if(lcommit(()=>{S.labels.splice(k,1);S.thoughts.forEach(t=>{if(t.labels)t.labels=t.labels.filter(x=>x!==l.id)})})){renderLab();render()}};
+  else if(b.hasAttribute('data-lx')){if(!b.dataset.armed){b.dataset.armed=1;b._at=Date.now();b.textContent='确定删？';clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='删'}},4000);return}if(Date.now()-(b._at||0)<400)return;clearTimeout(b._t);const go=()=>{const k=S.labels.findIndex(x=>x.id===l.id);if(k<0){renderLab();return}if(lcommit(()=>{S.labels.splice(k,1);S.thoughts.forEach(t=>{if(t.labels)t.labels=t.labels.filter(x=>x!==l.id)})})){renderLab();render()}};
     if(calm())go();else{r.style.pointerEvents='none';r.animate([{opacity:1,maxHeight:r.offsetHeight+'px'},{opacity:0,maxHeight:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=go}}});
 
 // today composer
@@ -757,7 +853,7 @@ $('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
 
 // peel composer
 $('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
-  t.layers.push(v);if(!save()){t.layers.pop();return}$('#why').value='';setDraft('w','');grow($('#why'));render();toBottom()};
+  t.layers.push(v);if(!save()){t.layers.pop();return}$('#why').value='';setDraft('w'+t.id,'');grow($('#why'));render();toBottom()};
 // root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
 function spark(el){buzz('root');
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
@@ -766,7 +862,7 @@ function spark(el){buzz('root');
     document.body.appendChild(d);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(.3)`,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>d.remove()}}
 $('#isRoot').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();
   if(!v&&!t.layers.length){$('#why').focus();return}
-  if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.rootAt=Date.now()}))return;spark($('#isRoot'));$('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')};
+  if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.rootAt=Date.now()}))return;spark($('#isRoot'));$('#why').value='';setDraft('w'+t.id,'');grow($('#why'));$('#why').blur();peelId=null;show('roots')};
 // topics: universal life areas; guess from the words, the user can change it with one tap
 const TOPICS=[['工作','工作 老板 上司 同事 客户 公司 开会 加班 业绩 生意 面试 升职'],['钱','钱 股 投资 亏 赚 买 卖 账单 贷 工资 价 花费'],['家人','妈 爸 父母 孩子 儿子 女儿 老婆 老公 家 兄弟 姐妹'],['感情','男朋友 女朋友 伴侣 对象 约会 分手 喜欢 吵架 结婚'],['身体','累 病 睡 痛 胖 瘦 吃 运动 健康 医生'],['人际','朋友 别人 同学 邻居 群 聚会 社交']];
 const guessTopic=t=>{const s=(t.event||'')+(t.thought||'')+t.layers.join('');let best='',n=0;TOPICS.forEach(([k,w])=>{const c=w.split(' ').filter(x=>s.includes(x)).length;if(c>n){n=c;best=k}});return best};
@@ -779,10 +875,10 @@ function onionSvg(n){let s='';const R=26;for(let i=0;i<=n;i++){const r=R-i*(R-5)
 
 // ---- edit saved text in place (a 念头, a peeled layer, a 根): 保存 / 取消, empty not allowed; id, date, labels, voice untouched
 const edA=(id,k,i)=>`data-ed="${esc(id)}:${k}:${i==null?0:i}" tabindex="0" role="button" aria-label="点一下改这句话"`;
-function openEd(el){if(el.querySelector('.edbox'))return;const [id,k,i]=el.dataset.ed.split(':'),t=S.thoughts.find(q=>q.id===id);if(!t)return;
+function openEd(el){if(el.querySelector('.edbox'))return;const o=document.querySelector('.edbox');if(o){o.querySelector('textarea').focus();return}const [id,k,i]=el.dataset.ed.split(':'),t=S.thoughts.find(q=>q.id===id);if(!t)return;
   const v=k==='L'?t.layers[+i]:t.thought;if(typeof v!=='string')return;
   el.removeAttribute('role');el.removeAttribute('tabindex');
-  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edcp>复制</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);
+  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edcp>复制</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);el.querySelectorAll('.edbox button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
   const ta=el.querySelector('textarea'),msg=el.querySelector('.edmsg');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
   el.querySelector('[data-edcp]').onclick=async e=>{e.stopPropagation();const b=e.currentTarget;await copyText(ta.value);b.textContent='✓';setTimeout(()=>{if(b.isConnected)b.textContent='复制'},1500)};
   el.querySelector('[data-edc]').onclick=e=>{e.stopPropagation();render()};
@@ -800,9 +896,10 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const swRow=(id,inner,cls)=>`<div class="sw ${cls||''}" data-sw="${esc(id)}"><button class="swb" data-swd="${esc(id)}" tabindex="-1" aria-hidden="true">删掉</button><div class="swc">${inner}</div></div>`;
 let swOpen=null,swSwallow=0;
 function delNote(id){const gone=S.thoughts.find(q=>q.id===id);if(!gone)return;const snap=JSON.stringify(S);
+  if(gone.sameAs){const r=S.thoughts.find(q=>q.id===gone.sameAs);if(r&&Array.isArray(r.again)){let j=r.again.indexOf(gone.rootAt);if(j<0)j=r.again.findIndex(v=>Math.abs(v-gone.rootAt)<1000);/* older links: rootAt and the pushed time can differ by a few ms */if(j>=0)r.again.splice(j,1)}}
   S.thoughts=S.thoughts.filter(q=>q.id!==id);S.thoughts.forEach(q=>{if(q.sameAs===id)delete q.sameAs}); // notes that pointed at it stand on their own (they keep their layers and 根)
   if(!save()){S=JSON.parse(snap);render();return} // save() also rewrites the labels mirror from what is left
-  if(gone.voice)idbDel(gone.id);if(gone.photo&&!S.thoughts.some(q=>q.photo===gone.photo)){idbDel(gone.photo);phForget(gone.photo)}if(peelId===id){peelId=null;$('#why').value='';setDraft('w','')}swOpen=null;render()}
+  if(gone.voice)idbDel(gone.id);if(gone.photo&&!S.thoughts.some(q=>q.photo===gone.photo)){idbDel(gone.photo);phForget(gone.photo)}setDraft('w'+id,'');if($('#why').dataset.for===id){$('#why').value='';delete $('#why').dataset.for}if(peelId===id)peelId=null;swOpen=null;render()}
 function swSet(r,x,anim){const c=r.querySelector(':scope>.swc');c.style.transition=anim&&!calm()?'transform .28s '+EASE:'none';c.style.transform=x?`translateX(${x}px)`:''}
 function disarm(b){if(!b)return;clearTimeout(b._t);delete b.dataset.armed;b.textContent='删掉'}
 function swClose(r){r=r||swOpen;if(!r)return;if(swOpen===r)swOpen=null;const b=r.querySelector(':scope>.swb');disarm(b);b.tabIndex=-1;b.setAttribute('aria-hidden','true');swSet(r,0,true);
@@ -839,6 +936,7 @@ function bindDel(root){(root||document).querySelectorAll('[data-del],[data-swd]'
   document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.swc')&&!e.target.closest('.edbox,input,textarea'))e.preventDefault()});
 })();
 const fail=e=>{try{console.error(e)}catch(_){}};
+let againAt=0;
 function render(){
   try{ // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
   const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
@@ -853,13 +951,13 @@ function render(){
   const open=S.thoughts.filter(t=>!t.rootAt);const t=cur();
   $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
   if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
-  else{peelId=t.id;const n=t.layers.length;
+  else{peelId=t.id;if(getDraft('pid')!==t.id)setDraft('pid',t.id);const w=$('#why');if(w.dataset.for!==t.id){w.value=getDraft('w'+t.id);w.dataset.for=t.id;grow(w)}const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
     $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
       ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:(t.thought||!t.photo)?`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`:''}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
       <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
-    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';setDraft('w','');render()});
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;render()});
     const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
     // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
@@ -868,8 +966,8 @@ function render(){
     document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{
       if(!b.classList.contains('armed')){document.querySelectorAll('[data-same].armed').forEach(o=>{o.classList.remove('armed');o.textContent=o.dataset.txt});b.dataset.txt=b.textContent;b.classList.add('armed');b.textContent='确定一样？';return}
       const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();
-      if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);t.sameAs=r.id;t.rootAt=Date.now();(r.again=r.again||[]).push(Date.now())}))return;spark(b);
-      $('#why').value='';setDraft('w','');grow($('#why'));$('#why').blur();peelId=null;show('roots')});
+      if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);const nw=Date.now();t.sameAs=r.id;t.rootAt=nw;(r.again=r.again||[]).push(nw)}))return;spark(b);
+      $('#why').value='';setDraft('w'+t.id,'');grow($('#why'));$('#why').blur();peelId=null;show('roots')});
   }
   peelRows();
   const pc=document.querySelector('#v-peel [data-pick][aria-pressed=true]');if(pc&&pc.scrollIntoView)pc.scrollIntoView({inline:'center',block:'nearest'});
@@ -903,12 +1001,12 @@ function render(){
   document.querySelectorAll('[data-rlc]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.closest('[data-rl]').dataset.rl),id=b.dataset.rlc;if(!x||!lget(id))return;
     if(attempt(()=>{const a=(x.labels||[]).filter(v=>v!==id);if(!(x.labels||[]).includes(id))a.push(id);if(a.length)x.labels=a;else delete x.labels})){b.setAttribute('aria-pressed',String((x.labels||[]).includes(id)));b.closest('[data-rl]').nextElementSibling.innerHTML=rMsg(x)}});
   document.querySelectorAll('[data-askroot]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.askroot);if(!x)return;askText=x.layers[x.layers.length-1]||ttxt(x);show('ask')});
-  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.again);if(x&&attempt(()=>{(x.again=x.again||[]).push(Date.now())}))render()});
+  document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{if(Date.now()-againAt<400)return;againAt=Date.now();const x=S.thoughts.find(q=>q.id===b.dataset.again);if(x&&attempt(()=>{(x.again=x.again||[]).push(Date.now())}))render()});
   // two-tap confirm: confirm() is blocked in some viewers
-  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){const x=S.thoughts.find(q=>q.id===b.dataset.solve);if(x&&attempt(()=>{x.solvedAt=Date.now()}))render()}else{b.dataset.armed=1;b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
+  document.querySelectorAll('[data-solve]').forEach(b=>b.onclick=()=>{if(b.dataset.armed){if(Date.now()-(b._at||0)<400)return;const x=S.thoughts.find(q=>q.id===b.dataset.solve);if(x&&attempt(()=>{x.solvedAt=Date.now()}))render()}else{b.dataset.armed=1;b._at=Date.now();b.textContent='真的解了？';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='解了'}},4000)}});
   }catch(e){fail(e)}
 }
-$('#why').addEventListener('input',()=>{setDraft('w',$('#why').value);peelRows()});
+$('#why').addEventListener('input',()=>{setDraft('w'+($('#why').dataset.for||''),$('#why').value);peelRows()});
 function peelRows(){const c=cur(),on=!!((c&&c.layers.length)||$('#why').value.trim());$('#isRoot').style.display=on?'':'none';$('#topics').style.display=on?'':'none';$('#same').style.display=on?'':'none'}
 
 // backup
@@ -917,7 +1015,7 @@ const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSO
 const b64Of=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 const BAK_MAX=40*1024*1024;
 const bakJson=async()=>{let miss=0;const photos={};for(const t of S.thoughts){if(!t.photo||photos[t.photo])continue;try{const b=await idbGet(t.photo);if(b)photos[t.photo]=await b64Of(b);else miss++}catch(e){miss++}}return{text:JSON.stringify(Object.assign({},S,{photos})),miss}};
-const bakWarn=r=>(r.miss>0?` · ${r.miss} 张照片没进备份`:'')+(r.text.length>BAK_MAX?' · 备份超过 40 MB，换手机时还原不了':'');
+function bakWarn(r){return (r.miss>0?` · ${r.miss} 张照片没进备份`:'')+(new Blob([r.text]).size>BAK_MAX?' · 备份超过 40 MB，换手机时还原不了':'')} // bytes, not characters: a CJK character is 3 bytes
 const bakName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `念-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`};
 // the Android app (1.7+) answers caps(); an older app has YdxBridge but no caps -> clipboard only, ask for an update
 const bcaps=(()=>{try{if(window.YdxBridge&&typeof YdxBridge.caps==='function')return String(YdxBridge.caps()).split(',')}catch(e){}return[]})();
@@ -949,7 +1047,7 @@ $('#bakFile').onchange=async()=>{const f=$('#bakFile').files&&$('#bakFile').file
   if(!t){bl.textContent='读不了这个文件，请再选一次';return}
   bakFileText=t;$('#bakText').placeholder='已选：'+f.name;
   bl.click()};
-$('#bakText').addEventListener('input',()=>{bakFileText=null});
+$('#bakText').addEventListener('input',()=>{bakFileText=null;const bl=$('#bakLoad');delete bl.dataset.armed;bl.textContent='还原'});
 $('#bakLoad').onclick=async()=>{const bl=$('#bakLoad');if(bl.dataset.busy)return;let d,P;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;P=d.photos;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
   if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
   delete bl.dataset.armed;const old=S;
@@ -1180,14 +1278,27 @@ function renderSet(){
     <div class="row2"><div class="l">字体大小</div><div class="r"><button class="btn ghost s" id="fsDn" aria-label="字小一点" ${fsI===0?'disabled':''}>A−</button><span class="pc">${FS[fsI]}%</span><button class="btn ghost s" id="fsUp" aria-label="字大一点" ${fsI===FS.length-1?'disabled':''}>A+</button></div></div>
     <div class="row2"><div class="l">深浅</div><div class="r">${[['dark','深色'],['light','浅色'],['','跟随手机']].map(([v,l])=>`<button class="chip" data-th="${v}" aria-pressed="${tn===v}">${l}</button>`).join('')}</div></div>
     <div class="row2"><div class="l">标签</div><div class="r"><button class="btn ghost s" id="labBtn">管理</button></div></div>
-    <div class="row2"><div class="l">备份</div><div class="r"><button class="btn ghost s" id="backupBtn">打开</button></div></div></div>`;
+    <div class="row2"><div class="l">备份</div><div class="r"><button class="btn ghost s" id="backupBtn">打开</button></div></div>${instShow()?`<div class="row2 inst" id="instRow">${instOwn()?'<button class="btn ghost" id="instBtn">安装到主屏幕</button><div class="sm">像 App 一样从主屏幕打开，离线也能用</div>':'<a class="btn ghost" id="instBtn" href="ios/">安装到主屏幕</a><div class="sm">先打开安装页，再按一次</div>'}</div>`:''}</div>`;
   $('#fsDn').onclick=()=>setFs(-1);$('#fsUp').onclick=()=>setFs(1);
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
-  $('#labBtn').onclick=openLab;$('#backupBtn').onclick=openBak}
+  $('#labBtn').onclick=openLab;$('#backupBtn').onclick=openBak;
+  const ib=$('#instBtn');if(ib&&ib.tagName==='BUTTON')ib.onclick=instTap}
+// 安装到主屏幕: hidden once installed (standalone, iOS home-screen app, or inside the Android APK). Chrome: beforeinstallprompt -> prompt(); else a small sheet with the steps.
+let instEv=null,instDone=false;
+const instOwn=()=>!!document.querySelector('link[rel=manifest]'); // the root page has no manifest: send the user to ios/ (the installable page)
+const instShow=()=>{try{return !instDone&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||window.YdxBridge)}catch(e){return !instDone}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(tab==='set')renderSet()});
+addEventListener('appinstalled',()=>{instDone=true;instEv=null;if(tab==='set')renderSet()});
+async function instTap(){
+  if(instEv){const e=instEv;instEv=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')instDone=true}catch(_){}renderSet();return}
+  const iph=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('#instSteps').textContent=iph?'点浏览器底部的 分享 ⬆︎，再选 添加到主屏幕':'点浏览器右上角 ⋮，再选 添加到主屏幕 / 安装应用';$('#dInst').showModal()}
+$('#instClose').onclick=()=>$('#dInst').close();
 
 try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
+  if(typeof dr.pid==='string'&&S.thoughts.some(x=>x.id===dr.pid&&!x.rootAt))peelId=dr.pid;
   if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;grow($('#cThought'));updMic()}
-  if(typeof dr.w==='string'&&dr.w){$('#why').value=dr.w}}catch(e){}
+  if(typeof dr.w==='string'&&dr.w){const c=cur();if(c&&!dr['w'+c.id])setDraft('w'+c.id,dr.w);setDraft('w','')}}catch(e){}
 renderLchips();render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
