@@ -244,6 +244,7 @@ header{flex-wrap:wrap}
 /* active tab: pill covers icon + label; mic centred */
 nav button[data-v=today] b,nav button[data-v=today][aria-current=true] b{width:auto;margin:0 0 0.125rem;background:none}
 nav button[aria-current=true]{color:var(--acc)}
+nav button:not([aria-current=true]){color:var(--l4)}
 nav button{position:relative;z-index:1;background:none}
 .pill{position:absolute;left:0;top:0;z-index:0;height:3.25rem;width:0;border-radius:0.875rem;background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none;will-change:transform,width}
 .pill.go{transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
@@ -278,6 +279,221 @@ nav button{position:relative;z-index:1;background:none}
 .edbox .row{margin-top:0}
 #bakMsg{margin:0.5rem 0 0;white-space:pre-wrap}#bakMsg:empty{display:none}
 #dBak .row.stack{flex-direction:column;align-items:stretch}#dBak .row.stack .btn{width:100%}
+
+/* ===== RANK MAP, direction A "paper layers" =====
+   Four ranks, each with its own surface, not only its own font:
+   L1 screen title    big bold type on the page itself, no surface
+   L2 the item        white elevated card; serif / medium text
+   L3 controls, chips outline only (hairline ring, no fill); selected = accent
+   L4 helper, counters, placeholders   small quiet text; fields are an underline
+   Accent = the one primary action per screen, plus the selected chip. 删 stays quiet text until armed. */
+:root{--paper:#f1efea;--l4:#6a6964;--edge:rgb(26 26 25/17%);--rule:rgb(26 26 25/9%);--accT:rgb(95 127 76/13%);--danger:#a3402c;--sha:0 0 0 .5px rgb(26 26 25/6%),0 1px 2px rgb(26 26 25/6%),0 8px 24px rgb(26 26 25/7%);--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
+[data-theme=dark]{--paper:#161615;--l4:#98978f;--edge:rgb(236 235 232/22%);--rule:rgb(236 235 232/9%);--accT:rgb(143 176 122/18%);--danger:#e8917d;--sha:0 0 0 .5px rgb(236 235 232/9%),0 1px 2px rgb(0 0 0/30%),0 8px 24px rgb(0 0 0/32%)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--paper:#161615;--l4:#98978f;--edge:rgb(236 235 232/22%);--rule:rgb(236 235 232/9%);--accT:rgb(143 176 122/18%);--danger:#e8917d;--sha:0 0 0 .5px rgb(236 235 232/9%),0 1px 2px rgb(0 0 0/30%),0 8px 24px rgb(0 0 0/32%)}}
+body{background:var(--paper)}
+/* L1 */
+.ttl{font-size:1.625rem;line-height:1.2;font-weight:650;letter-spacing:-.012em;color:var(--ink);margin:.875rem .125rem .5rem}
+.vh{margin:.875rem .125rem .5rem}.vh .ttl{margin:0}
+.hint{font-size:.75rem;line-height:1.5;color:var(--l4);margin:.25rem 0 0}.hint .sep{display:none}
+dialog .ttl.dt{font-size:1.375rem;margin:.125rem 0 .25rem}
+header h1{color:var(--l4);font-weight:500}
+/* L2: the item is a white elevated card */
+.card,.hero{background:var(--card);box-shadow:var(--sha);border-radius:1.125rem}
+.hero{padding:1.25rem 1.25rem 1rem}
+.card{padding:.25rem 1.25rem}
+dialog .card{background:var(--card);box-shadow:var(--sha)}
+#v-today .item .t>div:first-child,#v-today .item .t>.ed{font-size:1.0625rem!important;line-height:1.55;color:var(--ink)}
+.hero .v{font-size:clamp(22px,1.75rem,32px);line-height:1.4}
+#v-roots .card .item .t>div:first-child,#v-roots .card .item .t>.ed{font-size:1.0625rem;font-weight:500!important;line-height:1.5}
+.item{padding:1.0625rem 0;border-top-color:var(--rule)}
+.item .t{overflow-wrap:anywhere}
+.sw+.sw>.swc>.item{border-top-color:var(--rule)}
+/* inset: summary numbers sit in the page, not on a card */
+#v-roots .card:has(>.stats){background:transparent;box-shadow:inset 0 0 0 1px var(--rule);padding:.25rem 1.25rem}
+.big{font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+#v-roots .big{font-size:1.375rem}
+.stats{padding:.875rem 0 .75rem}
+/* L4: helper text, meta, counters, captions */
+.sm,.hero .k,.tag,.item .t .sm,.layer .n,.qcap{color:var(--l4)}
+.hero .k{font-size:.75rem;letter-spacing:.03em}
+.sm,.item .t .sm,.tag{font-size:.75rem;line-height:1.55}
+.hero .mut,#v-roots .item .t .mut{font-size:.8125rem;color:var(--l4)}
+.item .t .mut{color:var(--ink2)}
+.lbl{gap:.375rem;margin-top:.5rem}
+.lbl span,.tdots span{font-size:.6875rem;line-height:1.6;padding:0 .5rem;background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge)}
+.lm{color:var(--ink2)!important;font-size:.8125rem!important;padding-left:.625rem;border-left:2px solid var(--edge);margin-top:.375rem}
+.rmsg{color:var(--ink2);font-size:.8125rem}
+textarea::placeholder,input::placeholder{color:var(--l4);opacity:.9}
+.empty{color:var(--l4)}
+/* L3: controls are outlines, never fills */
+.chip{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge);font-size:.8125rem;font-weight:450;min-height:2rem;padding:0 .75rem}
+.chip[aria-pressed=true]{background:var(--accT);color:var(--acch);box-shadow:inset 0 0 0 1px var(--acc);font-weight:500}
+.chip.armed{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips .lab,.lrow .lab{color:var(--l4);font-size:.75rem}
+.btn.s{min-height:2.125rem;font-size:.8125rem;padding:0 .875rem;border-radius:.625rem}
+.btn.ghost{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge);font-weight:500}
+.btn.ghost:hover{background:var(--tint);color:var(--ink)}
+#v-today [data-peel]{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge)}
+#v-today [data-peel]:hover{background:var(--tint);color:var(--ink)}
+.acts3{display:flex;flex-wrap:wrap;gap:.5rem;flex:1 0 100%;margin-top:.75rem}
+.tb{color:var(--ink2);font-weight:500;font-size:.8125rem}
+.tb[data-swd],.tb[data-del]{color:var(--l4);font-weight:400}
+.tb[data-armed]{color:var(--danger);font-weight:600}
+.tbs{gap:.25rem .75rem;margin-top:.375rem}
+/* the one primary action per screen: the only solid accent */
+.btn:not(.ghost):not(.okb){font-weight:600;border-radius:.75rem;box-shadow:0 1px 2px rgb(40 60 30/28%)}
+.btn.s:not(.ghost){box-shadow:0 1px 2px rgb(40 60 30/28%)}
+/* inputs: the capture box is the one filled field; everything else is a quiet underline */
+.composer{border-radius:1.25rem}
+#cThought,#why,#qIn{box-shadow:inset 0 0 0 1px var(--rule)}
+#cThought:focus,#why:focus,#qIn:focus{box-shadow:inset 0 0 0 1px var(--edge)}
+.vnote,#labNew,.lrow input,#bakText{background:transparent;border-radius:0;padding-left:0;padding-right:0}
+.vnote,#labNew,.lrow input{box-shadow:0 1px 0 var(--edge)}
+.vnote:focus,#labNew:focus,.lrow input:focus{box-shadow:0 1.5px 0 var(--ink2)}
+#bakText{border-radius:.625rem;padding:.5rem .75rem;box-shadow:inset 0 0 0 1px var(--edge)}
+#bakText:focus{box-shadow:inset 0 0 0 1px var(--ink2)}
+.vnote{margin-top:.5rem;font-size:max(16px,1rem)}
+/* peel layers */
+.layer{border-left:2px solid var(--edge);padding-left:.875rem}
+.layer.last{border-color:var(--ink2)}
+.layer .n{font-size:.75rem}
+.layer.last .n{color:var(--ink2)}
+.layer>.ed{color:var(--ink2)}.layer.last>.ed{color:var(--ink);font-weight:500}
+/* labels sheet: each label is one card; name is a heading, not a field, until tapped */
+dialog{background:var(--paper);box-shadow:0 -1px 0 var(--rule),var(--shd)}
+#dLab .add{margin:1rem 0 1.25rem;gap:.75rem}
+#labNew{font-size:max(16px,1.0625rem);padding-top:.5rem;padding-bottom:.5rem}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "c c" "m m" "s x";gap:.5rem .5rem;align-items:center;background:var(--card);box-shadow:var(--sha);border-radius:1.125rem;border-top:0;padding:.875rem 1rem .75rem;margin:0 0 .75rem;overflow:visible}
+.lrow .lmain,.lrow .lact{display:contents}
+.lrow .lname{grid-area:n;font-size:max(16px,1.1875rem);font-weight:650;letter-spacing:-.005em;color:var(--ink);box-shadow:none;padding:.125rem 0;border-radius:.375rem}
+.lrow .lname:focus{box-shadow:0 1.5px 0 var(--ink2)}
+.lrow .chips{grid-area:c;gap:.375rem}.lrow .chips .lab{margin-right:.25rem}
+.lrow .chip{min-height:1.75rem;font-size:.8125rem;padding:0 .625rem}
+.lrow .lmsg{grid-area:m;font-size:max(16px,1rem);padding-top:.375rem;padding-bottom:.375rem}
+.lrow .stp{grid-area:s;justify-self:start;display:inline-flex;border-radius:.625rem;box-shadow:inset 0 0 0 1px var(--edge)}
+.lrow .stp .btn{min-height:1.875rem;width:2.125rem;padding:0;border-radius:0;box-shadow:none;background:transparent;color:var(--ink2);font-size:.9375rem}
+.lrow .stp .btn+.btn{box-shadow:inset 1px 0 0 var(--edge)}
+.lrow .stp .btn[disabled]{opacity:.28}
+.lrow [data-lx]{grid-area:x;justify-self:end;min-height:1.875rem;padding:0 .5rem;background:transparent;box-shadow:none;color:var(--l4);font-size:.75rem;font-weight:400}
+.lrow [data-lx]:hover{color:var(--danger);background:transparent}
+.lrow.new{animation:lnew .28s var(--ease)}
+/* edit box */
+.edbox textarea{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);border-radius:.75rem}
+.edbox textarea:focus{box-shadow:inset 0 0 0 1px var(--ink2)}
+.edbox .row{align-items:center}.edbox .row .tb[data-swd]{margin-right:auto}
+/* settings + backup */
+#v-set .row2 .l{font-weight:500}
+#v-set .pc{color:var(--ink2)}
+#bakCount{font-size:2rem}
+#dBak summary{color:var(--ink2);font-weight:500}
+/* motion: springs for press, a soft rise for a view and the sheets. reduced-motion rule above switches all of it off */
+@media (prefers-reduced-motion:no-preference){
+.view.on{animation:vin .34s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+dialog[open]{animation:sheet .42s cubic-bezier(.32,.72,0,1)}
+dialog[open]::backdrop{animation:in .3s ease-out}
+@keyframes sheet{from{transform:translateY(100%)}}
+button{transition:transform .38s var(--spring),background .15s,color .15s,box-shadow .18s}
+button:active{transform:scale(.95);transition-duration:.08s}
+.chip{transition:transform .38s var(--spring),background .18s,color .18s,box-shadow .18s}
+.chip:active{transform:scale(.93)}
+}
+/* ===== A2 "soft stack" (chosen): radius 24/28, layered shadows, more air; chips tinted, selected = solid accent ===== */
+:root{--paper:#ebe8e1;--l4:#5a5954;--edge:rgb(26 26 25/10%);--rule:rgb(26 26 25/7%);--chipf:rgb(26 26 25/6.5%);--lowf:rgb(26 26 25/4.5%);--accsh:rgb(40 60 30/30%);
+--sha:0 1px 1px rgb(44 36 22/4%),0 2px 4px rgb(44 36 22/4%),0 8px 18px rgb(44 36 22/6%),0 24px 44px -10px rgb(44 36 22/11%);
+--shd:0 1px 2px rgb(44 36 22/5%),0 8px 20px rgb(44 36 22/8%),0 28px 56px -8px rgb(44 36 22/16%)}
+[data-theme=dark]{--paper:#121211;--l4:#a6a59e;--edge:rgb(236 235 232/12%);--rule:rgb(236 235 232/8%);--chipf:rgb(236 235 232/9%);--lowf:rgb(236 235 232/6%);--accsh:rgb(0 0 0/45%);
+--card:#2b2a28;--sha:0 1px 1px rgb(0 0 0/35%),0 4px 10px rgb(0 0 0/28%),0 18px 36px -6px rgb(0 0 0/42%),inset 0 1px 0 rgb(255 255 255/5%);
+--shd:0 2px 4px rgb(0 0 0/35%),0 12px 28px rgb(0 0 0/38%),0 32px 64px -8px rgb(0 0 0/55%),inset 0 1px 0 rgb(255 255 255/5%)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--paper:#121211;--l4:#a6a59e;--edge:rgb(236 235 232/12%);--rule:rgb(236 235 232/8%);--chipf:rgb(236 235 232/9%);--lowf:rgb(236 235 232/6%);--accsh:rgb(0 0 0/45%);
+--card:#2b2a28;--sha:0 1px 1px rgb(0 0 0/35%),0 4px 10px rgb(0 0 0/28%),0 18px 36px -6px rgb(0 0 0/42%),inset 0 1px 0 rgb(255 255 255/5%);
+--shd:0 2px 4px rgb(0 0 0/35%),0 12px 28px rgb(0 0 0/38%),0 32px 64px -8px rgb(0 0 0/55%),inset 0 1px 0 rgb(255 255 255/5%)}}
+html body{background:var(--paper)}
+html main{padding:.5rem 1.5rem .75rem}
+/* L1: more air around the title */
+html .ttl{font-size:1.75rem;line-height:1.18;font-weight:700;letter-spacing:-.02em;margin:1.375rem .25rem .625rem}
+html .vh{margin:1.375rem .25rem .625rem}
+html .hint{margin-top:.375rem}
+html dialog .ttl.dt{font-size:1.5rem;margin:.25rem 0 .5rem}
+/* L2: a deep, soft, layered card with big corners */
+html .card,html .hero{border-radius:1.5rem;box-shadow:var(--sha);margin:1.125rem 0}
+html .card{padding:.5rem 1.5rem;overflow:hidden}
+html .hero{padding:1.5rem 1.5rem 1.25rem}
+html .sw.sh{margin:1.125rem 0;border-radius:1.5rem}html .sw.sh>.swc>.hero{margin:0}
+html .card>.sw{margin:0 -1.5rem}html .card>.sw>.swc{padding:0 1.5rem}
+html dialog .card{box-shadow:var(--sha)}
+html .item{padding:1.375rem 0;gap:1rem;border-top-color:var(--rule)}
+html .sw+.sw>.swc>.item{border-top-color:var(--rule)}
+html #v-today .item .t>div:first-child,html #v-today .item .t>.ed{font-size:1.125rem!important;line-height:1.6}
+html #v-roots .card .item .t>div:first-child,html #v-roots .card .item .t>.ed{font-size:1.125rem;line-height:1.5;font-weight:600!important}
+html .hero .v{font-size:clamp(24px,1.875rem,34px);line-height:1.4}
+html #v-roots .card:has(>.stats){background:var(--lowf);box-shadow:none;padding:.5rem 1.5rem;border-radius:1.5rem}
+html .stats{padding:1rem 0 .875rem}
+html .big{font-size:1.625rem}html #v-roots .big{font-size:1.5rem}
+/* L4: tiny, quiet; tags are a faint fill */
+html .lbl{gap:.5rem;margin-top:.625rem}
+html .lbl span,html .tdots span{background:var(--lowf);box-shadow:none;color:var(--l4);padding:0 .625rem;border-radius:62.4375rem}
+html .lm{margin-top:.5rem;padding-left:.75rem}
+html .layer{margin:1.25rem 0}
+/* L3: tinted chips; selected = solid accent, white text */
+html .chips{gap:.5rem;padding:.375rem 0}
+html .chip{background:var(--chipf);box-shadow:none;color:var(--ink2);min-height:2.25rem;padding:0 .9375rem;font-size:.8125rem;font-weight:450;border-radius:62.4375rem}
+html .chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);box-shadow:none;font-weight:600}
+html .chip.armed{background:var(--ink);color:var(--bg);box-shadow:none}
+html .btn{border-radius:1rem}
+html .btn.s{min-height:2.25rem;padding:0 1rem;border-radius:.875rem}
+html .btn.ghost{background:var(--chipf);color:var(--ink);box-shadow:none}
+html .btn.ghost:hover{background:var(--edge)}
+html #v-today [data-peel]{background:var(--chipf);color:var(--ink);box-shadow:none}
+html #v-today [data-peel]:hover{background:var(--edge);color:var(--ink)}
+html .btn:not(.ghost):not(.okb){box-shadow:0 1px 2px var(--accsh),0 8px 18px -6px var(--accsh);font-weight:600}
+html .btn.s:not(.ghost){box-shadow:0 1px 2px var(--accsh),0 6px 12px -4px var(--accsh)}
+html .acts3{gap:.625rem;margin-top:1rem}
+html .tbs{gap:.25rem 1rem}
+html .tb{min-height:2.25rem}
+/* inputs: soft filled wells */
+html textarea,html input{font-size:max(16px,1rem)}
+html #bakText{font-size:max(16px,.75rem)!important}
+html .rlab .chip,html .topics .chip{min-height:2.25rem}
+html .composer{border-radius:1.75rem;padding:.875rem 1rem 1rem;margin-bottom:.75rem}
+html nav{border-radius:1.75rem;padding:.375rem}
+html nav button{border-radius:1.375rem}
+html .pill{border-radius:1.375rem}
+html .dock{padding:0 1rem calc(.75rem + env(safe-area-inset-bottom))}
+html #cThought,html #why,html #qIn{border-radius:1.25rem;background:var(--chipf);box-shadow:none;padding:.75rem 1rem}
+html #cThought:focus,html #why:focus,html #qIn:focus{box-shadow:inset 0 0 0 1.5px var(--line2)}
+html .vnote,html #labNew{background:var(--chipf);border-radius:1rem;padding:.75rem 1rem;box-shadow:none}
+html .vnote:focus,html #labNew:focus,html .lrow .lmsg:focus{box-shadow:inset 0 0 0 1.5px var(--line2)}
+html .edbox textarea{background:var(--chipf);box-shadow:none;border-radius:1.25rem;padding:.875rem 1rem}
+html .edbox textarea:focus{box-shadow:inset 0 0 0 1.5px var(--line2)}
+html #bakText{background:var(--chipf);box-shadow:none;border-radius:1rem;padding:.75rem 1rem}
+/* sheet + label cards */
+html dialog{border-radius:2rem 2rem 0 0;padding:1.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));background:var(--paper);box-shadow:var(--shd)}
+html #dLab .add{margin:1.25rem 0 1.5rem;gap:.75rem}
+html .lrow{border-radius:1.5rem;padding:1.25rem 1.25rem 1rem;margin:0 0 1.125rem;gap:.625rem .5rem}
+html .lrow .lname{font-size:max(16px,1.25rem);box-shadow:none;background:transparent;padding:.125rem 0}
+html .lrow .lname:focus{box-shadow:0 1.5px 0 var(--ink2)}
+html .lrow .lmsg{background:var(--lowf);box-shadow:none;border-radius:.875rem;padding:.625rem .875rem;font-size:max(16px,1rem)}
+html .lrow .chips{gap:.5rem}
+html .lrow .chip{min-height:2rem;padding:0 .75rem}
+html .lrow .chip::after{top:-.375rem;bottom:-.375rem}
+html .lrow .stp .btn{background:transparent;box-shadow:none}
+html .lrow [data-lx]{background:transparent;box-shadow:none;color:var(--l4);font-weight:400}
+html .lrow .stp{background:var(--chipf);box-shadow:none;border-radius:.875rem}
+html .lrow .stp .btn{min-height:2.25rem;width:2.5rem}
+html .lrow .stp .btn+.btn{box-shadow:inset 1px 0 0 var(--edge)}
+html .lrow .stp .btn:first-child{border-radius:.875rem 0 0 .875rem}html .lrow .stp .btn:last-child{border-radius:0 .875rem .875rem 0}
+.lrow .stp .btn::after{top:min(-.25rem,calc((100% - 44px)/2));bottom:min(-.25rem,calc((100% - 44px)/2))}
+html .lrow [data-lx]{min-height:2.25rem;padding:0 .5rem}
+html .lrow .lmsg{padding-left:.75rem;padding-right:.5rem}html .lrow .lmsg::placeholder{font-size:.9375rem}
+html #v-set .row2{padding:1.125rem 0;border-top-color:var(--rule)}
+html #bakCount{font-size:2.25rem}
+html #dBak .card{padding:.5rem 1.5rem}
+@media (prefers-reduced-motion:no-preference){
+html .view.on{animation:vin .46s var(--ease)}
+html dialog[open]{animation:sheet .5s cubic-bezier(.32,.72,0,1)}
+html button:active{transform:scale(.96)}
+}
 </style>
 </head>
 <body>
@@ -333,14 +549,14 @@ nav button{position:relative;z-index:1;background:none}
 
 <audio id="vp" hidden></audio>
 <dialog id="dLab">
-  <div style="display:flex;align-items:center"><h2 style="font-size:1.125rem;flex:1">标签</h2><button class="ib" id="labClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div style="display:flex;align-items:center"><h2 class="ttl dt" style="flex:1">标签</h2><button class="ib" id="labClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="sm" style="margin:0.25rem 0 0">每个标签可以放进一个「根」的方面，也可以写一句自己的话。留空就什么都不显示。</p>
   <div class="add"><input id="labNew" maxlength="12" placeholder="新标签" aria-label="新标签名字"><button class="btn" id="labAdd">加</button></div>
   <div id="labList"></div>
   <div class="row" style="justify-content:flex-end;margin-top:0.5rem"><button class="btn ghost s" id="labReset">补回预设</button></div>
 </dialog>
 <dialog id="dBak">
-  <div style="display:flex;align-items:center"><h2 style="font-size:1.125rem;flex:1">备份</h2><button class="ib" id="bakClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div style="display:flex;align-items:center"><h2 class="ttl dt" style="flex:1">备份</h2><button class="ib" id="bakClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="mut" style="margin:0.375rem 0 0.125rem">笔记只存在这台手机里。删 app 或换手机，笔记就没了。</p>
   <div class="card" style="margin:0.625rem 0;text-align:center"><div class="big" id="bakCount">0</div><div class="sm" id="bakSub">个念头</div></div>
   <p class="sm" style="margin:0 0 0.5rem">语音不在备份里，只存在这台手机。</p>
@@ -348,7 +564,7 @@ nav button{position:relative;z-index:1;background:none}
   <div class="row stack"><button class="btn" id="bakShare">备份并分享</button><button class="btn ghost" id="bakSave" hidden>保存到手机</button></div>
   <p class="sm" id="bakMsg" role="status" aria-live="polite"></p>
   <details id="bakRestore" style="margin-top:0.875rem"><summary class="mut" style="font-size:0.875rem">换手机或重装后：还原备份</summary>
-    <div class="row stack" style="margin-top:0.5rem"><button class="btn" id="bakPick">从文件还原</button></div>
+    <div class="row stack" style="margin-top:0.5rem"><button class="btn ghost" id="bakPick">从文件还原</button></div>
     <input type="file" id="bakFile" hidden accept=".json,.txt,application/json,text/plain,application/octet-stream">
     <p class="mut" style="font-size:0.8125rem;margin:0.5rem 0">选之前存的「念-backup」文件。以前复制的备份也可以贴在下面：</p>
     <textarea id="bakText" rows="3" placeholder="贴在这里" style="font-size:0.75rem;border-radius:0.75rem"></textarea>
@@ -483,7 +699,7 @@ const pick=new Set();
 const lget=id=>S.labels.find(x=>x.id===id);
 const rMsg=t=>(t.labels||[]).map(lget).filter(l=>l&&l.msg).map(l=>`<div>${esc(l.msg)}</div>`).join('');
 const rLab=t=>`<div class="chips rlab" role="group" aria-label="标签" data-rl="${esc(t.id)}">${S.labels.map(l=>`<button class="chip" data-rlc="${esc(l.id)}" aria-pressed="${(t.labels||[]).includes(l.id)}">${esc(l.name)}</button>`).join('')}</div><div class="sm rmsg">${rMsg(t)}</div>`;
-const lblHtml=t=>{const ls=(t.labels||[]).map(lget).filter(Boolean);return ls.length?`<div class="lbl">${ls.map(l=>`<span>${esc(l.name)}</span>`).join('')}</div>${ls.filter(l=>l.msg).map(l=>`<div class="sm" style="color:var(--ink2)">${esc(l.msg)}</div>`).join('')}`:''};
+const lblHtml=t=>{const ls=(t.labels||[]).map(lget).filter(Boolean);return ls.length?`<div class="lbl">${ls.map(l=>`<span>${esc(l.name)}</span>`).join('')}</div>${ls.filter(l=>l.msg).map(l=>`<div class="sm lm">${esc(l.msg)}</div>`).join('')}`:''};
 function renderLmsg(){const m=[...pick].map(lget).filter(l=>l&&l.msg);$('#lmsg').innerHTML=m.map(l=>`<div class="m">${esc(l.msg)}</div>`).join('')}
 function renderLchips(){[...pick].forEach(id=>{if(!lget(id))pick.delete(id)});
   $('#lchips').innerHTML=S.labels.map(l=>`<button class="chip" data-lc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}">${esc(l.name)}</button>`).join('');
@@ -492,8 +708,8 @@ const lcommit=mut=>{if(!attempt(mut)){renderLab();renderLchips();return false}re
 function renderLab(flip){const L=$('#labList'),tops={};if(flip)L.querySelectorAll('[data-lid]').forEach(r=>tops[r.dataset.lid]=r.getBoundingClientRect().top);
   L.innerHTML=S.labels.length?S.labels.map((l,i)=>`<div class="lrow${flip===l.id?' new':''}" data-lid="${esc(l.id)}"><div class="lmain"><input class="lname" value="${esc(l.name)}" maxlength="12" aria-label="名字">
     <div class="chips"><span class="lab">根</span>${['',...TNAMES].map(k=>`<button class="chip" data-lr="${esc(k)}" aria-pressed="${l.root===k}">${k||'无'}</button>`).join('')}</div>
-    <input class="lmsg" value="${esc(l.msg)}" maxlength="200" placeholder="关心的话（自己写，可留空）" aria-label="这个标签的话"></div>
-    <div class="lact"><button class="btn ghost s" data-lu aria-label="上移" ${i===0?'disabled':''}>↑</button><button class="btn ghost s" data-ld aria-label="下移" ${i===S.labels.length-1?'disabled':''}>↓</button><button class="btn ghost s" data-lx aria-label="删除">删</button></div></div>`).join(''):'<div class="empty">没有标签。可以加一个，或补回预设。</div>';
+    <input class="lmsg" value="${esc(l.msg)}" maxlength="200" placeholder="关心的话" aria-label="这个标签的话"></div>
+    <div class="lact"><span class="stp"><button class="btn ghost s" data-lu aria-label="上移" ${i===0?'disabled':''}>↑</button><button class="btn ghost s" data-ld aria-label="下移" ${i===S.labels.length-1?'disabled':''}>↓</button></span><button class="btn ghost s" data-lx aria-label="删除">删</button></div></div>`).join(''):'<div class="empty">没有标签。可以加一个，或补回预设。</div>';
   if(flip&&!calm())L.querySelectorAll('[data-lid]').forEach(r=>{const o=tops[r.dataset.lid];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})})}
 function openLab(){renderLab();$('#dLab').showModal()}
 $('#labClose').onclick=()=>$('#dLab').close();
@@ -607,7 +823,7 @@ function render(){
   try{ // ---- 今天: rank 1 = today's notes, newest nearest the thumb; rank 3 = date
   const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
   const d=new Date();
-  $('#v-today').innerHTML=`<p class="sm" style="margin:0.375rem 0.125rem 0">${d.getMonth()+1}月${d.getDate()}日${td.length?` · 今天记了 ${td.length} 个念头 · 点一下可以改，左滑可以删`:''}</p>
+  $('#v-today').innerHTML=`<div class="vh"><h2 class="ttl">${d.getMonth()+1}月${d.getDate()}日</h2>${td.length?`<p class="sm hint"><i class="sep"> · </i>今天记了 ${td.length} 个念头 · 点一下可以改，左滑可以删</p>`:''}</div>
     ${td.length?`<div class="card">${td.map(t=>swRow(t.id,`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${lblHtml(t)}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`)).join('')}</div>`
       :'<div class="empty">心里一动的念头，记在这里。</div>'}`;
   document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
@@ -616,10 +832,10 @@ function render(){
   try{ // ---- 晚上剥: rank 1 = the layer chain + question in the dock; rank 2 = onion count; rank 3 = other open thoughts
   const open=S.thoughts.filter(t=>!t.rootAt);const t=cur();
   $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
-  if(!t){$('#v-peel').innerHTML='<div class="empty">没有待剥的念头。</div>'}
+  if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
-    $('#v-peel').innerHTML=`${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
+    $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
       ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
       <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
@@ -653,10 +869,10 @@ function render(){
   roots.sort((a,b)=>(!!a.solvedAt-!!b.solvedAt)||((b.again||[]).length-(a.again||[]).length)||(b.rootAt-a.rootAt));
   const top=roots.find(x=>!x.solvedAt);const rest=roots.filter(x=>x!==top);
   const rootTxt=x=>esc(x.layers[x.layers.length-1]||ttxt(x));const rootEd=x=>x.layers.length?edA(x.id,'L',x.layers.length-1):(x.thought?edA(x.id,'T'):'');
-  const acts=x=>`<div style="display:flex;flex-direction:column;gap:0.375rem"><button class="btn ghost s" data-again="${esc(x.id)}">又遇到</button><button class="btn ghost s" data-solve="${esc(x.id)}">解了</button><button class="btn ghost s" data-askroot="${esc(x.id)}">问师父</button></div>`;
+  const acts=x=>`<div class="acts3"><button class="btn ghost s" data-again="${esc(x.id)}">又遇到</button><button class="btn ghost s" data-solve="${esc(x.id)}">解了</button><button class="btn ghost s" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const acts2=x=>`<div class="tbs">${x.solvedAt?'':`<button class="tb" data-again="${esc(x.id)}">又遇到</button><button class="tb" data-solve="${esc(x.id)}">解了</button>`}<button class="tb" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const quotes=x=>(x.quotes||[]).map(q=>`<div class="rq" data-rq>师父说：${esc(q.text)}</div>`).join('');
-  $('#v-roots').innerHTML=`${top?swRow(top.id,`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
+  $('#v-roots').innerHTML=`<h2 class="ttl">根</h2>${top?swRow(top.id,`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
       <div class="item" style="border:0;padding:0"><div class="t"><div class="v ed" ${rootEd(top)}>${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div>${rLab(top)}</div>`,'sh')
       :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。剥到底的根，会留在这里。'}</div>`}
     ${roots.length?`<div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>`:''}
@@ -897,7 +1113,7 @@ const themeNow=()=>{try{const t=localStorage.getItem('nian-ios-theme');return t=
 const setTheme=t=>{applyTheme(t);try{if(t)localStorage.setItem('nian-ios-theme',t);else localStorage.removeItem('nian-ios-theme')}catch(e){}renderSet()};
 function renderSet(){
   const tn=themeNow();
-  $('#v-set').innerHTML=`<div class="card" style="margin-top:0.75rem">
+  $('#v-set').innerHTML=`<h2 class="ttl">设置</h2><div class="card">
     <div class="row2"><div class="l">字体大小</div><div class="r"><button class="btn ghost s" id="fsDn" aria-label="字小一点" ${fsI===0?'disabled':''}>A−</button><span class="pc">${FS[fsI]}%</span><button class="btn ghost s" id="fsUp" aria-label="字大一点" ${fsI===FS.length-1?'disabled':''}>A+</button></div></div>
     <div class="row2"><div class="l">深浅</div><div class="r">${[['dark','深色'],['light','浅色'],['','跟随手机']].map(([v,l])=>`<button class="chip" data-th="${v}" aria-pressed="${tn===v}">${l}</button>`).join('')}</div></div>
     <div class="row2"><div class="l">标签</div><div class="r"><button class="btn ghost s" id="labBtn">管理</button></div></div>
