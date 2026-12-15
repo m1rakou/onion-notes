@@ -218,6 +218,16 @@ header{flex-wrap:wrap}
 .pbtn[disabled]{opacity:.35}
 .vnote{margin-top:0.5rem}
 #cMic{min-width:3.5rem;padding:0 1rem}
+#cCam{min-width:3.5rem;padding:0;display:inline-grid;place-items:center}#cCam svg{display:block}
+#cPrev{display:none;position:relative;width:56px;height:56px;margin:0 0 .625rem .25rem}#cPrev.on{display:block}
+#cPrev img{display:block;width:56px;height:56px;object-fit:cover;border-radius:.5rem;background:var(--tint)}
+#cPrev button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;cursor:pointer}
+#cPrev button::after{content:"";position:absolute;inset:-8px}
+.ph{display:block;width:64px;height:64px;object-fit:cover;border-radius:.5rem;margin:.375rem 0;background:var(--tint);cursor:pointer;touch-action:manipulation}
+.ph.gone{display:grid;place-items:center;padding:.25rem;box-sizing:border-box;text-align:center;font-size:.6875rem;line-height:1.25;color:var(--mut);cursor:default;overflow:hidden}
+#dPh{margin:auto;width:fit-content;max-width:96vw;border-radius:1rem;padding:.75rem;text-align:center;animation:none}
+#dPh img{display:block;max-width:92vw;max-height:80vh;margin:0 auto .5rem;border-radius:.5rem}
+@media (prefers-reduced-motion:no-preference){#dPh[open]{animation:phin .2s ease-out}@keyframes phin{from{opacity:0}}}
 /* balanced empty states */
 #v-roots.on{display:flex;flex-direction:column;flex:1}
 .empty::before{content:"";display:block;width:4.5rem;height:4.5rem;margin:0 auto 1.25rem;background:var(--mut);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -506,11 +516,14 @@ html button:active{transform:scale(.96)}
     <div class="rec" id="rec"><i class="rdot"></i><span id="recT">在录 0:00</span><span style="flex:1"></span><button class="btn ghost s" id="recCancel">取消</button><button class="btn" id="recStop">停</button></div>
     <div class="chips" id="lchips" role="group" aria-label="标签"></div>
     <div id="lmsg" aria-live="polite"></div>
+    <div id="cPrev"></div>
     <div class="crow">
       <textarea id="cThought" rows="1" aria-label="记下这个念头"></textarea>
+      <button class="btn ghost" id="cCam" aria-label="拍照"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2l1.3-2h6.4l1.3 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="btn" id="cSave">记下</button><button class="btn" id="cMic" aria-label="语音记念头" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
     </div>
   </div>
+  <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
   <!-- 問一問: offline Q&A, the teacher's own words -->
   <div class="composer" id="c-ask">
     <div class="crow">
@@ -544,11 +557,12 @@ html button:active{transform:scale(.96)}
   <div id="labList"></div>
   <div class="row" style="justify-content:flex-end;margin-top:0.5rem"><button class="btn ghost s" id="labReset">补回预设</button></div>
 </dialog>
+<dialog id="dPh"><img id="dPhImg" alt="照片"><button class="btn ghost" id="phClose">关</button></dialog>
 <dialog id="dBak">
   <div style="display:flex;align-items:center"><h2 class="ttl dt" style="flex:1">备份</h2><button class="ib" id="bakClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="mut" style="margin:0.375rem 0 0.125rem">笔记只存在这台手机里。删 app 或换手机，笔记就没了。</p>
   <div class="card" style="margin:0.625rem 0;text-align:center"><div class="big" id="bakCount">0</div><div class="sm" id="bakSub">个念头</div></div>
-  <p class="sm" style="margin:0 0 0.5rem">语音不在备份里，只存在这台手机。</p>
+  <p class="sm" style="margin:0 0 0.5rem">语音不在备份里，只存在这台手机。照片在备份文件里（文件会大一些），但不在「复制文字」里。</p>
   <p class="mut" id="bakHow" style="margin:0 0 0.75rem;font-size:0.875rem">按「备份并分享」，在弹出的列表里选 WhatsApp、Drive 或「文件」，发给自己。</p>
   <div class="row stack"><button class="btn" id="bakShare">备份并分享</button><button class="btn ghost" id="bakSave" hidden>保存到手机</button></div>
   <p class="sm" id="bakMsg" role="status" aria-live="polite"></p>
@@ -589,6 +603,7 @@ function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;cons
   if(x.again!=null)t.again=Array.isArray(x.again)?x.again.map(num).filter(v=>v!=null):[];
   if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
   if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
+  if(typeof x.photo==='string'&&/^p\d{1,20}$/.test(x.photo))t.photo=x.photo;
   return t}
 let renamedIds=false;
 function cleanS(d){renamedIds=false;if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
@@ -714,11 +729,16 @@ $('#labList').addEventListener('click',e=>{const b=e.target.closest('button'),r=
     if(calm())go();else{r.style.pointerEvents='none';r.animate([{opacity:1,maxHeight:r.offsetHeight+'px'},{opacity:0,maxHeight:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=go}}});
 
 // today composer
-$('#cSave').onclick=()=>{const ta=$('#cThought');const th=ta.value.trim();
-  if(!th){ta.focus();return}
-  const lb=[...pick];S.thoughts.unshift(Object.assign({id:Date.now()+'',at:Date.now(),event:'',thought:th,layers:[],rootAt:null},lb.length?{labels:lb}:{}));
-  if(!save()){S.thoughts.shift();return}pick.clear();renderLchips();
-  ta.value='';setDraft('t','');grow(ta);updMic();render();toBottom()};
+let saving=false;
+function commitNote(pid){const ta=$('#cThought');const th=ta.value.trim();
+  const lb=[...pick];S.thoughts.unshift(Object.assign({id:Date.now()+'',at:Date.now(),event:'',thought:th,layers:[],rootAt:null},pid?{photo:pid}:{},lb.length?{labels:lb}:{}));
+  if(!save()){S.thoughts.shift();if(pid)idbDel(pid);return}pick.clear();renderLchips();
+  ta.value='';setDraft('t','');grow(ta);if(pid)clrPend();updMic();render();toBottom()}
+$('#cSave').onclick=()=>{if(saving)return;const ta=$('#cThought');const th=ta.value.trim();
+  if(!th&&!pend){ta.focus();return}
+  if(!pend){commitNote(null);return}
+  saving=true;const pid='p'+Date.now(),blob=pend.blob; // photo first: a note must never point at a blob that is not there
+  idbPut(pid,blob).then(()=>commitNote(pid),()=>vmsg('照片存不进去：手机存储可能满了。')).catch(fail).then(()=>{saving=false})};
 $('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
 
 // peel composer
@@ -738,7 +758,7 @@ const TOPICS=[['工作','工作 老板 上司 同事 客户 公司 开会 加班
 const guessTopic=t=>{const s=(t.event||'')+(t.thought||'')+t.layers.join('');let best='',n=0;TOPICS.forEach(([k,w])=>{const c=w.split(' ').filter(x=>s.includes(x)).length;if(c>n){n=c;best=k}});return best};
 const lroot=t=>{for(const id of t.labels||[]){const l=S.labels.find(x=>x.id===id);if(l&&l.root)return l.root}return''};
 const topicOf=t=>t.topic||lroot(t)||guessTopic(t)||'其他';
-const ttxt=t=>t.thought||(t.voice?'语音 '+fmt(t.at):'');
+const ttxt=t=>t.thought||(t.voice?'语音 '+fmt(t.at):t.photo?'照片 '+fmt(t.at):'');
 const cur=()=>{const open=S.thoughts.filter(t=>!t.rootAt);return open.find(x=>x.id===peelId)||open[0]};
 
 function onionSvg(n){let s='';const R=26;for(let i=0;i<=n;i++){const r=R-i*(R-5)/Math.max(n,1);s+=`<circle cx="28" cy="28" r="${Math.max(r,4)}" fill="${i%2?'var(--acc2)':'var(--card)'}" stroke="var(--acc)" stroke-width="1.2"/>`}return `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`}
@@ -768,7 +788,7 @@ let swOpen=null,swSwallow=0;
 function delNote(id){const gone=S.thoughts.find(q=>q.id===id);if(!gone)return;const snap=JSON.stringify(S);
   S.thoughts=S.thoughts.filter(q=>q.id!==id);S.thoughts.forEach(q=>{if(q.sameAs===id)delete q.sameAs}); // notes that pointed at it stand on their own (they keep their layers and 根)
   if(!save()){S=JSON.parse(snap);render();return} // save() also rewrites the labels mirror from what is left
-  if(gone.voice)idbDel(gone.id);if(peelId===id){peelId=null;$('#why').value='';setDraft('w','')}swOpen=null;render()}
+  if(gone.voice)idbDel(gone.id);if(gone.photo&&!S.thoughts.some(q=>q.photo===gone.photo)){idbDel(gone.photo);phForget(gone.photo)}if(peelId===id){peelId=null;$('#why').value='';setDraft('w','')}swOpen=null;render()}
 function swSet(r,x,anim){const c=r.querySelector(':scope>.swc');c.style.transition=anim&&!calm()?'transform .28s '+EASE:'none';c.style.transform=x?`translateX(${x}px)`:''}
 function disarm(b){if(!b)return;clearTimeout(b._t);delete b.dataset.armed;b.textContent='删掉'}
 function swClose(r){r=r||swOpen;if(!r)return;if(swOpen===r)swOpen=null;const b=r.querySelector(':scope>.swb');disarm(b);b.tabIndex=-1;b.setAttribute('aria-hidden','true');swSet(r,0,true);
@@ -785,7 +805,7 @@ function bindDel(root){(root||document).querySelectorAll('[data-del],[data-swd]'
     const T=e.target,inB=T.closest&&T.closest('.swb'),tb=T.closest&&T.closest('button');
     document.querySelectorAll('[data-armed][data-del],[data-armed][data-swd]').forEach(b=>{if(b!==tb)disarm(b)}); // a tap elsewhere disarms every armed 删掉
     if(swOpen&&!(inB&&swOpen.contains(inB))){if(T.closest&&T.closest('.swc'))swSwallow=Date.now()+600;swClose(swOpen)}
-    const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio')||(T.closest('button')&&!T.closest('.pbtn')))return;
+    const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio,.ph')||(T.closest('button')&&!T.closest('.pbtn')))return;
     if(st&&!e.isPrimary)return; // a second finger does not take over a swipe in progress; a new primary pointer means the old one ended (lost pointerup)
     const r=c.parentElement;
     if(st&&st.on)swClose(st.r); // the old swipe never ended: settle its row
@@ -810,7 +830,7 @@ function render(){
   const td=S.thoughts.filter(t=>day(t.at)===today()).slice().reverse();
   const d=new Date();
   $('#v-today').innerHTML=`<div class="vh"><h2 class="ttl">${d.getMonth()+1}月${d.getDate()}日</h2>${td.length?`<p class="sm hint"><i class="sep"> · </i>今天记了 ${td.length} 个念头 · 点一下可以改，左滑可以删</p>`:''}</div>
-    ${td.length?`<div class="card">${td.map(t=>swRow(t.id,`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}`:`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${lblHtml(t)}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`)).join('')}</div>`
+    ${td.length?`<div class="card">${td.map(t=>swRow(t.id,`<div class="item"><div class="t">${t.voice?`${voiceRow(t)}${t.thought?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}`:(t.thought||!t.photo)?`<div class="ed" ${edA(t.id,'T')} style="font-weight:600">${esc(t.thought)}</div>`:''}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}${lblHtml(t)}<div class="sm">${t.voice?'语音 · ':''}${fmt(t.at)}</div></div>${t.rootAt?'<span class="tag">已见根</span>':`<button class="btn ghost s" data-peel="${esc(t.id)}">剥</button>`}</div>`)).join('')}</div>`
       :'<div class="empty">心里一动的念头，记在这里。</div>'}`;
   document.querySelectorAll('[data-peel]').forEach(b=>b.onclick=()=>{peelId=b.dataset.peel;show('peel')});
   }catch(e){fail(e)}
@@ -822,7 +842,7 @@ function render(){
   else{peelId=t.id;const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
     $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
-      ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}</div>${onionSvg(n)}</div>
+      ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:(t.thought||!t.photo)?`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought)}</div>`:''}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
       <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
     document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;$('#why').value='';setDraft('w','');render()});
@@ -845,7 +865,7 @@ function render(){
   try{if(tab==='ask')renderAsk()}catch(e){fail(e)}
   try{
   if($('#vnote'))$('#vnote').oninput=e=>{const c=cur();if(c){c.thought=e.target.value;save()}};
-  bindPlay();
+  bindPlay();bindPh();
   }catch(e){fail(e)}
 
   try{ // ---- 根: rank 1 = the root that keeps coming back; rank 2 = counts; rank 3 = other roots + quote
@@ -880,7 +900,10 @@ function peelRows(){const c=cur(),on=!!((c&&c.layers.length)||$('#why').value.tr
 // backup
 const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSON.stringify(S);
 // file backup: pure JSON (old restore finds the first "{", so both formats load)
-const bakJson=()=>JSON.stringify(S);
+const b64Of=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const BAK_MAX=40*1024*1024;
+const bakJson=async()=>{let miss=0;const photos={};for(const t of S.thoughts){if(!t.photo||photos[t.photo])continue;try{const b=await idbGet(t.photo);if(b)photos[t.photo]=await b64Of(b);else miss++}catch(e){miss++}}return{text:JSON.stringify(Object.assign({},S,{photos})),miss}};
+const bakWarn=r=>(r.miss>0?` · ${r.miss} 张照片没进备份`:'')+(r.text.length>BAK_MAX?' · 备份超过 40 MB，换手机时还原不了':'');
 const bakName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `念-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`};
 // the Android app (1.7+) answers caps(); an older app has YdxBridge but no caps -> clipboard only, ask for an update
 const bcaps=(()=>{try{if(window.YdxBridge&&typeof YdxBridge.caps==='function')return String(YdxBridge.caps()).split(',')}catch(e){}return[]})();
@@ -894,7 +917,7 @@ $('#bakClose').onclick=()=>$('#dBak').close();
 function bakInfo(v){const n=v.length;$('#bakLen').textContent=`共 ${n.toLocaleString('en-US')} 字`+(n>60000?'。太长了，贴进聊天可能被截断，备份会不完整。请用「备份并分享」。':'')}
 $('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}$('#bakCopy').textContent='✓ 已复制';bakInfo(v)};
 function bakDownload(name,text){const u=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-$('#bakShare').onclick=async()=>{const name=bakName(),text=bakJson();bmsg('');
+$('#bakShare').onclick=async()=>{const name=bakName(),bj=await bakJson(),text=bj.text,W=bakWarn(bj),bmsg=t=>{$('#bakMsg').textContent=t?t+W:W};bmsg('');
   if(bcaps.includes('share')){let r='';try{r=String(YdxBridge.shareBackup(name,text))}catch(e){}
     if(r==='ok')bmsg('在弹出的列表里选 WhatsApp、Drive 或「文件」。');else bmsg('这台手机打不开分享。可以按「保存到手机」。');return}
   let f=null;try{f=new File([text],name,{type:'application/json'})}catch(e){}
@@ -902,24 +925,35 @@ $('#bakShare').onclick=async()=>{const name=bakName(),text=bakJson();bmsg('');
     for(const g of [f,(()=>{try{return new File([text],name.replace(/\.json$/,'.txt'),{type:'text/plain'})}catch(e){return null}})()]){
       if(g&&navigator.canShare({files:[g]})){try{await navigator.share({files:[g],title:'念 备份'});bmsg('已交给分享列表。');return}catch(e){if(e&&e.name==='AbortError'){bmsg('');return}}}}}
   try{bakDownload(name,text);bmsg('已请浏览器下载 '+name+'。如果没有看到下载，请改用「复制文字（备用）」。')}catch(e){bmsg('这个浏览器存不了文件，请用「复制文字」。')}};
-$('#bakSave').onclick=()=>{const name=bakName();let r='';try{r=String(YdxBridge.saveBackup(name,bakJson()))}catch(e){}
-  bmsg(r.startsWith('ok:')?'已存到手机的「下载」(Download) 文件夹：'+r.slice(3):'存不进去。请改用「备份并分享」。')};
+$('#bakSave').onclick=async()=>{const name=bakName();let r='',W='';try{const bj=await bakJson();W=bakWarn(bj);r=String(YdxBridge.saveBackup(name,bj.text))}catch(e){}
+  bmsg((r.startsWith('ok:')?'已存到手机的「下载」(Download) 文件夹：'+r.slice(3):'存不进去。请改用「备份并分享」。')+W)};
 $('#bakPick').onclick=()=>{$('#bakFile').value='';$('#bakFile').click()};
 $('#bakFile').onchange=async()=>{const f=$('#bakFile').files&&$('#bakFile').files[0];if(!f)return;
   const bl=$('#bakLoad');delete bl.dataset.armed;bakFileText=null;$('#bakText').value='';$('#bakRestore').open=true;
-  if(f.size>10*1024*1024){$('#bakText').placeholder='贴在这里';bl.textContent='这个文件太大（超过 10 MB），不是备份';return}
+  if(f.size>BAK_MAX){$('#bakText').placeholder='贴在这里';bl.textContent='这个文件太大（超过 40 MB），不是备份';return}
   let t='';try{t=await f.text()}catch(e){}
   if(!t){bl.textContent='读不了这个文件，请再选一次';return}
   bakFileText=t;$('#bakText').placeholder='已选：'+f.name;
   bl.click()};
 $('#bakText').addEventListener('input',()=>{bakFileText=null});
-$('#bakLoad').onclick=()=>{const bl=$('#bakLoad');let d;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
+$('#bakLoad').onclick=async()=>{const bl=$('#bakLoad');if(bl.dataset.busy)return;let d,P;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;P=d.photos;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
   if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
   delete bl.dataset.armed;const old=S;
   try{localStorage.setItem(KPREV,JSON.stringify(old))}catch(e){bl.textContent='存不进去，没有还原';return}
+  const put=bakPhotos(P,d);bl.dataset.busy=1;
+  try{await Promise.all(put.map(([k,b])=>idbPut(k,b)))}catch(e){delete bl.dataset.busy;bl.textContent='照片存不进去，没有还原';return}
+  delete bl.dataset.busy;put.forEach(([k])=>phForget(k));
   S=d;if(!save()){S=old;bl.textContent='存不进去，没有还原';return}
   bl.textContent='还原';bakFileText=null;$('#dBak').close();renderLchips();render()};
 
+
+// photos in a backup: keep one only if its key is a photo id a cleaned note uses and the value is a small real JPEG (anything else is dropped without a word)
+function bakPhotos(P,d){const out=[];if(!P||typeof P!=='object'||Array.isArray(P))return out;const refs=new Set(d.thoughts.map(t=>t.photo).filter(Boolean));
+  for(const k of Object.keys(P)){if(!/^p\d{1,20}$/.test(k)||!refs.has(k))continue;const v=P[k];if(typeof v!=='string'||v.length>420000)continue;
+    let bin;try{bin=atob(v)}catch(e){continue}
+    if(bin.length<4||bin.length>300*1024||bin.charCodeAt(0)!==0xFF||bin.charCodeAt(1)!==0xD8||bin.charCodeAt(2)!==0xFF)continue;
+    const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);out.push([k,new Blob([u],{type:'image/jpeg'})])}
+  return out}
 
 // 口袋小笔记本 line: lives in the Q&A data the APK ships (qa/g/pocket.json); nothing is shown when qa/ is absent
 let POCKET;
@@ -1070,9 +1104,9 @@ function togglePlay(id,b){if(playingId===id&&!AU.paused){AU.pause();return}
     if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(blob);AU.src=auUrl;playingId=id;return AU.play()}).then(syncPlay).catch(()=>{})}
 ['play','pause','ended'].forEach(e=>AU.addEventListener(e,syncPlay));
 function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));syncPlay()}
-let micGone=false,rec=null;
+let micGone=false,rec=null,pend=null; // pend: photo picked, not saved yet {blob,url}
 const micOK=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.indexedDB);
-function updMic(){const show=micOK()&&!micGone&&!$('#cThought').value.trim()&&!rec;
+function updMic(){const show=micOK()&&!micGone&&!$('#cThought').value.trim()&&!rec&&!pend;
   $('#cMic').style.display=show?'':'none';$('#cSave').style.display=show?'none':''}
 $('#cThought').addEventListener('input',updMic);
 function vmsg(t){const v=$('#v-today');const p=document.createElement('p');p.className='sm';p.style.margin='0.375rem 0.125rem 0';p.textContent=t;v.prepend(p);setTimeout(()=>p.remove(),4000)}
@@ -1093,6 +1127,35 @@ function finishRec(r){clearInterval(r.timer);r.st.getTracks().forEach(t=>t.stop(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopRec(true)});addEventListener('pagehide',()=>stopRec(true));
 $('#cMic').onclick=startRec;$('#recStop').onclick=()=>stopRec(true);$('#recCancel').onclick=()=>stopRec(false);
 updMic();
+
+// ---- 照片: a small reminder (fits 1280x720, JPEG), kept in IndexedDB 'clips' under 'p<digits>'; the note keeps only the id
+const phCache=new Map(); // photo id -> object URL
+const phHtml=t=>t.photo?`<img class="ph" data-ph="${esc(t.photo)}" alt="照片">`:'';
+function phForget(pid){const u=phCache.get(pid);if(u){try{URL.revokeObjectURL(u)}catch(e){}phCache.delete(pid)}}
+async function phUrl(pid){if(phCache.has(pid))return phCache.get(pid);let u='';try{const b=await idbGet(pid);if(b&&!phCache.has(pid))u=URL.createObjectURL(b)}catch(e){}if(u)phCache.set(pid,u);return phCache.get(pid)||''}
+async function bindPh(){for(const im of document.querySelectorAll('img.ph[data-ph]')){const u=await phUrl(im.dataset.ph);if(!im.isConnected)continue;
+  if(u)im.src=u;else{const d=document.createElement('div');d.className='ph gone';d.textContent='照片不在这台手机里';im.replaceWith(d)}}}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.ph');if(!im)return;e.stopImmediatePropagation();e.preventDefault();
+  if(!im.src)return;$('#dPhImg').src=im.src;$('#dPh').showModal()},true);
+$('#phClose').onclick=()=>$('#dPh').close();
+$('#dPh').addEventListener('click',e=>{if(e.target===$('#dPh'))$('#dPh').close()});
+function clrPend(){if(pend){try{URL.revokeObjectURL(pend.url)}catch(e){}}pend=null;$('#cPrev').className='';$('#cPrev').textContent='';updMic()}
+function setPend(blob){if(pend)try{URL.revokeObjectURL(pend.url)}catch(e){}const url=URL.createObjectURL(blob);pend={blob,url};const p=$('#cPrev');p.textContent='';
+  const im=document.createElement('img');im.src=url;im.alt='照片预览';const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','去掉照片');
+  x.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=clrPend;p.append(im,x);p.className='on';updMic()}
+// decode (createImageBitmap, else <img>), fit inside 1280x720 (never upscale), JPEG 0.6; over 250 KB encode again at 0.45
+async function shrinkPhoto(file){let bm=null,url=null,src,w,h;
+  try{bm=await createImageBitmap(file);src=bm;w=bm.width;h=bm.height}
+  catch(e){src=await new Promise((ok,no)=>{url=URL.createObjectURL(file);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('decode'));i.src=url});w=src.naturalWidth;h=src.naturalHeight}
+  try{if(!w||!h)throw new Error('size');const k=Math.min(1,1280/Math.max(w,h),720/Math.min(w,h)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(src,0,0,cw,ch);
+    const enc=q=>new Promise((ok,no)=>c.toBlob(b=>b&&b.type==='image/jpeg'?ok(b):no(new Error('encode')),'image/jpeg',q));
+    let b=await enc(.6);if(b.size>250*1024)b=await enc(.45);if(b.size>280*1024)b=await enc(.3);return b}
+  finally{if(bm&&bm.close)bm.close();if(url)URL.revokeObjectURL(url)}}
+$('#cCam').onclick=()=>{const i=$('#camIn');i.value='';i.click()};
+$('#camIn').onchange=async()=>{const i=$('#camIn'),f=i.files&&i.files[0];if(!f)return;
+  let b;try{b=await shrinkPhoto(f)}catch(e){vmsg('这张照片打不开，换一张试试。');i.value='';return}
+  i.value='';setPend(b)};
 
 // ---- 设置: font size, light/dark/follow phone, backup. Nothing else.
 const themeNow=()=>{try{const t=localStorage.getItem('onion-theme');return t==='dark'||t==='light'?t:''}catch(e){return''}};
