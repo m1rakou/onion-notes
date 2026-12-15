@@ -2,7 +2,7 @@
 <html lang="zh-Hans" data-theme="">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content,maximum-scale=1,user-scalable=no">
 <title>念</title>
 <!-- installed apps check this marker before using a downloaded page; keep it -->
 <meta name="app-marker" content="念头剥洋葱">
@@ -11,7 +11,7 @@
 :root{--bg:#faf9f7;--card:#fff;--ink:#1a1a19;--ink2:#5c5b57;--mut:#75746f;--tint:#f3f2ef;--line:rgb(26 26 25/9%);--line2:rgb(26 26 25/16%);--acc:#5f7f4c;--acch:#526f41;--acc2:#f0efeb;--ok:#5c5b57;--sh:0 1px 2px rgb(26 26 25/4%),0 4px 16px rgb(26 26 25/4%);--shd:0 1px 2px rgb(26 26 25/5%),0 8px 28px rgb(26 26 25/9%);--onacc:#fff;--scrim:rgb(26 26 25/30%)}
 [data-theme=dark]{--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#1f1e1d;--card:#2a2a28;--ink:#ecebe8;--ink2:#b4b3ad;--mut:#8f8e88;--tint:#232321;--line:rgb(236 235 232/9%);--line2:rgb(236 235 232/17%);--acc:#8fb07a;--acch:#a1c08d;--acc2:#2e2e2b;--ok:#b4b3ad;--sh:0 1px 2px rgb(0 0 0/20%),0 4px 16px rgb(0 0 0/16%);--shd:0 1px 2px rgb(0 0 0/30%),0 8px 28px rgb(0 0 0/35%);--onacc:#1a2214;--scrim:rgb(0 0 0/50%)}}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
 html{font-size:calc(16px * var(--fs,1))}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
@@ -82,7 +82,7 @@ blockquote{margin:1.5rem 0 0.5rem;border-left:1px solid var(--line2);padding:0 0
 /* thumb zone: composer + tabs docked at the bottom, solid and quiet */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 0.75rem calc(0.625rem + env(safe-area-inset-bottom));pointer-events:none}
 .dock>*{pointer-events:auto}
-main{padding-bottom:calc(var(--dockh,8.75rem) + 0.5rem)!important}
+main{padding-bottom:0.75rem!important;margin-bottom:var(--dockh,8.75rem);scroll-padding:0}
 .composer{display:none;padding:0.625rem 0.75rem 0.75rem;max-width:35rem;margin:0 auto 0.625rem;border-radius:1rem;background:var(--card);box-shadow:var(--shd)}
 .composer.on{display:block}
 .composer .q{font-size:1rem;color:var(--ink2);margin:0.125rem 0.25rem 0.375rem}
@@ -120,6 +120,10 @@ details summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:cente
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) .tm .sun{opacity:1}html:not([data-theme=light]) .tm .moon{opacity:0}}
 .tm .sun{stroke-width:1.5}
 #themeBtn{color:var(--mut)}
+#setBtn svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.noask [data-askroot]{display:none}
+#setBtn[aria-current=true]{color:var(--acc)}
+.pill.hide{opacity:0}
 /* motion: press only, 150ms. ripple / pop / flash from the script are switched off here */
 button{position:relative;-webkit-tap-highlight-color:transparent;transition:transform .15s ease-out,background .15s,color .15s,box-shadow .15s}
 button:active{transform:scale(.97)}
@@ -162,7 +166,7 @@ html.lens .composer{-webkit-backdrop-filter:blur(10px) saturate(1.6) url(#lens-c
 /* 問一問 browse: topic list, one topic, back bar */
 #v-ask.br{justify-content:flex-start}
 #v-ask.br>.empty{margin:0}
-#v-ask.on{justify-content:flex-start;padding-bottom:var(--dockh,8.75rem)}
+#v-ask.on{justify-content:flex-start}
 .qbar{display:flex;margin:0.125rem 0 0.25rem}
 .back{border:0;background:none;color:var(--ink2);font:inherit;font-size:0.9375rem;min-height:2.75rem;padding:0 0.75rem 0 0;display:inline-flex;align-items:center;gap:0.375rem;text-align:left;overflow-wrap:anywhere;cursor:pointer;border-radius:0.625rem}
 .back:hover{color:var(--ink)}
@@ -208,9 +212,7 @@ header{flex-wrap:wrap}
 #v-roots.on{display:flex;flex-direction:column;flex:1}
 .empty::before{content:"";display:block;width:4.5rem;height:4.5rem;margin:0 auto 1.25rem;background:var(--mut);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='36' cy='36' r='34'/%3E%3Ccircle cx='36' cy='36' r='24'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3Ccircle cx='36' cy='36' r='3.5' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
 .empty.l3::before{display:none}
-.empty::after{content:"";display:block;height:10.5rem;margin:1.5rem auto 0;max-width:22rem;opacity:.9;--g:color-mix(in srgb,var(--mut) 28%,transparent);--p:color-mix(in srgb,var(--acc) 22%,transparent);background:linear-gradient(var(--g),var(--g)) 1rem 1.1rem/55% .7rem no-repeat,linear-gradient(var(--g),var(--g)) 1rem 2.2rem/28% .45rem no-repeat,linear-gradient(var(--p),var(--p)) calc(100% - 1rem) 1.2rem/2.4rem 1.6rem no-repeat,linear-gradient(var(--g),var(--g)) 1rem 5.1rem/42% .7rem no-repeat,linear-gradient(var(--g),var(--g)) 1rem 6.2rem/24% .45rem no-repeat,linear-gradient(var(--p),var(--p)) calc(100% - 1rem) 5.2rem/2.4rem 1.6rem no-repeat,linear-gradient(var(--g),var(--g)) 1rem 9.1rem/60% .7rem no-repeat,linear-gradient(var(--g),var(--g)) 1rem 10.2rem/30% .45rem no-repeat,linear-gradient(var(--p),var(--p)) calc(100% - 1rem) 9.2rem/2.4rem 1.6rem no-repeat,var(--card);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent);border-radius:1rem}
 .empty::before{margin-bottom:1rem}
-#v-roots .empty::after,.empty.l3::after{display:none}
 .view.on>.empty{margin:0 0 auto}
 .empty::before{margin-top:calc(25dvh - var(--etop,2.4rem) - 2.25rem)}
 #v-today .empty{--etop:4.1rem}
@@ -224,8 +226,6 @@ nav button[aria-current=true]{color:var(--acc)}
 nav button{position:relative;z-index:1;background:none}
 .pill{position:absolute;left:0;top:0;z-index:0;height:3.25rem;width:0;border-radius:0.875rem;background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none;will-change:transform,width}
 .pill.go{transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
-.view.out{position:absolute;left:0;right:0;pointer-events:none}
-.composer.out{display:block;position:fixed;margin:0;pointer-events:none}
 #topics{flex-wrap:wrap}
 .tb{position:relative;border:0;background:none;color:var(--mut);font:inherit;font-size:0.8125rem;min-height:2.25rem;padding:0 0.625rem 0 0;cursor:pointer}
 .tb::after{content:"";position:absolute;left:0;right:0;top:-0.25rem;bottom:-0.25rem}
@@ -238,6 +238,7 @@ nav button{position:relative;z-index:1;background:none}
 <body>
 <header>
   <h1>念</h1>
+  <button class="ib" id="setBtn" aria-label="设置"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g transform="translate(12 12) scale(.82) translate(-12 -12)"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></button>
 </header>
 
 <main id="main"><div class="wrap">
@@ -280,7 +281,6 @@ nav button{position:relative;z-index:1;background:none}
     <button data-v="peel"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.4 6 6.2 6 9.8a6 6 0 0 1-12 0c0-3.6 3-6.4 6-9.8z"/><path d="M12 8.5c1.6 2 2.6 3.6 2.6 5.2"/></svg></b>晚上剥</button>
     <button data-v="today" aria-current="true"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l.8-4L16 4.8a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.5 18.7z"/><path d="M14 7l3 3"/></svg></b>今天</button>
     <button data-v="roots"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5V12"/><path d="M12 12.5c0-3.2-2.2-5.2-6.5-5.2 0 3.2 2.2 5.2 6.5 5.2z"/><path d="M12 15c0-2.6 1.9-4.6 5.5-4.6 0 2.8-1.9 4.6-5.5 4.6z"/></svg></b>根</button>
-    <button data-v="set"><b><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12) scale(.82) translate(-12 -12)"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></b>设置</button>
   </nav>
 </div>
 
@@ -305,6 +305,8 @@ nav button{position:relative;z-index:1;background:none}
 const KEY='onion-journal-v1',KPREV='onion-journal-prev',KBAD='onion-journal-bad',KDRAFT='onion-draft';
 const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
 const $=s=>document.querySelector(s);
+// 问一问 is switched off in this build (set true to bring it back; the code and the qa/ data stay in the repo)
+const ASK_ON=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // every journal item is cleaned on load and on restore: ids digits only, topic one of the known names, lists are lists
 let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
@@ -381,29 +383,24 @@ function buzzKind(b){if(b.id==='isRoot')return null;
 // tabs
 const EASE='cubic-bezier(.22,1,.36,1)',NAVS=[...document.querySelectorAll('nav button')].map(b=>b.dataset.v);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function pillTo(go){const pl=document.querySelector('.pill'),b=document.querySelector('nav button[aria-current=true]');if(!pl||!b||!b.offsetWidth)return;
+function pillTo(go){const pl=document.querySelector('.pill'),b=document.querySelector('nav button[aria-current=true]');if(!pl)return;pl.classList.toggle('hide',!b);if(!b||!b.offsetWidth)return;
   pl.classList.toggle('go',!!go&&!calm());pl.style.width=b.offsetWidth+'px';pl.style.height=b.offsetHeight+'px';pl.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`}
-function clearOut(){document.querySelectorAll('.view.out,.composer.out').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());const v=x.classList.contains('view');x.classList.remove('out');if(v)x.classList.remove('on');x.style.cssText=''});
-  document.querySelectorAll('.view,.composer').forEach(x=>x.getAnimations().forEach(a=>a.cancel()))}
+let prevTab='today',skipPop=false,popping=false;
 function show(v){if(typeof rec!=='undefined'&&rec&&v!=='today')stopRec(true);
-  const from=tab,go=!calm()&&from!==v&&document.getElementById('v-'+from),dir=NAVS.indexOf(v)>=NAVS.indexOf(from)?1:-1,main=$('#main');
-  let oldV=null,oldOp=1;const oldC=[...document.querySelectorAll('.composer.on')].map(c=>[c,c.getBoundingClientRect(),+getComputedStyle(c).opacity]);
-  if(go){oldV=document.getElementById('v-'+from);oldOp=+getComputedStyle(oldV).opacity}
-  clearOut();tab=v;
+  const from=tab;
+  document.querySelectorAll('.view,.composer').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));tab=v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  $('#c-today').classList.toggle('on',v==='today');$('#c-ask').classList.toggle('on',v==='ask'&&!qaOff);render();if(v==='ask')askEnter();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$('#setBtn').setAttribute('aria-current',v==='set');
+  if(v==='set'&&from!=='set'){prevTab=from;try{history.pushState({set:1},'')}catch(e){}}
+  else if(from==='set'&&v!=='set'&&!popping){try{if(history.state&&history.state.set){skipPop=true;history.back()}}catch(e){}}
+  $('#c-today').classList.toggle('on',v==='today');if(ASK_ON)$('#c-ask').classList.toggle('on',v==='ask'&&!qaOff);render();if(v==='ask')askEnter();
   pillTo(true);
-  if(!go||!oldV)return;
-  const nv=document.getElementById('v-'+v);
-  oldV.classList.add('on','out');oldV.style.top=main.scrollTop+'px';
-  oldV.animate([{opacity:oldOp},{opacity:0}],{duration:120,easing:'linear',fill:'forwards'}).onfinish=()=>{oldV.classList.remove('on','out');oldV.style.cssText='';oldV.getAnimations().forEach(a=>a.cancel())};
-  nv.animate([{opacity:0,transform:`translateX(${dir*1.5}rem)`},{opacity:1,transform:'translateX(0)'}],{duration:260,easing:EASE});
-  oldC.forEach(([c,r,o])=>{if(c.classList.contains('on'))return;
-    c.classList.add('out');c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;
-    c.animate([{opacity:o},{opacity:0}],{duration:160,easing:'linear',fill:'forwards'}).onfinish=()=>{c.classList.remove('out');c.style.cssText='';c.getAnimations().forEach(a=>a.cancel())}});
-  document.querySelectorAll('.composer.on').forEach(c=>{if(!oldC.some(o=>o[0]===c))c.animate([{opacity:0},{opacity:1}],{duration:160,easing:'linear'})})}
+  // old page is gone at once; the new page only fades in (no slide, no overlap, composer and nav stay put)
+  if(from!==v&&!calm())document.getElementById('v-'+v).animate([{opacity:0},{opacity:1}],{duration:120,easing:'linear'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#setBtn').onclick=()=>show('set');
+// Android Back from settings returns to the tab it came from
+addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if(tab==='set'){popping=true;show(prevTab||'today');popping=false}});
 new ResizeObserver(()=>pillTo(false)).observe(document.querySelector('nav'));pillTo(false);
 const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
 
@@ -581,16 +578,18 @@ function qaOldFallback(q,res){try{const M=window.YDXMatch;if(QX.ix.plain&&QX.ix.
   Object.keys(OLDMAP).forEach(k=>{if(f.indexOf(M.norm(k))!==-1)OLDMAP[k].split(' ').forEach(w=>{if(add.indexOf(w)<0)add.push(w)})});
   if(!add.length)return res;const r2=M.search(q+' '+add.join(' '));return r2&&r2.status!=='none'?r2:res}catch(e){return res}}
 // the site's own flow (assets/guide.js ask()): matcher order, no re-ranking; max 8 (3 when HARD)
-function qaSearch(q){q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=q;qa.pick=false;qa.msg='';
+function qaSearch(q){if(!ASK_ON)return;q=q.trim();if(!q){if(qa.mode!=='home')qaHome();return}qa.q=q;qa.pick=false;qa.msg='';
+  const ae=document.activeElement;if(ae&&ae.blur)ae.blur();setTyping(false);
+  const v0=$('#v-ask');v0.classList.add('br');v0.innerHTML='<div class="empty l3" id="qwait" role="status">找中…</div>';$('#main').scrollTop=0;
   qaReady().then(()=>{const M=window.YDXMatch,lv=distress(q),hard=lv===2;let res=M.search(q)||{status:'none',hits:[]};
     if(res.status==='none'&&!lv)res=qaOldFallback(q,res);
     let ids=(res.hits||[]).map(h=>QX.byId[h.id]).filter(d=>d&&d.k==='qa'&&!(hard&&mentionsSuicide(d))&&!(lv&&d.id===SAFE_ID)).map(d=>d.id);
     let st=res.status;if(st!=='none'&&!ids.length)st='none';
     ids=st==='none'?[]:ids.slice(0,hard?3:8);
-    const fin=tree=>{qa.res=res;qa.st=st;qa.lv=lv;qa.noteS=noteOf(q,res);qa.tree=tree;qa.path=[];qa.items=ids;qa.i=0;qa.add=res.added||[];qa.src='search';qa.topic=null;qa.mode='card';$('#main').scrollTop=0;
+    const fin=tree=>{qa.res=res;qa.st=st;qa.lv=lv;qa.noteS=noteOf(q,res);qa.tree=tree;qa.path=[];qa.items=ids;qa.i=0;qa.add=res.added||[];qa.src='search';qa.topic=null;qa.mode='card';
       if(lv&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
-      renderAsk()};
-    if(st==='none'&&!lv)qaTree().then(fin);else fin(qa.tree||null)}).catch(()=>{})}
+      renderAsk();$('#main').scrollTop=0;requestAnimationFrame(()=>{$('#main').scrollTop=0})};
+    if(st==='none'&&!lv)qaTree().then(fin);else fin(qa.tree||null)}).catch(()=>{renderAsk()})}
 // tapping an option in 一步一步找: a deeper list, or a leaf = 师父's replies for that situation
 function qaSit(p){const w=treeWalk(p);if(!w)return;
   if(!w.leaf){qaGo('sit',{path:p,items:[],src:'search'});return}
@@ -598,9 +597,9 @@ function qaSit(p){const w=treeWalk(p);if(!w)return;
   if(lvT&&!qa.safeTxt)qaText(SAFE_ID).then(t=>{qa.safeTxt=t;renderAsk()}).catch(()=>{});
   qaGo('card',{path:p,items:ids,i:0,src:'tree',res:null,lvT,noteT:lvT?'care':medical(w.labels[w.labels.length-1])?'med':'',trail:w.labels})}
 const qaUp=p=>{if(p.length)qaGo('sit',{path:p,items:[],src:'search'});else qaGo('card',{path:[],items:[],i:0,src:'search'})};
-function askEnter(){qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
+function askEnter(){if(!ASK_ON)return;qaReady().then(()=>{if(askText!=null){const t=askText;askText=null;$('#qIn').value=t;qaSearch(t)}}).catch(()=>{})}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}}
-function renderAsk(){
+function renderAsk(){if(!ASK_ON)return;
   const v=$('#v-ask'),card=qa.mode==='card'&&qa.items.length>0;
   $('#qGo').classList.toggle('ghost',card&&!qaOff&&S.thoughts.some(x=>x.rootAt&&!x.sameAs&&!x.solvedAt));$('#c-ask').classList.toggle('res',card);
   $('#c-ask').classList.toggle('on',tab==='ask'&&!qaOff);
@@ -654,8 +653,8 @@ function renderAsk(){
     pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join('')+'</div>';
     pk.querySelectorAll('[data-saveto]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.saveto);if(!x||!qt.__t)return;x.quotes=x.quotes||[];if(!attempt(()=>{x.quotes=x.quotes||[];if(!x.quotes.some(q=>q.qid===d.id))x.quotes.push({qid:d.id,text:qt.__t})}))return;pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">✓ 已存到根</div>'})};
 }
-$('#qGo').onclick=()=>qaSearch($('#qIn').value);
-$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qaSearch($('#qIn').value)}});
+if(ASK_ON){$('#qGo').onclick=()=>qaSearch($('#qIn').value);
+$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229)return;qaSearch($('#qIn').value)}});}
 
 
 // ---- 语音: record on the phone, keep the clip in IndexedDB only (no transcription, nothing leaves the phone)
@@ -717,6 +716,9 @@ try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
   if(typeof dr.w==='string'&&dr.w){$('#why').value=dr.w}}catch(e){}
 render();
 try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
+// after everything is wired: take 问一问 off the screen
+if(!ASK_ON){document.body.classList.add('noask');['nav [data-v=ask]','#c-ask','#v-ask'].forEach(q=>{const e=document.querySelector(q);if(e)e.remove()})}
+pillTo(false);
 }
 const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
 // motion for every button (ripple, buzz, flash, pop the changed item)
