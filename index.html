@@ -62,7 +62,7 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 .swc{position:relative;background:var(--card);touch-action:pan-y;-webkit-touch-callout:none;will-change:transform}
 .sw.sh>.swc{background:none}
 .sw+.sw>.swc>.item{border-top:1px solid var(--line)}
-.swc{user-select:none;-webkit-user-select:none}.swc .edbox,.swc .edbox *{user-select:text;-webkit-user-select:text}
+.swc{user-select:none;-webkit-user-select:none}.swc .edbox,.swc .edbox *,.swc input,.swc textarea{user-select:text;-webkit-user-select:text}
 .swb{position:absolute;top:0;right:0;bottom:0;width:6.25rem;white-space:nowrap;border:0;background:#c0392b;color:#fff;font:inherit;font-size:0.9375rem;font-weight:500;cursor:pointer;padding:0 0.25rem;visibility:hidden}
 .sw.on>.swb{visibility:visible}.swb[data-armed]{background:#8e1f14}
 .item .t{flex:1}
@@ -364,7 +364,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // every journal item is cleaned on load and on restore: ids digits only, topic one of the known names, lists are lists
 let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
 function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const t={};
-  t.id=digits(x.id)||(Date.now()+''+(idSeq++));t.at=num(x.at)||Date.now();
+  t.id=digits(x.id)||(Date.now()+''+(idSeq++));t._ex=(typeof x.id==='string'||typeof x.id==='number')&&String(x.id)===t.id;t.at=num(x.at)||Date.now();
   t.thought=typeof x.thought==='string'?x.thought:'';t.event=typeof x.event==='string'?x.event:'';
   t.layers=Array.isArray(x.layers)?x.layers.filter(l=>l!=null&&typeof l!=='object').map(String):[];
   t.rootAt=num(x.rootAt);if(Array.isArray(x.labels))t.labels=x.labels.map(v=>String(v).replace(/[^\w-]/g,'').slice(0,24)).filter(Boolean);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
@@ -374,11 +374,12 @@ function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;cons
   if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
   if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
   return t}
-function cleanS(d){if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
-  const o={morning:{}};o.labels=cleanL(d.labels);o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];{const seen=new Set();o.thoughts.forEach(t=>{if(seen.has(t.id))t.id=Date.now()+''+(idSeq++);seen.add(t.id)})} // ids digits-only can collide (a5 / 5): keep ids unique
+let renamedIds=false;
+function cleanS(d){renamedIds=false;if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('not a journal');
+  const o={morning:{}};o.labels=cleanL(d.labels);o.thoughts=Array.isArray(d.thoughts)?d.thoughts.map(cleanT).filter(Boolean):[];{const by={};o.thoughts.forEach(t=>{(by[t.id]=by[t.id]||[]).push(t)});Object.keys(by).forEach(k=>{const g=by[k];if(g.length<2)return;const keep=g.find(t=>t._ex)||g[0];g.forEach(t=>{if(t!==keep){t.id=Date.now()+''+(idSeq++);renamedIds=true}})});o.thoughts.forEach(t=>{delete t._ex})} // ids digits-only can collide (a5 / 5): keep ids unique
   if(d.morning&&typeof d.morning==='object'&&!Array.isArray(d.morning))Object.keys(d.morning).forEach(k=>{if(k!=='__proto__')o.morning[k]=d.morning[k]});return o}
 let S={thoughts:[],morning:{},labels:presetLabels()};
-try{const r=localStorage.getItem(KEY);if(r){try{const raw=JSON.parse(r);S=cleanS(raw);
+try{const r=localStorage.getItem(KEY);if(r){try{const raw=JSON.parse(r);S=cleanS(raw);if(renamedIds){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
   // an older page (1.6) rewrites the journal without labels: take them back from the mirror key
   try{const m=JSON.parse(localStorage.getItem(KLAB)||'null');if(m&&typeof m==='object'&&!Array.isArray(m)){let ch=false;
     if(!(raw&&Array.isArray(raw.labels))&&Array.isArray(m.labels)){S.labels=cleanL(m.labels);ch=true}
@@ -531,8 +532,9 @@ const edA=(id,k,i)=>`data-ed="${esc(id)}:${k}:${i==null?0:i}" tabindex="0" role=
 function openEd(el){if(el.querySelector('.edbox'))return;const [id,k,i]=el.dataset.ed.split(':'),t=S.thoughts.find(q=>q.id===id);if(!t)return;
   const v=k==='L'?t.layers[+i]:t.thought;if(typeof v!=='string')return;
   el.removeAttribute('role');el.removeAttribute('tabindex');
-  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);
+  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edcp>复制</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);
   const ta=el.querySelector('textarea'),msg=el.querySelector('.edmsg');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
+  el.querySelector('[data-edcp]').onclick=async e=>{e.stopPropagation();const b=e.currentTarget;await copyText(ta.value);b.textContent='✓';setTimeout(()=>{if(b.isConnected)b.textContent='复制'},1500)};
   el.querySelector('[data-edc]').onclick=e=>{e.stopPropagation();render()};
   el.querySelector('[data-eds]').onclick=e=>{e.stopPropagation();const nv=ta.value.trim();
     if(!nv){msg.textContent='不能是空的。想删掉请用「删掉」。';ta.focus();return}
@@ -568,8 +570,9 @@ function bindDel(root){(root||document).querySelectorAll('[data-del],[data-swd]'
     document.querySelectorAll('[data-armed][data-del],[data-armed][data-swd]').forEach(b=>{if(b!==tb)disarm(b)}); // a tap elsewhere disarms every armed 删掉
     if(swOpen&&!(inB&&swOpen.contains(inB))){if(T.closest&&T.closest('.swc'))swSwallow=Date.now()+600;swClose(swOpen)}
     const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio')||(T.closest('button')&&!T.closest('.pbtn')))return;
-    if(st)return; // a second finger does not take over a swipe in progress
+    if(st&&!e.isPrimary)return; // a second finger does not take over a swipe in progress; a new primary pointer means the old one ended (lost pointerup)
     const r=c.parentElement;
+    if(st&&st.on)swClose(st.r); // the old swipe never ended: settle its row
     st={r,c,id:e.pointerId,x0:e.clientX,y0:e.clientY,base:r.classList.contains('open')?-r.querySelector(':scope>.swb').offsetWidth:0,on:false,lx:e.clientX,lt:Date.now(),v:0};
     clearTimeout(lp);lp=setTimeout(()=>{if(st&&!st.on&&!st.dead&&!st.r.classList.contains('open')){st.dead=1;swSwallow=Infinity;buzz('tap');swShow(st.r)}},600)},true);
   document.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id||st.dead)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
