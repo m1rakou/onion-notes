@@ -114,6 +114,18 @@ textarea:focus,input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--line2)}
 .crow textarea{flex:1;width:auto}
 .crow .acts{flex:none;display:flex;flex-direction:column;gap:0.375rem;align-items:stretch}
 .crow>.btn{flex:none}
+/* long text: box takes the full width, buttons go in one row under it (fix 5) */
+.composer.tall .crow{flex-wrap:wrap}
+.composer.tall .crow textarea{flex:1 1 100%;order:-1;max-height:max(min(8.25rem,14vh),5.5rem)}
+#c-today.tall #lbBtn{margin-right:auto}
+#c-peel.tall .crow .acts{flex:1 1 100%;flex-direction:row;justify-content:flex-end}
+@media (prefers-reduced-motion:no-preference){.composer.tall .crow>.btn,.composer.tall .crow .acts{animation:tallin .18s ease-out}@keyframes tallin{from{opacity:0;transform:translateY(.375rem)}}}
+/* line breaks typed in a note or layer show (fix 6) */
+#v-today .ed,#v-peel .hero .ed,#v-peel .layer .ed,#v-roots .ed{white-space:pre-line}
+/* inline edit box: side button steps aside, buttons wrap (fix 7) */
+.item:has(.edbox)>.btn,.item:has(.edbox)>button{display:none}
+.item:has(.edbox)>.t{flex:1;min-width:0}
+.edbox .row{flex-wrap:wrap}
 nav{display:flex;align-items:flex-start;padding:0.25rem;max-width:26.25rem;margin:auto;border-radius:1.125rem;background:var(--card);box-shadow:var(--shd)}
 nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:0.75rem;padding:0.375rem 0 0.375rem;margin:0;border-radius:0.875rem;min-height:3.25rem}
 nav button b{display:flex;align-items:center;justify-content:center;height:1.875rem;line-height:0;margin-bottom:0.125rem}
@@ -549,6 +561,9 @@ html #lbBtn{padding:0 min(.375rem,6px)}}
 /* keyboard focus: outline beats the box-shadow chips and ghost buttons set later */
 html button:focus-visible,html [data-ed]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
+html .composer.tall .crow{background:var(--chipf);border-radius:1.25rem;padding:0 .5rem .5rem;gap:.375rem}
+html .composer.tall .crow:focus-within{box-shadow:inset 0 0 0 1.5px var(--line2)}
+html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cThought:focus,html .composer.tall #why:focus{background:transparent;box-shadow:none}
 </style>
 </head>
 <body>
@@ -711,7 +726,7 @@ try{applyTheme(localStorage.getItem('onion-theme'))}catch(e){}
 
 // auto-grow inputs; hide tabs while typing so the keyboard has room
 document.querySelectorAll('.composer textarea').forEach(ta=>{
-  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'});
+  ta.addEventListener('input',()=>grow(ta));
 });
 const isField=el=>el&&el.matches&&el.matches('.dock textarea,.dock input');
 // Android Back closes the keyboard but keeps the field focused: so "typing" also follows the viewport.
@@ -731,7 +746,12 @@ document.addEventListener('focusout',()=>setTimeout(syncTyping,50));
 addEventListener('resize',syncTyping);if(window.visualViewport)visualViewport.addEventListener('resize',syncTyping);
 // keep the keyboard up when tapping dock buttons, so the layout never jumps under the thumb
 document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
-const grow=ta=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
+const grow=ta=>{ta.style.height='auto';const c=ta.id==='cThought'||ta.id==='why'?ta.closest('.composer'):null;
+  if(c){const cs=getComputedStyle(ta),pv=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),lh=parseFloat(cs.lineHeight)||1.45*parseFloat(cs.fontSize),t=c.classList.contains('tall');let f=null;
+    if(!ta.value)f=false;else if(!t)f=ta.scrollHeight>2*lh+pv+2;else f=ta.scrollHeight>lh+pv+2;
+    if(f!==null&&f!==t){c.classList.toggle('tall',f);ta.style.height='auto'}
+    if(f!==t&&typeof pcap==='function')requestAnimationFrame(pcap)}
+  ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
 
 // haptics: one helper. tap 16ms, save 30ms, root [24,60,36], warn [12,40,12]. Stays on under reduced motion; never on scroll or typing.
 const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
