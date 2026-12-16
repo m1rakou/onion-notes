@@ -750,6 +750,11 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 $('#setBtn').onclick=()=>show('set');
 // Android Back from settings returns to the tab it came from
 addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if(tab==='set'){popping=true;show(prevTab||'today');popping=false}});
+// Home screen widget link: #new opens 今天 with the note box ready. Nothing is saved until 记下.
+function fromLink(){if(location.hash!=='#new')return;
+  try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}
+  show('today');const c=$('#cThought');if(c)setTimeout(()=>{try{c.focus()}catch(e){}},80)}
+addEventListener('load',()=>setTimeout(fromLink,60));addEventListener('hashchange',fromLink);
 new ResizeObserver(()=>pillTo(false)).observe(document.querySelector('nav'));pillTo(false);
 const toBottom=()=>requestAnimationFrame(()=>{const m=$('#main');m.scrollTop=m.scrollHeight});
 
