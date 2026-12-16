@@ -90,7 +90,9 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 .layer.last{border-color:var(--ink2);color:var(--ink)}
 .layer.last .n{color:var(--ink2)}
 .peelhead{display:flex;align-items:flex-start;gap:0.875rem}
-.peelhead .t{flex:1}
+.peelhead .t{flex:1;min-width:0}
+/* a long link or word in the note or a layer wraps inside the card instead of widening the page (break-ui #1) */
+.hero{overflow-wrap:anywhere}
 .peelhead svg{flex:none;margin-top:0.125rem;opacity:.85}
 .peelhead svg circle{stroke:var(--line2)!important;stroke-width:1!important}
 
@@ -111,6 +113,9 @@ main{padding-bottom:0.75rem!important;margin-bottom:var(--dockh,8.75rem);scroll-
 .composer{display:none;padding:0.625rem 0.75rem 0.75rem;max-width:35rem;margin:0 auto 0.625rem;border-radius:1rem;background:var(--card);box-shadow:var(--shd)}
 .composer.on{display:block}
 .composer .q{font-size:1rem;color:var(--ink2);margin:0.125rem 0.25rem 0.375rem}
+/* 晚上剥: the topic and 跟这个根一样 rows scroll inside the panel; pcap() caps their height so the panel + tabs stay under about half the screen and the note being peeled stays in view (break-ui #2) */
+#c-peel>.pmid{overflow-y:auto;overscroll-behavior:contain}
+#c-peel>.pmid.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.25rem),transparent);mask-image:linear-gradient(#000 calc(100% - 1.25rem),transparent)}
 .crow{display:flex;gap:0.5rem;align-items:flex-end}
 textarea,input{width:100%;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:var(--tint);border:0;box-shadow:none;border-radius:0.625rem;padding:0.625rem 0.875rem}
 textarea::placeholder,input::placeholder{color:var(--mut)}
@@ -527,6 +532,8 @@ html #lbBtn.on{background:var(--acc);color:var(--onacc);box-shadow:none}
 #lbPop.full{display:grid;gap:6px;padding:8px;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:1.25rem;box-shadow:var(--shd),inset 0 0 0 .5px var(--edge)}
 .lbc{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .75rem;border:0;border-radius:62.4375rem;font:inherit;font-size:.8125rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);color:var(--ink2);box-shadow:var(--shd),inset 0 0 0 1px var(--edge);cursor:pointer;touch-action:manipulation}
 #lbPop.full .lbc{box-shadow:inset 0 0 0 1px var(--edge);background:transparent}
+/* a long name ends in … (its start stays readable); the full name is in aria-label / title and in 标签 管理 (break-ui #3) */
+.lbc .lbx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbc[aria-pressed=true]{background:var(--accT);color:var(--acch);box-shadow:inset 0 0 0 1px var(--acc)}
 .lbc.more{background:var(--ink);color:var(--bg);box-shadow:var(--shd)}
 .lbc.hot{background:var(--acc);color:var(--onacc);box-shadow:none}
@@ -595,8 +602,10 @@ html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
   <!-- 晚上剥: answer why -->
   <div class="composer" id="c-peel">
     <div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div>
+    <div class="pmid">
     <div class="chips topics" id="topics"></div>
     <div class="chips same" id="same"></div>
+    </div>
     <div class="crow">
       <textarea id="why" rows="1" aria-label="老实写，不用写得好看"></textarea>
       <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
@@ -648,10 +657,15 @@ const KLAB='nian-ios-labels-v1',KEY='nian-ios-journal-v1',KPREV='nian-ios-journa
 const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
 // labels: presets (= the topics) + the user's own. root = one topic name or '' ; msg = the user's own care note (default empty)
 const presetLabels=()=>TNAMES.map((n,i)=>({id:'p'+i,name:n,root:n==='其他'?'':n,msg:''}));
+// cut text by whole characters (an emoji, a flag or 👨‍👩‍👧‍👦 is one), never mid-character: no "�" (break-ui #4)
+function graphs(s){s=String(s);try{return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)].map(x=>x.segment)}catch(e){return [...s]}}
+function gcut(s,n){const g=graphs(s);return g.length>n?g.slice(0,n).join('')+'…':String(s)}
+// the longest whole-character start that fits in n UTF-16 units (input maxlength counts units)
+function ucut(s,n){const G=graphs(s);let o='';for(const g of G){if(o.length+g.length>n)break;o+=g}return o||G[0]||''} // one character longer than n (a 14-unit flag) is kept whole, never dropped
 function cleanL(a){if(!Array.isArray(a))return presetLabels();const seen=new Set(),o=[];
   a.forEach(x=>{if(!x||typeof x!=='object'||Array.isArray(x))return;let id=String(x.id==null?'':x.id).replace(/[^\w-]/g,'').slice(0,24);if(!id||seen.has(id))return;
-    const name=typeof x.name==='string'?x.name.trim().slice(0,12):'';if(!name)return;seen.add(id);
-    o.push({id,name,root:TNAMES.includes(x.root)?x.root:'',msg:typeof x.msg==='string'?x.msg.slice(0,200):''})});return o}
+    const name=typeof x.name==='string'?ucut(x.name.trim(),12):'';if(!name)return;seen.add(id);
+    o.push({id,name,root:TNAMES.includes(x.root)?x.root:'',msg:typeof x.msg==='string'?ucut(x.msg,200):''})});return o}
 const $=s=>document.querySelector(s);
 // 问一问 is switched off in this build (set true to bring it back; the code and the qa/ data stay in the repo)
 const ASK_ON=false;
@@ -782,8 +796,8 @@ function renderLmsg(){const m=[...pick].map(lget).filter(l=>l&&l.msg);$('#lmsg')
 // ---- 标签 ^ picker: one button left of the text field. Tap = quick layer (first 5 labels in 管理 order + 更多); press-hold, slide, release = pick one; 更多 = full grid
 const lb=$('#lbBtn'),lbp=$('#lbPop');let lbMode='',lbHold=false,lbDown=false,lbT=0,lbHot=null,lbSw=0,lbWas=false;
 const lbVib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
-const lbShort=n=>{const a=[...n];return a.length>4?a.slice(0,4).join('')+'…':n};
-const lbCells=()=>lbMode==='full'?S.labels.map(l=>`<button type="button" class="lbc" data-qc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}">${esc(l.name)}</button>`).join('')
+const lbShort=n=>gcut(n,4);
+const lbCells=()=>lbMode==='full'?S.labels.map(l=>`<button type="button" class="lbc" data-qc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}" aria-label="${esc(l.name)}" title="${esc(l.name)}"><span class="lbx">${esc(l.name)}</span></button>`).join('')
   :S.labels.slice(0,5).map(l=>`<button type="button" class="lbc" data-qc="${esc(l.id)}" aria-pressed="${pick.has(l.id)}" aria-label="${esc(l.name)}">${esc(lbShort(l.name))}</button>`).join('')+(S.labels.length>=6?'<button type="button" class="lbc more" data-more>更多</button>':'');
 function lbSync(){[...pick].forEach(id=>{if(!lget(id))pick.delete(id)});
   const ps=S.labels.filter(l=>pick.has(l.id));lb.hidden=!S.labels.length;if(!S.labels.length)lbClose();
@@ -836,13 +850,13 @@ function renderLab(flip){const L=$('#labList'),tops={};if(flip)L.querySelectorAl
   if(flip&&!calm())L.querySelectorAll('[data-lid]').forEach(r=>{const o=tops[r.dataset.lid];if(o==null)return;const d=o-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})})}
 function openLab(){renderLab();$('#dLab').showModal()}
 $('#labClose').onclick=()=>$('#dLab').close();
-$('#labAdd').onclick=()=>{const v=$('#labNew').value.trim().slice(0,12);if(!v){$('#labNew').focus();return}const id='c'+Date.now().toString(36)+(idSeq++);
+$('#labAdd').onclick=()=>{const v=ucut($('#labNew').value.trim(),12);if(!v){$('#labNew').focus();return}const id='c'+Date.now().toString(36)+(idSeq++);
   if(lcommit(()=>S.labels.push({id,name:v,root:'',msg:''}))){$('#labNew').value='';renderLab(id)}};
 $('#labNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#labAdd').click()}});
 $('#labReset').onclick=()=>{if(lcommit(()=>{presetLabels().forEach(p=>{if(!S.labels.some(x=>x.id===p.id))S.labels.push(p)})}))renderLab(true)};
 $('#labList').addEventListener('change',e=>{const r=e.target.closest('[data-lid]'),l=r&&lget(r.dataset.lid);if(!l)return;
-  if(e.target.classList.contains('lname')){const v=e.target.value.trim().slice(0,12);if(!v){e.target.value=l.name;return}lcommit(()=>{l.name=v})}
-  else if(e.target.classList.contains('lmsg'))lcommit(()=>{l.msg=e.target.value.slice(0,200)})});
+  if(e.target.classList.contains('lname')){const v=ucut(e.target.value.trim(),12);if(!v){e.target.value=l.name;return}lcommit(()=>{l.name=v})}
+  else if(e.target.classList.contains('lmsg'))lcommit(()=>{l.msg=ucut(e.target.value,200)})});
 $('#labList').addEventListener('click',e=>{const b=e.target.closest('button'),r=b&&b.closest('[data-lid]');if(!r)return;const i=S.labels.findIndex(x=>x.id===r.dataset.lid);if(i<0)return;const l=S.labels[i];
   if(b.hasAttribute('data-lr')){if(lcommit(()=>{l.root=b.dataset.lr}))r.querySelectorAll('[data-lr]').forEach(o=>o.setAttribute('aria-pressed',o===b))}
   else if(b.hasAttribute('data-lu')||b.hasAttribute('data-ld')){const j=i+(b.hasAttribute('data-lu')?-1:1);if(j<0||j>=S.labels.length)return;
@@ -967,7 +981,7 @@ function render(){
   if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;if(getDraft('pid')!==t.id)setDraft('pid',t.id);const w=$('#why');if(w.dataset.for!==t.id){w.value=getDraft('w'+t.id);w.dataset.for=t.id;grow(w)}const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
-    $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(ttxt(o).slice(0,8))}${ttxt(o).length>8?'…':''}</button>`).join('')}</div>`:''}
+    $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(gcut(ttxt(o),8))}</button>`).join('')}</div>`:''}
       ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought||'')}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
       <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
@@ -976,15 +990,15 @@ function render(){
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
     // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
     const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt).sort((a,b)=>(b.again||[]).length-(a.again||[]).length);
-    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-same="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join(''):'';
+    $('#same').innerHTML=live.length?'<span class="lab">跟这个根一样？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-same="${esc(x.id)}">${esc(gcut(r,10))}</button>`}).join(''):'';
     document.querySelectorAll('[data-same]').forEach(b=>b.onclick=()=>{
       if(!b.classList.contains('armed')){document.querySelectorAll('[data-same].armed').forEach(o=>{o.classList.remove('armed');o.textContent=o.dataset.txt});b.dataset.txt=b.textContent;b.classList.add('armed');b.textContent='确定一样？';return}
       const r=S.thoughts.find(q=>q.id===b.dataset.same),v=$('#why').value.trim();
       if(!attempt(()=>{if(v)t.layers.push(v);t.topic=topicOf(t);const nw=Date.now();t.sameAs=r.id;t.rootAt=nw;(r.again=r.again||[]).push(nw)}))return;spark(b);
       $('#why').value='';setDraft('w'+t.id,'');grow($('#why'));$('#why').blur();peelId=null;show('roots')});
   }
-  peelRows();
-  const pc=document.querySelector('#v-peel [data-pick][aria-pressed=true]');if(pc&&pc.scrollIntoView)pc.scrollIntoView({inline:'center',block:'nearest'});
+  peelRows();if(t)peelInView();
+  const pc=document.querySelector('#v-peel [data-pick][aria-pressed=true]');if(pc){const row=pc.parentElement,a=pc.getBoundingClientRect(),b=row.getBoundingClientRect();row.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)} // centre the picked chip in its own row only: scrollIntoView would also scroll the page
   }catch(e){fail(e)}
 
   try{if(tab==='set')renderSet()}catch(e){fail(e)}
@@ -1021,6 +1035,12 @@ function render(){
   }catch(e){fail(e)}
 }
 $('#why').addEventListener('input',()=>{setDraft('w'+($('#why').dataset.for||''),$('#why').value);peelRows()});
+// 晚上剥 at a big font: after a render, if the note's first line sits under the panel, scroll it into view (break-ui #2).
+// Only when it is hidden below: after 再剥一层 toBottom() leaves the note above the top, and that is left alone
+function peelInView(){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab!=='peel')return;if(typeof pcap==='function')pcap();
+  const m=$('#main'),v=document.querySelector('#v-peel .hero .v,#v-peel .hero .vrow');if(!m||!v)return;
+  const mr=m.getBoundingClientRect(),vr=v.getBoundingClientRect(),lh=parseFloat(getComputedStyle(v).lineHeight)||32,h=v.closest('.hero').getBoundingClientRect();
+  if(vr.top+lh<=mr.bottom)return;m.scrollTo({top:Math.max(0,m.scrollTop+h.top-mr.top-8),behavior:calm()?'auto':'smooth'})}))}
 function peelRows(){const c=cur(),on=!!((c&&c.layers.length)||$('#why').value.trim());$('#isRoot').style.display=on?'':'none';$('#topics').style.display=on?'':'none';$('#same').style.display=on?'':'none'}
 
 // backup
@@ -1206,7 +1226,7 @@ function renderAsk(){if(!ASK_ON)return;
   $('#qCopy').onclick=async()=>{await copyText((qt.__t||'')+'\n— '+dSrc(d));$('#qCopy').textContent='✓ 已复制'};
   if($('#qSave'))$('#qSave').onclick=()=>{const live=S.thoughts.filter(x=>x.rootAt&&!x.sameAs&&!x.solvedAt),pk=$('#qPick');
     if(!live.length){pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">还没有根。</div>';return}
-    pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${esc(x.id)}">${esc(r.slice(0,10))}${r.length>10?'…':''}</button>`}).join('')+'</div>';
+    pk.innerHTML='<div class="chips"><span class="lab">存到哪个根？</span>'+live.map(x=>{const r=x.layers[x.layers.length-1]||ttxt(x);return `<button class="chip" data-saveto="${esc(x.id)}">${esc(gcut(r,10))}</button>`}).join('')+'</div>';
     pk.querySelectorAll('[data-saveto]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.saveto);if(!x||!qt.__t)return;x.quotes=x.quotes||[];if(!attempt(()=>{x.quotes=x.quotes||[];if(!x.quotes.some(q=>q.qid===d.id))x.quotes.push({qid:d.id,text:qt.__t})}))return;pk.innerHTML='<div class="sm" style="padding:0.25rem 0 0.5rem">✓ 已存到根</div>'})};
 }
 if(ASK_ON){$('#qGo').onclick=()=>qaSearch($('#qIn').value);
@@ -1320,7 +1340,11 @@ try{if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListene
 if(!ASK_ON){document.body.classList.add('noask');['nav [data-v=ask]','#c-ask','#v-ask'].forEach(q=>{const e=document.querySelector(q);if(e)e.remove()})}
 pillTo(false);
 }
-const _dk=document.querySelector('.dock');new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')).observe(_dk);
+const _dk=document.querySelector('.dock');
+// 晚上剥 panel cap: the scrolling middle (topics + 跟这个根一样) gets what is left of 55% of the screen after the question, text box, buttons and tabs; never less than one chip row
+function pcap(){const c=document.getElementById('c-peel'),m=c&&c.querySelector('.pmid');if(!m||!c.classList.contains('on'))return;const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+  const v=Math.max(Math.ceil(3.25*rem),Math.floor(0.55*document.documentElement.clientHeight-(_dk.offsetHeight-m.offsetHeight)))+'px';if(m.style.maxHeight!==v)m.style.maxHeight=v;m.classList.toggle('more',m.scrollHeight>m.clientHeight+1)}
+new ResizeObserver(()=>{pcap();document.documentElement.style.setProperty('--dockh',_dk.offsetHeight+'px')}).observe(_dk);addEventListener('resize',pcap);
 // motion for every button (ripple, buzz, flash, pop the changed item)
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;{const k=buzzKind(b);if(k)buzz(k)}
   const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),i=document.createElement('i');i.className='rpl';
