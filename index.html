@@ -122,6 +122,10 @@ textarea:focus,input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--line2)}
 .composer.tall .crow{flex-wrap:wrap}
 .composer.tall .crow textarea{flex:1 1 100%;order:-1;max-height:max(min(8.25rem,14vh),5.5rem)}
 #c-today.tall #lbBtn{margin-right:auto}
+#whyQ{font-size:.9375rem}.qrow:after{content:"";display:block;clear:both}#parkIt{float:right;margin-left:.375rem;min-height:1.5rem;height:1.5rem;padding:0 .375rem;font-size:.625rem;line-height:1.5rem;white-space:nowrap}
+#parkIt.hot{background:var(--acc);color:var(--onacc);box-shadow:none}#addLayer.ghost{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
+#toast{position:fixed;left:50%;bottom:calc(9rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90vw;padding:.5rem 1rem;border-radius:.75rem;background:var(--card);color:var(--ink);box-shadow:var(--shd);opacity:0;pointer-events:none;z-index:60;font-size:.9375rem}#toast.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){#toast{transition:opacity .2s}#whyQ.fd{animation:qfd .16s ease}@keyframes qfd{from{opacity:0}to{opacity:1}}}
 #c-peel.tall .crow .acts{flex:1 1 100%;flex-direction:row;justify-content:flex-end}
 @media (prefers-reduced-motion:no-preference){.composer.tall .crow>.btn,.composer.tall .crow .acts{animation:tallin .18s ease-out}@keyframes tallin{from{opacity:0;transform:translateY(.375rem)}}}
 /* line breaks typed in a note or layer show (fix 6) */
@@ -568,6 +572,25 @@ html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
 html .composer.tall .crow{background:var(--chipf);border-radius:1.25rem;padding:0 .5rem .5rem;gap:.375rem}
 html .composer.tall .crow:focus-within{box-shadow:inset 0 0 0 1.5px var(--line2)}
 html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cThought:focus,html .composer.tall #why:focus{background:transparent;box-shadow:none}
+
+/* flight UI (念 on the Worker origin only; every rule is inert without the elements, which only exist when FLIGHT) */
+.spin{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+.fscrim{position:fixed;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;padding:0 .75rem calc(.75rem + env(safe-area-inset-bottom))}
+.fsheet{width:100%;max-width:26rem;background:var(--card);color:var(--ink);border-radius:1.25rem;box-shadow:var(--shd);padding:1.5rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
+.fsheet h2{margin:0;font-size:1.25rem;font-weight:600}.fsheet .sm{color:var(--ink2);min-height:1.2em}.fsheet .btn{align-self:flex-end}
+.tidyc,.trc{background:var(--tint);border-radius:.75rem;padding:.625rem .75rem;margin-top:.25rem}
+.tidyc .tx,.trc .trt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9375rem}
+.tidyc .row,.trc .row{justify-content:flex-end;gap:.5rem;margin-top:.5rem}
+.trc{display:grid;grid-template-columns:1fr;gap:.75rem;flex-basis:100%;width:100%}
+@media (min-width:360px){.trc{grid-template-columns:1fr 1fr}}
+.trc .trcol{min-width:0;display:flex;flex-direction:column}.trc .trl{font-size:.75rem;color:var(--mut);margin-bottom:.25rem}.trc .trt{flex:1}
+.vrow [data-tr]{margin-left:auto}
+.facct .sm{color:var(--mut);font-size:.8125rem;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){
+.spin{animation:fspin .7s linear infinite}@keyframes fspin{to{transform:rotate(1turn)}}
+.fscrim{animation:ffade .18s ease-out}.fsheet{animation:fup .2s ease-out}.fscrim.out{opacity:0;transition:opacity .15s}.fscrim.out .fsheet{transform:translateY(.75rem);transition:transform .15s}
+.tidyc,.trc{animation:fup .18s ease-out}
+@keyframes ffade{from{opacity:0}}@keyframes fup{from{opacity:0;transform:translateY(.5rem)}}}
 </style>
 </head>
 <body>
@@ -609,7 +632,7 @@ html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cTho
   </div>
   <!-- 晚上剥: answer why -->
   <div class="composer" id="c-peel">
-    <div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div>
+    <div class="qrow"><button class="btn ghost s" id="parkIt">想不出来，先放着</button><div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div></div>
     <div class="pmid">
     <div class="chips topics" id="topics"></div>
     <div class="chips same" id="same"></div>
@@ -687,6 +710,7 @@ function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;cons
   t.rootAt=num(x.rootAt);if(Array.isArray(x.labels))t.labels=x.labels.map(v=>String(v).replace(/[^\w-]/g,'').slice(0,24)).filter(Boolean);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
   if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
   if(x.sameAs!=null){const q=digits(x.sameAs);if(q)t.sameAs=q}
+  if(x.parked!=null)t.parked=Array.isArray(x.parked)?x.parked.map(num).filter(v=>v!=null):[];
   if(x.again!=null)t.again=Array.isArray(x.again)?x.again.map(num).filter(v=>v!=null):[];
   if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
   if(x.voice)t.voice=true;if(x.dur!=null)t.dur=num(x.dur)||0;
@@ -888,6 +912,11 @@ $('#cSave').onclick=()=>{if(saving)return;const ta=$('#cThought');const th=ta.va
 $('#cThought').addEventListener('input',()=>setDraft('t',$('#cThought').value));
 
 // peel composer
+const dk=s=>{s=String(s).trim().replace(/[。.!！?？…~\s]+$/,'').toLowerCase();if(s.length>1)s=s.replace(/^我/,'');if(s.length>1)s=s.replace(/[啊呢吧啦耶]$/,'');return!s||/^[\p{P}\p{S}]+$/u.test(s)||['不知道','不晓得','不清楚','没什么','没有','嗯','哦','唔','idk','dunno',"don't know",'dont know','tak tahu','entah'].includes(s)};
+let toastT;const toast=m=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=m;void e.offsetWidth;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2000)};
+$('#parkIt').onclick=()=>{const t=cur();if(!t)return;const v=$('#why').value.trim();
+  if(!attempt(()=>{if(v)t.layers.push(v);(t.parked=t.parked||[]).push(Date.now())}))return;
+  $('#why').value='';setDraft('w'+t.id,'');grow($('#why'));toast('解到哪里算哪里，不强求。');render()};
 $('#addLayer').onclick=()=>{const t=cur();const v=$('#why').value.trim();if(!t)return;if(!v){$('#why').focus();return}
   t.layers.push(v);if(!save()){t.layers.pop();return}$('#why').value='';setDraft('w'+t.id,'');grow($('#why'));render();toBottom()};
 // root-found reward: ClickSpark-style burst (React Bits idea, plain JS)
@@ -914,10 +943,11 @@ const edA=(id,k,i)=>`data-ed="${esc(id)}:${k}:${i==null?0:i}" tabindex="0" role=
 function openEd(el){if(el.querySelector('.edbox'))return;const o=document.querySelector('.edbox');if(o){o.querySelector('textarea').focus();return}const [id,k,i]=el.dataset.ed.split(':'),t=S.thoughts.find(q=>q.id===id);if(!t)return;
   const v=k==='L'?t.layers[+i]:(t.thought||'');if(typeof v!=='string')return;
   el.removeAttribute('role');el.removeAttribute('tabindex');
-  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button><button class="btn ghost s" data-edcp>复制</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);el.querySelectorAll('.edbox button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
+  el.innerHTML=`<div class="edbox"><textarea rows="3" maxlength="2000" aria-label="改这句话">${esc(v)}</textarea><div class="sm edmsg" role="alert"></div><div class="row"><button class="tb" data-swd="${esc(id)}">删掉</button>${FLIGHT&&ME?'<button class="btn ghost s" data-edt>整理</button>':''}<button class="btn ghost s" data-edcp>复制</button><button class="btn ghost s" data-edc>取消</button><button class="btn s" data-eds>保存</button></div></div>`;bindDel(el);el.querySelectorAll('.edbox button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
   const ta=el.querySelector('textarea'),msg=el.querySelector('.edmsg');ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
   el.querySelector('[data-edcp]').onclick=async e=>{e.stopPropagation();const b=e.currentTarget;await copyText(ta.value);b.textContent='✓';setTimeout(()=>{if(b.isConnected)b.textContent='复制'},1500)};
   el.querySelector('[data-edc]').onclick=e=>{e.stopPropagation();render()};
+  if(FLIGHT&&ME)flightTidy(el,ta,msg);
   el.querySelector('[data-eds]').onclick=e=>{e.stopPropagation();const nv=ta.value.trim();
     if(!nv){msg.textContent='不能是空的。想删掉请用「删掉」。';ta.focus();return}
     if(nv===v){render();return}
@@ -990,7 +1020,10 @@ function render(){
   $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
   if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;if(getDraft('pid')!==t.id)setDraft('pid',t.id);const w=$('#why');if(w.dataset.for!==t.id){w.value=getDraft('w'+t.id);w.dataset.for=t.id;grow(w)}const n=t.layers.length;
-    $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
+    {const L=t.layers,a=L.length&&dk(L[n-1]),b=n>1&&dk(L[n-2]);const base=['为什么会有这个念头？','这个是怎么来的？','为什么你觉得是这样？','这个想法是怎么建立的？'][n]||'再问：这又是怎么来的？';
+    const q=a&&b?'卡住了就先放着？':a?'心一动的那一下，是什么？':base;const full=n?`第 ${n+1} 层：${q}`:q,e=$('#whyQ');
+    if(e.textContent!==full){e.textContent=full;e.classList.remove('fd');void e.offsetWidth;e.classList.add('fd')}
+    $('#parkIt').classList.toggle('hot',!!a);$('#addLayer').classList.toggle('ghost',!!a)}
     $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>5?`<input id="pkQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜念头 · ${open.length} 个待剥" aria-label="搜一个念头来剥" value="${esc(pkQv)}"><div id="pkList"></div>`:open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(gcut(ttxt(o),8))}</button>`).join('')}</div>`:''}
       ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought||'')}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
@@ -1252,7 +1285,7 @@ $('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5l8 5.5-8 5.5z"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg>';
 const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
-const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span></div>`;
+const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span>${FLIGHT&&ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:''}</div>`;
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('onion-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
@@ -1327,10 +1360,10 @@ function renderSet(){
     <div class="row2"><div class="l">字体大小</div><div class="r"><button class="btn ghost s" id="fsDn" aria-label="字小一点" ${fsI===0?'disabled':''}>A−</button><span class="pc">${FS[fsI]}%</span><button class="btn ghost s" id="fsUp" aria-label="字大一点" ${fsI===FS.length-1?'disabled':''}>A+</button></div></div>
     <div class="row2"><div class="l">深浅</div><div class="r">${[['dark','深色'],['light','浅色'],['','跟随手机']].map(([v,l])=>`<button class="chip" data-th="${v}" aria-pressed="${tn===v}">${l}</button>`).join('')}</div></div>
     <div class="row2"><div class="l">标签</div><div class="r"><button class="btn ghost s" id="labBtn">管理</button></div></div>
-    <div class="row2"><div class="l">备份</div><div class="r"><button class="btn ghost s" id="backupBtn">打开</button></div></div>${instShow()?`<div class="row2 inst" id="instRow">${instOwn()?'<button class="btn ghost" id="instBtn">安装到主屏幕</button><div class="sm">像 App 一样从主屏幕打开，离线也能用</div>':'<a class="btn ghost" id="instBtn" href="ios/">安装到主屏幕</a><div class="sm">先打开安装页，再按一次</div>'}</div>`:''}</div>`;
+    <div class="row2"><div class="l">备份</div><div class="r"><button class="btn ghost s" id="backupBtn">打开</button></div></div>${FLIGHT?acctRow():''}${instShow()?`<div class="row2 inst" id="instRow">${instOwn()?'<button class="btn ghost" id="instBtn">安装到主屏幕</button><div class="sm">像 App 一样从主屏幕打开，离线也能用</div>':'<a class="btn ghost" id="instBtn" href="ios/">安装到主屏幕</a><div class="sm">先打开安装页，再按一次</div>'}</div>`:''}</div>`;
   $('#fsDn').onclick=()=>setFs(-1);$('#fsUp').onclick=()=>setFs(1);
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
-  $('#labBtn').onclick=openLab;$('#backupBtn').onclick=openBak;
+  $('#labBtn').onclick=openLab;$('#backupBtn').onclick=openBak;if(FLIGHT)bindAcct();
   const ib=$('#instBtn');if(ib&&ib.tagName==='BUTTON')ib.onclick=instTap}
 // 安装到主屏幕: hidden once installed (standalone, iOS home-screen app, or inside the Android APK). Chrome: beforeinstallprompt -> prompt(); else a small sheet with the steps.
 let instEv=null,instDone=false;
@@ -1348,8 +1381,65 @@ try{const dr=JSON.parse(localStorage.getItem(KDRAFT)||'{}')||{};
   if(typeof dr.pid==='string'&&S.thoughts.some(x=>x.id===dr.pid&&!x.rootAt))peelId=dr.pid;
   if(typeof dr.t==='string'&&dr.t){$('#cThought').value=dr.t;grow($('#cThought'));updMic()}
   if(typeof dr.w==='string'&&dr.w){const c=cur();if(c&&!dr['w'+c.id])setDraft('w'+c.id,dr.w);setDraft('w','')}}catch(e){}
-renderLchips();render();
-try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
+
+// ---- flight (念 on the Worker origin only): passkey login, AI tidy, voice transcript. Without FLIGHT none of this runs and no /api request is made.
+const FLIGHT=/\.workers\.dev$/.test(location.hostname)||new URLSearchParams(location.search).has('flight');
+let ME=null;
+const b64d=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');x+='='.repeat((4-x.length%4)%4);const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+const b64e=buf=>{let x='';for(const c of new Uint8Array(buf))x+=String.fromCharCode(c);return btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function fapi(p,body,raw){try{const r=await fetch(p,body===undefined?{}:raw?{method:'POST',body}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return r.ok?{d}:{e:d.error||'server',d}}catch(e){return{e:'network'}}}
+const fErr=(e,d)=>e==='daily_cap'?'今天的次数用完了，明天再来':e==='model_not_allowed'?'模型没开通：'+((d&&d.model)||''):e==='invite_used'?'这个邀请已经用过了':e==='invite_unknown'?'邀请链接不对或过期了':(e==='ai_off'||e==='network'||e==='upstream')?'现在连不上，等一下再试':'没成功，再试一次';
+async function fbusy(b,fn){const h=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spin"></span>'+h;try{return await fn()}finally{if(b.isConnected){b.disabled=false;b.innerHTML=h}}}
+const fcred=async(kind,opts)=>{try{return await navigator.credentials[kind]({publicKey:opts})}catch(e){return null}};
+async function fRegister(invite){
+  const o=await fapi('/api/register/options',{invite});if(o.e)return{e:o.e,d:o.d};
+  const x=o.d.options,c=await fcred('create',Object.assign({},x,{challenge:b64d(x.challenge),user:Object.assign({},x.user,{id:b64d(x.user.id)}),excludeCredentials:(x.excludeCredentials||[]).map(k=>Object.assign({},k,{id:b64d(k.id)}))}));
+  if(!c)return{e:'cancel'};
+  const r=c.response,resp={id:c.id,rawId:b64e(c.rawId),type:c.type,response:{clientDataJSON:b64e(r.clientDataJSON),attestationObject:b64e(r.attestationObject),transports:r.getTransports?r.getTransports():[]},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{},authenticatorAttachment:c.authenticatorAttachment||undefined};
+  return fapi('/api/register/verify',{invite,chalId:o.d.chalId,response:resp})}
+async function fLogin(){
+  const o=await fapi('/api/login/options',{});if(o.e)return{e:o.e,d:o.d};
+  const x=o.d.options,c=await fcred('get',Object.assign({},x,{challenge:b64d(x.challenge),allowCredentials:[]}));if(!c)return{e:'cancel'};
+  const r=c.response,resp={id:c.id,rawId:b64e(c.rawId),type:c.type,response:{clientDataJSON:b64e(r.clientDataJSON),authenticatorData:b64e(r.authenticatorData),signature:b64e(r.signature),userHandle:r.userHandle?b64e(r.userHandle):null},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{},authenticatorAttachment:c.authenticatorAttachment||undefined};
+  return fapi('/api/login/verify',{chalId:o.d.chalId,response:resp})}
+function setMe(email){ME=email||null;try{if(!document.querySelector('.edbox'))render()}catch(e){}try{if(tab==='set')renderSet()}catch(e){}}
+const acctRow=()=>`<div class="row2 facct"><div class="l">账号</div><div class="r">${ME?`<span class="sm">${esc(ME)}</span><button class="btn ghost s" id="acOut">退出</button>`:'<button class="btn ghost s" id="acIn">用通行密钥登录</button>'}</div><div class="sm" id="acMsg" role="alert" style="flex-basis:100%"></div></div>`;
+function bindAcct(){const i=$('#acIn'),o=$('#acOut'),m=$('#acMsg');
+  if(i)i.onclick=()=>fbusy(i,async()=>{m.textContent='';const r=await fLogin();if(r.e){m.textContent=fErr(r.e,r.d);return}setMe(r.d.email)});
+  if(o)o.onclick=()=>fbusy(o,async()=>{await fapi('/api/logout',{});setMe(null)})}
+function fSheet(invite){
+  const w=document.createElement('div');w.className='fscrim';w.innerHTML='<div class="fsheet" role="dialog" aria-label="欢迎来到 念"><h2>欢迎来到 念</h2><div class="sm" role="alert"></div><button class="btn">用指纹或面容创建通行密钥</button></div>';
+  document.body.appendChild(w);const b=w.querySelector('.btn'),m=w.querySelector('.sm');
+  const close=()=>{if(!matchMedia('(prefers-reduced-motion:no-preference)').matches){w.remove();return}w.classList.add('out');setTimeout(()=>w.remove(),160)};
+  w.onclick=e=>{if(e.target===w)close()};
+  b.onclick=()=>fbusy(b,async()=>{m.textContent='';const r=await fRegister(invite);if(r.e){m.textContent=fErr(r.e,r.d);return}
+    try{const u=new URL(location.href);u.searchParams.delete('invite');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+    setMe(r.d.email);close()})}
+function flightTidy(el,ta,msg){const b=el.querySelector('[data-edt]');
+  b.onclick=async e=>{e.stopPropagation();msg.textContent='';const old=el.querySelector('.tidyc');if(old)old.remove();
+    const r=await fbusy(b,()=>fapi('/api/ai/tidy',{text:ta.value}));
+    if(r.e){msg.textContent=fErr(r.e,r.d);return}
+    const c=document.createElement('div');c.className='tidyc';c.innerHTML='<div class="tx"></div><div class="row"><button class="btn ghost s" data-tn>不要</button><button class="btn s" data-ty>用这个</button></div>';
+    c.querySelector('.tx').textContent=r.d.text;ta.after(c);
+    c.querySelectorAll('button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
+    c.querySelector('[data-tn]').onclick=e=>{e.stopPropagation();c.remove()};
+    c.querySelector('[data-ty]').onclick=e=>{e.stopPropagation();ta.value=r.d.text;c.remove();ta.focus()}}}
+document.addEventListener('click',async e=>{const b=FLIGHT&&e.target.closest&&e.target.closest('[data-tr]');if(!b)return;
+  const id=b.dataset.tr,row=b.closest('.vrow'),old=row.nextElementSibling;if(old&&old.classList.contains('trc'))old.remove();
+  const r=await fbusy(b,async()=>{let blob;try{blob=await idbGet(id)}catch(x){}if(!blob)return{e:'nofile'};const fd=new FormData();fd.append('audio',blob,'voice');return fapi('/api/ai/transcribe',fd,true)});
+  if(!row.isConnected)return;
+  const show=t=>{const p=document.createElement('div');p.className='trc';const q=document.createElement('div');q.className='trt';q.textContent=t;p.appendChild(q);row.after(p)};
+  if(r.e){show(r.e==='nofile'?'这段语音不在这台手机里':fErr(r.e,r.d));return}
+  if(!r.d.raw||!r.d.raw.trim()){show('没听到内容');return}
+  const cols=[['原话',r.d.raw]];if(r.d.clean)cols.push(['整理后',r.d.clean]);
+  const p=document.createElement('div');p.className='trc';
+  cols.forEach(([l,t],i)=>{const c=document.createElement('div');c.className='trcol';c.innerHTML='<div class="trl"></div><div class="trt"></div><div class="row"><button class="btn s">用这个</button></div>';
+    c.querySelector('.trl').textContent=l;c.querySelector('.trt').textContent=t;if(i)c.querySelector('button').classList.add('ghost');
+    c.querySelector('button').onclick=()=>{const th=S.thoughts.find(q=>q.id===id);if(!th)return;const old=JSON.stringify(S);th.thought=t;if(!save()){S=JSON.parse(old);return}render()};p.appendChild(c)});
+  row.after(p)});
+if(FLIGHT){fapi('/api/me').then(r=>{if(r.d&&r.d.email)setMe(r.d.email)});
+  const inv=new URLSearchParams(location.search).get('invite');if(inv)fSheet(inv)}
+renderLchips();render();try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
 // after everything is wired: take 问一问 off the screen
 if(!ASK_ON){document.body.classList.add('noask');['nav [data-v=ask]','#c-ask','#v-ask'].forEach(q=>{const e=document.querySelector(q);if(e)e.remove()})}
 pillTo(false);
