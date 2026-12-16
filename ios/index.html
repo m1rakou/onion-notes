@@ -26,7 +26,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 h1,h2{font-weight:500;margin:0;letter-spacing:.01em}
 header{display:flex;align-items:center;gap:0.25rem;padding:0.5rem 0.875rem 0.25rem 1.375rem;background:transparent}
-header h1{font-size:0.875rem;flex:1;color:var(--mut)}
+header h1{font-size:1.05rem;flex:1;color:var(--mut)}
 .ib{border:0;background:transparent;color:var(--mut);border-radius:10px;min-width:44px;height:44px;font-size:0.875rem;padding:0 0.5rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .ib:hover{color:var(--ink)}
 main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:contain}
@@ -53,6 +53,10 @@ main{flex:1;overflow-y:auto;padding:0.25rem 1.25rem 0.75rem;overscroll-behavior:
 .hero .k{font-size:0.8125rem;color:var(--mut);font-weight:400;letter-spacing:.02em}
 .hero .v{font-family:"Source Serif 4","Source Serif Pro","Noto Serif CJK SC","Noto Serif SC",Georgia,serif;font-size:clamp(22px,1.625rem,30px);line-height:1.45;font-weight:400;margin:0.625rem 0 0.5rem;color:var(--ink)}
 .card{background:var(--card);border:0;box-shadow:var(--sh);border-radius:0.75rem;padding:0.375rem 1.25rem;margin:0.75rem 0}
+#pkQ{width:100%;box-sizing:border-box;min-height:2.75rem;margin:.25rem 0;padding:0 .875rem;border:0;border-radius:62.4375rem;background:var(--tint);color:var(--ink);font:inherit;font-size:1rem}
+.pkr{display:flex;flex-direction:column;align-items:flex-start;gap:.125rem;width:100%;box-sizing:border-box;min-height:2.75rem;margin:.25rem 0 0;padding:.5rem .875rem;border:0;border-radius:1rem;background:var(--tint);color:var(--ink2);font:inherit;font-size:.9375rem;text-align:left;overflow-wrap:anywhere}
+.pkr small{color:var(--mut);font-size:.75rem}#pkList p{color:var(--mut);font-size:.875rem;margin:.5rem .25rem}
+@media (prefers-reduced-motion:no-preference){#pkList{animation:pkin .15s ease}@keyframes pkin{from{opacity:0}to{opacity:1}}}
 .chips{display:flex;gap:0.375rem;overflow-x:auto;padding:0.25rem 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{position:relative;flex:none;border:0;background:var(--tint);color:var(--ink2);border-radius:62.4375rem;min-height:2.25rem;padding:0 0.875rem;font:inherit;font-size:0.875rem}
@@ -723,7 +727,7 @@ const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 const today=()=>day(Date.now());
 const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const wkStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
-let tab='today',peelId=null;
+let tab='today',peelId=null,pkQv='';
 
 // font size: whole layout is in rem, so this scales everything; multiplies on top of the phone's own setting
 const FS=[85,100,115,130,150];let fsI=1;
@@ -1001,11 +1005,16 @@ function render(){
   if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;if(getDraft('pid')!==t.id)setDraft('pid',t.id);const w=$('#why');if(w.dataset.for!==t.id){w.value=getDraft('w'+t.id);w.dataset.for=t.id;grow(w)}const n=t.layers.length;
     $('#whyQ').textContent=n?`第 ${n+1} 层：这背后又是什么？`:'为什么会起这个念头？背后是什么？';
-    $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(gcut(ttxt(o),8))}</button>`).join('')}</div>`:''}
+    $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>5?`<input id="pkQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜念头 · ${open.length} 个待剥" aria-label="搜一个念头来剥" value="${esc(pkQv)}"><div id="pkList"></div>`:open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(gcut(ttxt(o),8))}</button>`).join('')}</div>`:''}
       ${swRow(t.id,`<div class="hero"><div class="peelhead"><div class="t"><div class="k">念头 · ${fmt(t.at)}</div>${t.voice?`${voiceRow(t)}<input class="vnote" id="vnote" type="text" value="${esc(t.thought)}" aria-label="写几个字（可不写）" placeholder="写几个字（可不写）">`:`<div class="v ed" ${edA(t.id,'T')}>${esc(t.thought||'')}</div>`}${t.event?`<div class="mut">${esc(t.event)}</div>`:''}${phHtml(t)}</div>${onionSvg(n)}</div>
       ${t.layers.map((l,i)=>`<div class="layer ${i===n-1?'last':''}"><div class="n">第 ${i+1} 层 · 为什么？</div><div class="ed" ${edA(t.id,'L',i)}>${esc(l)}</div></div>`).join('')}
       <div style="display:flex;align-items:center;justify-content:space-between"><button class="tb" data-del="${esc(t.id)}">删掉</button><span class="sm">已剥 ${n} 层</span></div></div>`,'sh')}`;
-    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;render()});
+    const pkFill=()=>{const L=$('#pkList');if(!L)return;const q=pkQv.trim().toLowerCase();if(!q){L.innerHTML='';return}
+      const m=open.filter(o=>[ttxt(o),o.event||'',...o.layers].some(x=>String(x).toLowerCase().includes(q))).sort((a,b)=>b.at-a.at);
+      L.innerHTML=m.slice(0,30).map(o=>`<button class="pkr" data-pick="${esc(o.id)}"><span>${esc(gcut(ttxt(o),40))}</span><small>${fmt(o.at)}</small></button>`).join('')+(m.length>30?`<p id="pkMore">还有 ${m.length-30} 个，再多打几个字</p>`:'')+(m.length?'':'<p id="pkNone">没找到</p>');
+      L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;pkQv='';render()})};
+    document.querySelectorAll('.chips [data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;render()});
+    if($('#pkQ')){$('#pkQ').oninput=e=>{pkQv=e.target.value;pkFill()};pkFill()}
     const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{if(!attempt(()=>{t.topic=b.dataset.topic}))return;document.querySelectorAll('[data-topic]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
     // 跟这个根一样: link this thought to an existing unsolved root instead of listing the same root twice
