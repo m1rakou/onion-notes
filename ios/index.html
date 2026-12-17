@@ -128,16 +128,16 @@ textarea:focus,input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--line2)}
 .crow textarea{flex:1;width:auto}
 .crow .acts{flex:none;display:flex;flex-direction:column;gap:0.375rem;align-items:stretch}
 .crow>.btn{flex:none}
-/* long text: box takes the full width, buttons go in one row under it (fix 5) */
+/* box always full width on top, buttons in one row under it: no layout swap while typing (Zen 2026-12-17) */
 .composer.tall .crow{flex-wrap:wrap}
 .composer.tall .crow textarea{flex:1 1 100%;order:-1;max-height:max(min(8.25rem,14vh),5.5rem)}
-#c-today.tall #lbBtn{margin-right:auto}
+#c-today.tall .crow{justify-content:flex-end}#c-today.tall #lbBtn{margin-right:auto}
 #whyQ{font-size:.9375rem}.qrow:after{content:"";display:block;clear:both}#parkIt{float:right;margin-left:.375rem;min-height:1.5rem;height:1.5rem;padding:0 .375rem;font-size:.625rem;line-height:1.5rem;white-space:nowrap}
 #parkIt.hot{background:var(--acc);color:var(--onacc);box-shadow:none}#addLayer.ghost{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
 #toast{position:fixed;left:50%;bottom:calc(9rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90vw;padding:.5rem 1rem;border-radius:.75rem;background:var(--card);color:var(--ink);box-shadow:var(--shd);opacity:0;pointer-events:none;z-index:60;font-size:.9375rem}#toast.on{opacity:1}
 @media (prefers-reduced-motion:no-preference){#toast{transition:opacity .2s}#whyQ.fd{animation:qfd .16s ease}@keyframes qfd{from{opacity:0}to{opacity:1}}}
 #c-peel.tall .crow .acts{flex:1 1 100%;flex-direction:row;justify-content:flex-end}
-@media (prefers-reduced-motion:no-preference){.composer.tall .crow>.btn,.composer.tall .crow .acts{animation:tallin .18s ease-out}@keyframes tallin{from{opacity:0;transform:translateY(.375rem)}}}
+@media (prefers-reduced-motion:no-preference){#cThought,#why{transition:height .16s ease-out}}
 /* line breaks typed in a note or layer show (fix 6) */
 #v-today .ed,#v-peel .hero .ed,#v-peel .layer .ed,#v-roots .ed{white-space:pre-line}
 /* inline edit box: side button steps aside, buttons wrap (fix 7) */
@@ -583,6 +583,8 @@ html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
 html .composer.tall .crow{background:var(--chipf);border-radius:1.25rem;padding:0 .5rem .5rem;gap:.375rem}
 html .composer.tall .crow:focus-within{box-shadow:inset 0 0 0 1.5px var(--line2)}
 html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cThought:focus,html .composer.tall #why:focus{background:transparent;box-shadow:none}
+/* the buttons sit right under the text in the same box: no bottom padding needed, keeps the 晚上剥 panel as short as before */
+html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;min-height:2.25rem}
 
 /* flight UI (念 on the Worker origin only; every rule is inert without the elements, which only exist when FLIGHT) */
 .spin{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
@@ -621,7 +623,7 @@ html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cTho
 
 <div class="dock">
   <!-- 今天: quick capture -->
-  <div class="composer on" id="c-today">
+  <div class="composer on tall" id="c-today">
     <div class="rec" id="rec"><i class="rdot"></i><span id="recT">在录 0:00</span><span style="flex:1"></span><button class="btn ghost s" id="recCancel">取消</button><button class="btn" id="recStop">停</button></div>
     <div id="lmsg" aria-live="polite"></div>
     <div id="cPrev"></div>
@@ -642,7 +644,7 @@ html .composer.tall #cThought,html .composer.tall #why,html .composer.tall #cTho
     </div>
   </div>
   <!-- 晚上剥: answer why -->
-  <div class="composer" id="c-peel">
+  <div class="composer tall" id="c-peel">
     <div class="qrow"><button class="btn ghost s" id="parkIt">想不出来，先放着</button><div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div></div>
     <div class="pmid">
     <div class="chips topics" id="topics"></div>
@@ -788,12 +790,9 @@ document.addEventListener('focusout',()=>setTimeout(syncTyping,50));
 addEventListener('resize',syncTyping);if(window.visualViewport)visualViewport.addEventListener('resize',syncTyping);
 // keep the keyboard up when tapping dock buttons, so the layout never jumps under the thumb
 document.querySelectorAll('.composer button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
-const grow=ta=>{ta.style.height='auto';const c=ta.id==='cThought'||ta.id==='why'?ta.closest('.composer'):null;
-  if(c){const cs=getComputedStyle(ta),pv=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),lh=parseFloat(cs.lineHeight)||1.45*parseFloat(cs.fontSize),t=c.classList.contains('tall');let f=null;
-    if(!ta.value)f=false;else if(!t)f=ta.scrollHeight>2*lh+pv+2;else f=ta.scrollHeight>lh+pv+2;
-    if(f!==null&&f!==t){c.classList.toggle('tall',f);ta.style.height='auto'}
-    if(f!==t&&typeof pcap==='function')requestAnimationFrame(pcap)}
-  ta.style.height=Math.min(ta.scrollHeight,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px'};
+// auto-grow: measure at height auto, put the old height back, then set the new one so the change animates (CSS, reduced motion = instant)
+const grow=ta=>{const prev=ta.style.height;ta.style.height='auto';const h=Math.min(ta.scrollHeight+1,parseFloat(getComputedStyle(ta).maxHeight)||132)+'px';
+  if(prev&&prev!==h){ta.style.height=prev;void ta.offsetHeight}ta.style.height=h};
 
 // haptics: one helper. tap 16ms, save 30ms, root [24,60,36], warn [12,40,12]. Stays on under reduced motion; never on scroll or typing.
 const BUZZ={tap:16,save:30,root:[24,60,36],warn:[12,40,12]};
@@ -1045,7 +1044,7 @@ function render(){
     const pkFill=()=>{const L=$('#pkList');if(!L)return;const q=pkQv.trim().toLowerCase();if(!q){L.innerHTML='';return}
       const m=open.filter(o=>[ttxt(o),o.event||'',...o.layers].some(x=>String(x).toLowerCase().includes(q))).sort((a,b)=>b.at-a.at);
       L.innerHTML=m.slice(0,30).map(o=>`<button class="pkr" data-pick="${esc(o.id)}"><span>${esc(gcut(ttxt(o),40))}</span><small>${fmt(o.at)}</small></button>`).join('')+(m.length>30?`<p id="pkMore">还有 ${m.length-30} 个，再多打几个字</p>`:'')+(m.length?'':'<p id="pkNone">没找到</p>');
-      L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;pkQv='';render()})};
+      L.querySelectorAll('[data-pick]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{peelId=b.dataset.pick;pkQv='';render()}})};
     document.querySelectorAll('.chips [data-pick]').forEach(b=>b.onclick=()=>{peelId=b.dataset.pick;render()});
     if($('#pkQ')){$('#pkQ').oninput=e=>{pkQv=e.target.value;pkFill()};pkFill()}
     const tp=topicOf(t);$('#topics').innerHTML='<span class="lab">哪方面？</span>'+TOPICS.map(([k])=>k).concat('其他').map(k=>`<button class="chip" data-topic="${esc(k)}" aria-pressed="${k===tp}">${k}</button>`).join('');
