@@ -586,7 +586,13 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 .trc{display:grid;grid-template-columns:1fr;gap:.75rem;flex-basis:100%;width:100%}
 @media (min-width:360px){.trc{grid-template-columns:1fr 1fr}}
 .trc .trcol{min-width:0;display:flex;flex-direction:column}.trc .trl{font-size:.75rem;color:var(--mut);margin-bottom:.25rem}.trc .trt{flex:1}
-.vrow [data-tr]{margin-left:auto}
+.vrow [data-tr],.vrow [data-trre],.vrow .trw,.vrow .trq{margin-left:auto}
+.vrow .trw,.vrow .trq{font-size:0.8125rem;color:var(--mut)}
+.vrow [data-tr]+.trq,.vrow .trq+[data-tr]{margin-left:0.625rem}
+.vrow .trw i{display:inline-block;width:0.25rem;height:0.25rem;margin-left:0.1875rem;border-radius:50%;background:currentColor;opacity:.3;animation:trd 1.2s ease-in-out infinite}
+.vrow .trw i:nth-child(2){animation-delay:.2s}.vrow .trw i:nth-child(3){animation-delay:.4s}
+@keyframes trd{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-0.125rem)}}
+@media (prefers-reduced-motion:reduce){.vrow .trw i{animation:none}}
 .facct .sm{color:var(--mut);font-size:.8125rem;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){
 .spin{animation:fspin .7s linear infinite}@keyframes fspin{to{transform:rotate(1turn)}}
@@ -707,7 +713,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
 function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const t={};
   t.id=digits(x.id)||(Date.now()+''+(idSeq++));t._ex=(typeof x.id==='string'||typeof x.id==='number')&&String(x.id)===t.id;t.at=num(x.at)||Date.now();
-  t.thought=typeof x.thought==='string'?x.thought:'';t.event=typeof x.event==='string'?x.event:'';
+  t.thought=typeof x.thought==='string'?x.thought:'';if(x.trq===1||x.trq==='fail')t.trq=x.trq;t.event=typeof x.event==='string'?x.event:'';
   t.layers=Array.isArray(x.layers)?x.layers.filter(l=>l!=null&&typeof l!=='object').map(String):[];
   t.rootAt=num(x.rootAt);if(Array.isArray(x.labels))t.labels=x.labels.map(v=>String(v).replace(/[^\w-]/g,'').slice(0,24)).filter(Boolean);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
   if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
@@ -951,7 +957,9 @@ function openEd(el){if(el.querySelector('.edbox'))return;const o=document.queryS
     if(!nv){msg.textContent='不能是空的。想删掉请用「删掉」。';ta.focus();return}
     if(nv===v){render();return}
     const old=JSON.stringify(S),x=S.thoughts.find(q=>q.id===id);if(!x)return;
-    if(k==='L')x.layers[+i]=nv;else x.thought=nv;
+    // a transcript that landed while this box was open (auto-transcribe) is kept under the edit, never lost
+    const cu=x.thought||'',add=k!=='L'&&cu!==v&&cu.startsWith(v)?cu.slice(v.length).replace(/^\n/,''):'';
+    if(k==='L')x.layers[+i]=nv;else x.thought=add&&!nv.includes(add)?nv+'\n'+add:nv;
     if(!save()){S=JSON.parse(old);msg.textContent='存不进去，没有改成。你写的还在这里。';return}
     render()}}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-ed]');if(!el||e.target.closest('.edbox,button,a,input,audio'))return;openEd(el)});
@@ -1284,7 +1292,9 @@ $('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5l8 5.5-8 5.5z"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg>';
 const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
-const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span>${FLIGHT&&ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:''}</div>`;
+const TRBUSY=new Set();
+const trSide=t=>{if(!FLIGHT)return '';if(TRBUSY.has(t.id))return '<span class="trw" aria-live="polite">转文字中<i></i><i></i><i></i></span>';if(t.trq==='fail')return `<button class="btn ghost s" data-trre="${esc(t.id)}">重试转文字</button>`;return (t.trq===1?'<span class="trq">待转文字</span>':'')+(ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:'')};
+const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span>${trSide(t)}</div>`;
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('onion-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
@@ -1316,7 +1326,7 @@ function stopRec(keep){if(!rec)return;rec.keep=keep;try{rec.mr.state!=='inactive
 function finishRec(r){clearInterval(r.timer);r.st.getTracks().forEach(t=>t.stop());if(rec===r)rec=null;$('#c-today').classList.remove('recording');updMic();
   if(!r.keep||!r.chunks.length)return;
   const blob=new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'}),id=Date.now()+'',at=Date.now(),dur=Math.max(1,Math.round((at-r.t0)/1000));
-  idbPut(id,blob).then(()=>{S.thoughts.unshift(Object.assign({id,at,voice:true,dur,thought:'',event:'',layers:[],rootAt:null},pick.size?{labels:[...pick]}:{}));if(!save()){S.thoughts.shift();idbDel(id);vmsg('这段语音存不进去。');return}render();toBottom()}).catch(()=>vmsg('这段语音存不进去。'))}
+  idbPut(id,blob).then(()=>{S.thoughts.unshift(Object.assign({id,at,voice:true,dur,thought:'',event:'',layers:[],rootAt:null},FLIGHT?{trq:1}:{},pick.size?{labels:[...pick]}:{}));if(!save()){S.thoughts.shift();idbDel(id);vmsg('这段语音存不进去。');return}render();toBottom();if(FLIGHT)trPump()}).catch(()=>vmsg('这段语音存不进去。'))}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopRec(true)});addEventListener('pagehide',()=>stopRec(true));
 $('#cMic').onclick=startRec;$('#recStop').onclick=()=>stopRec(true);$('#recCancel').onclick=()=>stopRec(false);
 updMic();
@@ -1401,7 +1411,28 @@ async function fLogin(){
   const x=o.d.options,c=await fcred('get',Object.assign({},x,{challenge:b64d(x.challenge),allowCredentials:[]}));if(!c)return{e:'cancel'};
   const r=c.response,resp={id:c.id,rawId:b64e(c.rawId),type:c.type,response:{clientDataJSON:b64e(r.clientDataJSON),authenticatorData:b64e(r.authenticatorData),signature:b64e(r.signature),userHandle:r.userHandle?b64e(r.userHandle):null},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{},authenticatorAttachment:c.authenticatorAttachment||undefined};
   return fapi('/api/login/verify',{chalId:o.d.chalId,response:resp})}
-function setMe(email){ME=email||null;try{if(!document.querySelector('.edbox'))render()}catch(e){}try{if(tab==='set')renderSet()}catch(e){}}
+function setMe(email){ME=email||null;try{if(!document.querySelector('.edbox'))render()}catch(e){}try{if(tab==='set')renderSet()}catch(e){}if(ME)trPump()}
+let trRun=false;
+const trRender=()=>{try{if(!document.querySelector('.edbox'))render()}catch(e){}};
+async function trPump(){
+  if(trRun||!FLIGHT||!ME||!navigator.onLine)return;trRun=true;
+  try{for(;;){
+    if(!ME||!navigator.onLine)break;
+    const th=S.thoughts.filter(t=>t.trq===1).sort((a,b)=>a.at-b.at)[0];if(!th)break;
+    const id=th.id;TRBUSY.add(id);trRender();
+    let r;try{let blob;try{blob=await idbGet(id)}catch(x){}if(!blob)r={e:'nofile'};else{const fd=new FormData();fd.append('audio',blob,'voice');r=await fapi('/api/ai/transcribe',fd,true)}}finally{TRBUSY.delete(id)}
+    const cur=S.thoughts.find(q=>q.id===id);
+    if(!cur||cur.trq!==1){trRender();continue}
+    if(r.e==='nofile'){delete cur.trq;save();trRender();continue}
+    if(r.e){if(r.e==='network'||r.e==='not_signed_in'){trRender();break}
+      cur.trq='fail';save();trRender();break}
+    const raw=(r.d&&r.d.raw)||'';
+    if(raw.trim()){const old=JSON.stringify(S);cur.thought=cur.thought?cur.thought+'\n'+raw:raw;delete cur.trq;if(!save()){S=JSON.parse(old);trRender();break}}
+    else{delete cur.trq;save()}
+    trRender();
+  }}finally{trRun=false}}
+addEventListener('online',()=>{trPump()});
+document.addEventListener('click',e=>{const b=FLIGHT&&e.target.closest&&e.target.closest('[data-trre]');if(!b)return;const th=S.thoughts.find(q=>q.id===b.dataset.trre);if(!th)return;th.trq=1;save();trRender();trPump()});
 const acctRow=()=>`<div class="row2 facct"><div class="l">账号</div><div class="r">${ME?`<span class="sm">${esc(ME)}</span><button class="btn ghost s" id="acOut">退出</button>`:'<button class="btn ghost s" id="acIn">用通行密钥登录</button>'}</div><div class="sm" id="acMsg" role="alert" style="flex-basis:100%"></div></div>`;
 function bindAcct(){const i=$('#acIn'),o=$('#acOut'),m=$('#acMsg');
   if(i)i.onclick=()=>fbusy(i,async()=>{m.textContent='';const r=await fLogin();if(r.e){m.textContent=fErr(r.e,r.d);return}setMe(r.d.email)});
@@ -1434,9 +1465,9 @@ document.addEventListener('click',async e=>{const b=FLIGHT&&e.target.closest&&e.
   const p=document.createElement('div');p.className='trc';
   cols.forEach(([l,t],i)=>{const c=document.createElement('div');c.className='trcol';c.innerHTML='<div class="trl"></div><div class="trt"></div><div class="row"><button class="btn s">用这个</button></div>';
     c.querySelector('.trl').textContent=l;c.querySelector('.trt').textContent=t;if(i)c.querySelector('button').classList.add('ghost');
-    c.querySelector('button').onclick=()=>{const th=S.thoughts.find(q=>q.id===id);if(!th)return;const old=JSON.stringify(S);th.thought=t;if(!save()){S=JSON.parse(old);return}render()};p.appendChild(c)});
+    c.querySelector('button').onclick=()=>{const th=S.thoughts.find(q=>q.id===id);if(!th)return;const old=JSON.stringify(S);th.thought=t;delete th.trq;if(!save()){S=JSON.parse(old);return}render()};p.appendChild(c)});
   row.after(p)});
-if(FLIGHT){fapi('/api/me').then(r=>{if(r.d&&r.d.email)setMe(r.d.email)});
+if(FLIGHT){fapi('/api/me').then(r=>{if(r.d&&r.d.email){setMe(r.d.email);trPump()}});
   const inv=new URLSearchParams(location.search).get('invite');if(inv)fSheet(inv)}
 renderLchips();render();try{window.YdxBridge&&YdxBridge.ok&&YdxBridge.ok()}catch(e){}
 // after everything is wired: take 问一问 off the screen
