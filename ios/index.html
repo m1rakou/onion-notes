@@ -252,9 +252,20 @@ header{flex-wrap:wrap}
 #c-today.recording>.crow{display:none!important}
 .rdot{width:0.625rem;height:0.625rem;border-radius:50%;background:#c0392b;flex:none}
 #recT{font-variant-numeric:tabular-nums;color:var(--ink2)}
-.vrow{display:flex;align-items:center;flex-wrap:wrap;gap:0.375rem 0.625rem;margin:0.125rem 0 0.25rem}
+.vrow{display:flex;align-items:center;flex-wrap:wrap;gap:0.375rem 0.5rem;margin:0.125rem 0 0.25rem}
 .vrow .wv{flex:0 1 4rem;width:4rem;min-width:1.5rem;height:1.25rem;color:var(--mut)}
-.vrow .vd{font-size:0.8125rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* idea from TentUI Waveform Player, written fresh */
+.scrub{position:relative;flex:1 1 6rem;min-width:6rem;height:44px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:0.5rem}
+.scrub:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scrub .bars{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;justify-content:space-between;align-items:center;color:var(--mut);pointer-events:none}
+.scrub .bars i{display:block;flex:none;width:3px;border-radius:2px;background:currentColor}
+.scrub .bars.on{color:var(--acc);clip-path:inset(0 calc((1 - var(--p))*100%) 0 0)}
+.scrub .sth{position:absolute;inset:0 auto 0 0;width:100%;transform:translateX(calc(var(--p)*100% - 50%));display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 150ms}
+.scrub.has .sth{opacity:1}
+.scrub .sth::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent);transition:transform 120ms ease-out}
+.scrub.drag .sth::before{transform:scale(1.3334)}
+@media (prefers-reduced-motion:reduce){.scrub,.scrub *,.scrub *::before{transition:none!important;animation:none!important}}
+.vrow .vd{font-size:0.8125rem;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;min-width:5.4em;text-align:left}
 .pbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;padding:0}
 .pbtn svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pbtn[disabled]{opacity:.35}
@@ -1003,7 +1014,7 @@ function bindDel(root){(root||document).querySelectorAll('[data-del],[data-swd]'
     const T=e.target,inB=T.closest&&T.closest('.swb,.swe'),tb=T.closest&&T.closest('button');
     document.querySelectorAll('[data-armed][data-del],[data-armed][data-swd]').forEach(b=>{if(b!==tb)disarm(b)}); // a tap elsewhere disarms every armed 删掉
     if(swOpen&&!(inB&&swOpen.contains(inB))){if(T.closest&&T.closest('.swc'))swSwallow=Date.now()+600;swClose(swOpen)}
-    const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio,.ph')||(T.closest('button')&&!T.closest('.pbtn')))return;
+    const c=T.closest&&T.closest('.swc');if(!c||e.button>0||T.closest('input,textarea,.edbox,audio,.ph,.scrub')||(T.closest('button')&&!T.closest('.pbtn')))return;
     if(st&&!e.isPrimary)return; // a second finger does not take over a swipe in progress; a new primary pointer means the old one ended (lost pointerup)
     const r=c.parentElement;
     if(st&&st.on)swClose(st.r); // the old swipe never ended: settle its row
@@ -1331,7 +1342,8 @@ const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
 const TRBUSY=new Set();
 const trSide=t=>{if(!FLIGHT)return '';if(TRBUSY.has(t.id))return '<span class="trw" aria-live="polite">转文字中<i></i><i></i><i></i></span>';if(t.trq==='fail')return `<button class="btn ghost s" data-trre="${esc(t.id)}">重试转文字</button>`;if(t.trd===1&&t.trq!==1)return '';return (t.trq===1?'<span class="trq">待转文字</span>':'')+(ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:'')};
-const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span>${trSide(t)}</div>`;
+const bars=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<28;i++){h=(h*1103515245+12345)>>>0;b+=`<i style="height:${4+((h>>>8)%13)}px"></i>`}return `<span class="bars" aria-hidden="true">${b}</span>`};
+const voiceRow=t=>{const dur=Math.round(t.dur||0);return `<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button><div class="scrub" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="${dur}" aria-valuenow="0" aria-valuetext="0:00 / ${dfmt(dur)}" data-scrub="${esc(t.id)}" style="--p:0">${bars(t.id)}${bars(t.id).replace('class="bars"','class="bars on"')}<i class="sth"></i></div><span class="vd">${dfmt(t.dur||0)}</span>${trSide(t)}</div>`};
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('nian-ios-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)}));
@@ -1339,11 +1351,49 @@ const idbDel=k=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('cli
 const idbGet=k=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('clips').objectStore('clips').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
 const AU=$('#vp');let playingId=null,auUrl=null;
 function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===playingId&&!AU.paused;b.innerHTML=on?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',on?'暂停':'播放')})}
+const POS=new Map();let raf=0,lastSet=0;
+const scrubsOf=id=>document.querySelectorAll(`[data-scrub="${CSS.escape(id)}"]`);
+function paint(id,sec,dur){sec=Math.max(0,sec||0);const el0=scrubsOf(id);
+  el0.forEach(el=>{const d=dur||+el.getAttribute('aria-valuemax')||0,p=d?Math.min(1,sec/d):0,s=Math.min(Math.floor(sec),Math.round(d)),tot=dfmt(Math.round(d));
+    el.style.setProperty('--p',p);el.classList.toggle('has',sec>0);el.setAttribute('aria-valuenow',s);el.setAttribute('aria-valuetext',dfmt(s)+' / '+tot);
+    const v=el.closest('.vrow'),vd=v&&v.querySelector('.vd');if(vd)vd.textContent=sec>0?dfmt(s)+' / '+tot:tot});
+  POS.set(id,sec)}
+const curDur=id=>playingId===id&&isFinite(AU.duration)&&AU.duration>0?AU.duration:0;
+function tick(){raf=0;if(AU.paused||!playingId)return;paint(playingId,AU.currentTime,curDur(playingId));raf=requestAnimationFrame(tick)}
+let onMeta=null;
+function loadPlay(id,at){if(onMeta){AU.removeEventListener('loadedmetadata',onMeta);onMeta=null}return idbGet(id).then(blob=>{if(!blob){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(x=>{x.disabled=true;x.title='这段语音不在这台手机里'});paint(id,0);return}
+  if(playingId&&playingId!==id)paint(playingId,0);
+  if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(blob);AU.src=auUrl;playingId=id;
+  if(at>0){const h=()=>{AU.removeEventListener('loadedmetadata',h);if(onMeta===h)onMeta=null;if(playingId===id)AU.currentTime=at};onMeta=h;AU.addEventListener('loadedmetadata',h)}
+  return AU.play()}).then(syncPlay).catch(()=>{})}
 function togglePlay(id,b){if(playingId===id&&!AU.paused){AU.pause();return}
-  idbGet(id).then(blob=>{if(!blob){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(x=>{x.disabled=true;x.title='这段语音不在这台手机里'});return}
-    if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(blob);AU.src=auUrl;playingId=id;return AU.play()}).then(syncPlay).catch(()=>{})}
-['play','pause','ended'].forEach(e=>AU.addEventListener(e,syncPlay));
-function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));syncPlay()}
+  if(playingId===id&&AU.src){AU.play().catch(()=>{});return}
+  const at=POS.get(id)||0;paint(id,at);loadPlay(id,at)}
+AU.addEventListener('play',()=>{syncPlay();if(!raf)raf=requestAnimationFrame(tick)});
+AU.addEventListener('pause',()=>{syncPlay();if(playingId){if(AU.ended)paint(playingId,0);else paint(playingId,AU.currentTime,curDur(playingId))}});
+AU.addEventListener('ended',()=>{syncPlay();if(playingId)paint(playingId,0)});
+function seekFrac(el,f,final,nostart){const id=el.dataset.scrub;f=Math.max(0,Math.min(1,f));
+  const d=curDur(id)||+el.getAttribute('aria-valuemax')||0,sec=f*d;paint(id,sec,curDur(id));
+  if(playingId===id&&AU.src){const n=Date.now();if(final||n-lastSet>=50){lastSet=n;try{AU.currentTime=sec}catch(_){}}}
+  else if(final&&!nostart)loadPlay(id,sec)}
+(()=>{let dn=null;const fr=(el,e,r0)=>{const r=r0||el.getBoundingClientRect();return r.width?(e.clientX-r.left)/r.width:0};
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.scrub');if(!el||e.button>0)return;e.preventDefault();el.focus({preventScroll:true});
+    const id=el.dataset.scrub;dn={el,id:e.pointerId,rect:el.getBoundingClientRect(),x0:e.clientX,y0:e.clientY,pointerId:e.pointerId,startSec:playingId===id?AU.currentTime:(POS.get(id)||0),drag:false}});
+  document.addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.pointerId)return;
+    if(!dn.drag){const dx=Math.abs(e.clientX-dn.x0),dy=Math.abs(e.clientY-dn.y0);if(!(dx>6&&dx>dy))return;
+      dn.drag=true;dn.el.classList.add('drag');try{dn.el.setPointerCapture(e.pointerId)}catch(_){}}
+    seekFrac(dn.el,fr(dn.el,e,dn.rect),false)});
+  const up=c=>e=>{if(!dn||e.pointerId!==dn.pointerId)return;const d=dn;dn=null;
+    if(d.drag){d.el.classList.remove('drag');try{d.el.releasePointerCapture(e.pointerId)}catch(_){}}
+    if(c){if(!d.drag)return;const id=d.el.dataset.scrub;paint(id,d.startSec,curDur(id));if(playingId===id&&AU.src){try{AU.currentTime=d.startSec}catch(_){}}return}
+    seekFrac(d.el,fr(d.el,e,d.rect),true)};
+  document.addEventListener('pointerup',up(false));document.addEventListener('pointercancel',up(true));
+  document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.scrub');if(!el)return;const id=el.dataset.scrub,d=curDur(id)||+el.getAttribute('aria-valuemax')||0;if(!d)return;
+    const cur=playingId===id?AU.currentTime:(POS.get(id)||0);let t;
+    if(e.key==='ArrowRight'||e.key==='ArrowUp')t=cur+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')t=cur-1;else if(e.key==='Home')t=0;else if(e.key==='End')t=d;else return;
+    e.preventDefault();seekFrac(el,Math.max(0,Math.min(d,t))/d,true,playingId!==id)});
+})();
+function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));POS.forEach((v,id)=>{if(v>0)paint(id,v,curDur(id))});syncPlay()}
 let micGone=false,rec=null,pend=null; // pend: photo picked, not saved yet {blob,url}
 const micOK=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.indexedDB);
 function updMic(){const show=micOK()&&!micGone&&!$('#cThought').value.trim()&&!rec&&!pend;
