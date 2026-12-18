@@ -1493,7 +1493,10 @@ function flightTidy(el,ta,msg){const b=el.querySelector('[data-edt]');
     c.querySelector('[data-ty]').onclick=e=>{e.stopPropagation();ta.value=r.d.text;c.remove();ta.focus()}}}
 document.addEventListener('click',e=>{const b=FLIGHT&&e.target.closest&&e.target.closest('[data-tr]');if(!b)return;const id=b.dataset.tr,th=S.thoughts.find(q=>q.id===id);if(!th)return;if(TRBUSY.has(id)||th.trq===1){trPump();return}th.trq=1;save();trRender();trPump()});
 if(FLIGHT){fapi('/api/me').then(r=>{if(r.d&&r.d.email){setMe(r.d.email);trPump()}});
-  const inv=new URLSearchParams(location.search).get('invite');if(inv)fSheet(inv)}
+  const inv=new URLSearchParams(location.search).get('invite');if(inv)fSheet(inv);
+  {const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.appendChild(l);
+  if(!document.querySelector('meta[name=theme-color]')){const m=document.createElement('meta');m.name='theme-color';m.content='#ebe8e1';document.head.appendChild(m)}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}}
 renderLchips();render();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 // after everything is wired: take 问一问 off the screen
