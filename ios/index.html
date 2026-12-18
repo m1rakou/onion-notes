@@ -695,7 +695,7 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
     <input type="file" id="bakFile" hidden accept=".json,.txt,application/json,text/plain,application/octet-stream">
     <p class="mut" style="font-size:0.8125rem;margin:0.5rem 0">选之前存的「念-backup」文件。以前复制的备份也可以贴在下面：</p>
     <textarea id="bakText" rows="3" placeholder="贴在这里" style="font-size:0.75rem;border-radius:0.75rem"></textarea>
-    <div class="row" style="justify-content:flex-end;margin-top:0.5rem"><button class="btn ghost" id="bakLoad">还原</button></div>
+    <div class="row" style="justify-content:flex-end;gap:0.5rem;margin-top:0.5rem"><button class="btn ghost s" id="bakMerge">合并进来</button><button class="btn ghost" id="bakLoad">还原</button></div>
   </details>
   <p class="sm" id="bakLen" style="margin:0.75rem 0 0.25rem"></p>
   <div class="row" style="justify-content:flex-end;margin-top:0.25rem"><button class="btn ghost s" id="bakCopy">复制文字（备用）</button></div>
@@ -807,6 +807,7 @@ function buzzKind(b){if(b.id==='isRoot')return null;
   if(b.id==='cSave'||b.id==='qCopy'||b.id==='qSave'||b.dataset.saveto)return 'save';
   if(b.dataset.del!=null||b.dataset.swd!=null)return 'warn';
   if(b.dataset.solve!=null)return b.dataset.armed?'root':'warn';
+  if(b.id==='bakMerge')return 'save';
   if(b.id==='bakLoad')return b.dataset.armed?'save':'warn';
   if(b.dataset.same!=null&&b.matches('[data-same]'))return b.classList.contains('armed')?'root':'warn';
   return 'tap'}
@@ -1117,8 +1118,10 @@ const bakStr=()=>`念 备份 ${today()} · ${S.thoughts.length} 个念头\n`+JSO
 // file backup: pure JSON (old restore finds the first "{", so both formats load)
 const b64Of=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 const BAK_MAX=40*1024*1024;
-const bakJson=async()=>{let miss=0;const photos={};for(const t of S.thoughts){if(!t.photo||photos[t.photo])continue;try{const b=await idbGet(t.photo);if(b)photos[t.photo]=await b64Of(b);else miss++}catch(e){miss++}}return{text:JSON.stringify(Object.assign({},S,{photos})),miss}};
-function bakWarn(r){return (r.miss>0?` · ${r.miss} 张照片没进备份`:'')+(new Blob([r.text]).size>BAK_MAX?' · 备份超过 40 MB，换手机时还原不了':'')} // bytes, not characters: a CJK character is 3 bytes
+const bakJson=async()=>{let miss=0,vmiss=0;const photos={},clips={};for(const t of S.thoughts){if(!t.photo||photos[t.photo])continue;try{const b=await idbGet(t.photo);if(b)photos[t.photo]=await b64Of(b);else miss++}catch(e){miss++}}
+  for(const t of S.thoughts){if(!t.voice)continue;try{const b=await idbGet(t.id);if(b instanceof Blob)clips[t.id]={t:b.type,d:await b64Of(b)};else vmiss++}catch(e){vmiss++}}
+  return{text:JSON.stringify(Object.assign({},S,{photos,clips})),miss,vmiss}};
+function bakWarn(r){return (r.miss>0?` · ${r.miss} 张照片没进备份`:'')+(r.vmiss>0?` · ${r.vmiss} 段语音没进备份`:'')+(new Blob([r.text]).size>BAK_MAX?' · 备份超过 40 MB，换手机时还原不了':'')} // bytes, not characters: a CJK character is 3 bytes
 const bakName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `念-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`};
 // the Android app (1.7+) answers caps(); an older app has YdxBridge but no caps -> clipboard only, ask for an update
 const bcaps=(()=>{try{if(window.YdxBridge&&typeof YdxBridge.caps==='function')return String(YdxBridge.caps()).split(',')}catch(e){}return[]})();
@@ -1127,7 +1130,7 @@ let bakFileText=null;
 const bmsg=t=>{$('#bakMsg').textContent=t};
 const openBak=()=>{const n=S.thoughts.length,r=S.thoughts.filter(x=>x.rootAt&&!x.sameAs).length;$('#bakCount').textContent=n;$('#bakSub').textContent=`个念头 · ${r} 个根`;$('#bakCopy').textContent='复制文字（备用）';$('#bakLen').textContent='';bmsg(oldApp?'这个 app 还是旧版，文件备份要更新到 1.7。现在可以先用下面的「复制文字」。':'');
   $('#bakSave').hidden=!bcaps.includes('save');$('#bakPick').hidden=!(bcaps.includes('pick')||(!window.YdxBridge));$('#bakShare').hidden=oldApp;
-  $('#bakText').value='';bakFileText=null;$('#bakText').placeholder='贴在这里';$('#bakLoad').textContent='还原';delete $('#bakLoad').dataset.armed;$('#bakRestore').open=false;$('#dBak').showModal()};
+  $('#bakText').value='';bakFileText=null;$('#bakText').placeholder='贴在这里';$('#bakLoad').textContent='还原';$('#bakMerge').textContent='合并进来';delete $('#bakLoad').dataset.armed;$('#bakRestore').open=false;$('#dBak').showModal()};
 $('#bakClose').onclick=()=>$('#dBak').close();
 function bakInfo(v){const n=v.length;$('#bakLen').textContent=`共 ${n.toLocaleString('en-US')} 字`+(n>60000?'。太长了，贴进聊天可能被截断，备份会不完整。请用「备份并分享」。':'')}
 $('#bakCopy').onclick=async()=>{const v=bakStr();try{await navigator.clipboard.writeText(v)}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}$('#bakCopy').textContent='✓ 已复制';bakInfo(v)};
@@ -1150,17 +1153,40 @@ $('#bakFile').onchange=async()=>{const f=$('#bakFile').files&&$('#bakFile').file
   if(!t){bl.textContent='读不了这个文件，请再选一次';return}
   bakFileText=t;$('#bakText').placeholder='已选：'+f.name;
   bl.click()};
-$('#bakText').addEventListener('input',()=>{bakFileText=null;const bl=$('#bakLoad');delete bl.dataset.armed;bl.textContent='还原'});
-$('#bakLoad').onclick=async()=>{const bl=$('#bakLoad');if(bl.dataset.busy)return;let d,P;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;P=d.photos;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
+$('#bakText').addEventListener('input',()=>{bakFileText=null;const bl=$('#bakLoad');delete bl.dataset.armed;bl.textContent='还原';$('#bakMerge').textContent='合并进来'});
+$('#bakLoad').onclick=async()=>{const bl=$('#bakLoad');if(bl.dataset.busy)return;let d,P,C;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;P=d.photos;C=d.clips;d=cleanS(d)}catch(e){delete bl.dataset.armed;bl.textContent='这不是备份，请再复制一次';return}
   if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent=`会换成备份里的 ${d.thoughts.length} 个念头，再按一次`;return}
   delete bl.dataset.armed;const old=S;
   try{localStorage.setItem(KPREV,JSON.stringify(old))}catch(e){bl.textContent='存不进去，没有还原';return}
-  const put=bakPhotos(P,d);bl.dataset.busy=1;
-  try{await Promise.all(put.map(([k,b])=>idbPut(k,b)))}catch(e){delete bl.dataset.busy;bl.textContent='照片存不进去，没有还原';return}
+  const put=bakPhotos(P,d).concat(bakClips(C,d));bl.dataset.busy=1;
+  try{await Promise.all(put.map(([k,b])=>idbPut(k,b)))}catch(e){delete bl.dataset.busy;bl.textContent='照片或语音存不进去，没有还原';return}
   delete bl.dataset.busy;put.forEach(([k])=>phForget(k));
   S=d;if(!save()){S=old;bl.textContent='存不进去，没有还原';return}
   bl.textContent='还原';bakFileText=null;$('#dBak').close();renderLchips();render()};
 
+
+$('#bakMerge').onclick=async()=>{const bm=$('#bakMerge');if(bm.dataset.busy)return;let d,P,C;try{const raw=bakFileText!==null?bakFileText:$('#bakText').value,i=raw.indexOf('{');d=JSON.parse(raw.slice(i));if(!Array.isArray(d.thoughts))throw 0;P=d.photos;C=d.clips;d=cleanS(d)}catch(e){bm.textContent='这不是备份，请再复制一次';return}
+  const old=S;
+  try{localStorage.setItem(KPREV,JSON.stringify(old))}catch(e){bm.textContent='存不进去，没有合并';return}
+  const have=new Set(old.thoughts.map(t=>t.id)),add=d.thoughts.filter(t=>!have.has(t.id)),sub=Object.assign({},d,{thoughts:add});
+  bm.dataset.busy=1;const put=[];
+  try{for(const e of bakPhotos(P,sub).concat(bakClips(C,sub))){let x=null;try{x=await idbGet(e[0])}catch(_){x=null}if(!x)put.push(e)}
+    await Promise.all(put.map(([k,b])=>idbPut(k,b)))}catch(e){delete bm.dataset.busy;bm.textContent='存不进去，没有合并';return}
+  delete bm.dataset.busy;put.forEach(([k])=>phForget(k));
+  const ls=new Set(old.labels.map(l=>l.id));
+  S=Object.assign({},old,{thoughts:old.thoughts.concat(add).sort((a,b)=>b.at-a.at),labels:old.labels.concat(d.labels.filter(l=>!ls.has(l.id)))});
+  if(!save()){S=old;bm.textContent='存不进去，没有合并';return}
+  bm.textContent='合并进来';bakFileText=null;$('#dBak').close();renderLchips();render()};
+
+// voice clips in a backup: keep one only if its key is a voice note's id in the cleaned journal, the type is audio/video and the bytes are 1..5 MiB
+function bakClips(C,d){const out=[];if(!C||typeof C!=='object'||Array.isArray(C))return out;const ids=new Set(d.thoughts.filter(t=>t.voice===true).map(t=>String(t.id)));
+  const OK=['audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac','audio/wav','video/webm','video/mp4'];
+  for(const k of Object.keys(C)){if(!Object.prototype.hasOwnProperty.call(C,k)||!/^\d{1,20}$/.test(k)||!ids.has(k))continue;const v=C[k];if(!v||typeof v!=='object')continue;const t=v.t,b=v.d;
+    if(typeof t!=='string'||!OK.includes(t.split(';')[0]))continue;if(typeof b!=='string'||b.length>7000000)continue;
+    let bin;try{bin=atob(b)}catch(e){continue}
+    if(bin.length<1||bin.length>5*1024*1024)continue;
+    const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);out.push([k,new Blob([u],{type:t})])}
+  return out}
 
 // photos in a backup: keep one only if its key is a photo id a cleaned note uses and the value is a small real JPEG (anything else is dropped without a word)
 function bakPhotos(P,d){const out=[];if(!P||typeof P!=='object'||Array.isArray(P))return out;const refs=new Set(d.thoughts.map(t=>t.photo).filter(Boolean));
