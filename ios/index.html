@@ -591,12 +591,9 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 .fscrim{position:fixed;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;padding:0 .75rem calc(.75rem + env(safe-area-inset-bottom))}
 .fsheet{width:100%;max-width:26rem;background:var(--card);color:var(--ink);border-radius:1.25rem;box-shadow:var(--shd);padding:1.5rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:.875rem}
 .fsheet h2{margin:0;font-size:1.25rem;font-weight:600}.fsheet .sm{color:var(--ink2);min-height:1.2em}.fsheet .btn{align-self:flex-end}
-.tidyc,.trc{background:var(--tint);border-radius:.75rem;padding:.625rem .75rem;margin-top:.25rem}
-.tidyc .tx,.trc .trt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9375rem}
-.tidyc .row,.trc .row{justify-content:flex-end;gap:.5rem;margin-top:.5rem}
-.trc{display:grid;grid-template-columns:1fr;gap:.75rem;flex-basis:100%;width:100%}
-@media (min-width:360px){.trc{grid-template-columns:1fr 1fr}}
-.trc .trcol{min-width:0;display:flex;flex-direction:column}.trc .trl{font-size:.75rem;color:var(--mut);margin-bottom:.25rem}.trc .trt{flex:1}
+.tidyc{background:var(--tint);border-radius:.75rem;padding:.625rem .75rem;margin-top:.25rem}
+.tidyc .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9375rem}
+.tidyc .row{justify-content:flex-end;gap:.5rem;margin-top:.5rem}
 .vrow [data-tr],.vrow [data-trre],.vrow .trw,.vrow .trq{margin-left:auto}
 .vrow .trw,.vrow .trq{font-size:0.8125rem;color:var(--mut)}
 .vrow [data-tr]+.trq,.vrow .trq+[data-tr]{margin-left:0.625rem}
@@ -608,7 +605,7 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 @media (prefers-reduced-motion:no-preference){
 .spin{animation:fspin .7s linear infinite}@keyframes fspin{to{transform:rotate(1turn)}}
 .fscrim{animation:ffade .18s ease-out}.fsheet{animation:fup .2s ease-out}.fscrim.out{opacity:0;transition:opacity .15s}.fscrim.out .fsheet{transform:translateY(.75rem);transition:transform .15s}
-.tidyc,.trc{animation:fup .18s ease-out}
+.tidyc{animation:fup .18s ease-out}
 @keyframes ffade{from{opacity:0}}@keyframes fup{from{opacity:0;transform:translateY(.5rem)}}}
 </style>
 </head>
@@ -724,7 +721,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let idSeq=0;const num=v=>typeof v==='number'&&isFinite(v)?v:null,digits=v=>{try{return String(v==null?'':v).replace(/\D/g,'')}catch(e){return''}};
 function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;const t={};
   t.id=digits(x.id)||(Date.now()+''+(idSeq++));t._ex=(typeof x.id==='string'||typeof x.id==='number')&&String(x.id)===t.id;t.at=num(x.at)||Date.now();
-  t.thought=typeof x.thought==='string'?x.thought:'';if(x.trq===1||x.trq==='fail')t.trq=x.trq;t.event=typeof x.event==='string'?x.event:'';
+  t.thought=typeof x.thought==='string'?x.thought:'';if(x.trq===1||x.trq==='fail')t.trq=x.trq;if(x.trd===1)t.trd=1;t.event=typeof x.event==='string'?x.event:'';
   t.layers=Array.isArray(x.layers)?x.layers.filter(l=>l!=null&&typeof l!=='object').map(String):[];
   t.rootAt=num(x.rootAt);if(Array.isArray(x.labels))t.labels=x.labels.map(v=>String(v).replace(/[^\w-]/g,'').slice(0,24)).filter(Boolean);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
   if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
@@ -1333,7 +1330,7 @@ const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5l8 5
 const dfmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const wave=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;let b='';for(let i=0;i<16;i++){h=(h*1103515245+12345)>>>0;const v=4+((h>>>8)%13);b+=`<rect x="${i*4+.5}" y="${(20-v)/2}" width="2.5" height="${v}" rx="1.2"/>`}return `<svg class="wv" viewBox="0 0 64 20" fill="currentColor" aria-hidden="true">${b}</svg>`};
 const TRBUSY=new Set();
-const trSide=t=>{if(!FLIGHT)return '';if(TRBUSY.has(t.id))return '<span class="trw" aria-live="polite">转文字中<i></i><i></i><i></i></span>';if(t.trq==='fail')return `<button class="btn ghost s" data-trre="${esc(t.id)}">重试转文字</button>`;return (t.trq===1?'<span class="trq">待转文字</span>':'')+(ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:'')};
+const trSide=t=>{if(!FLIGHT)return '';if(TRBUSY.has(t.id))return '<span class="trw" aria-live="polite">转文字中<i></i><i></i><i></i></span>';if(t.trq==='fail')return `<button class="btn ghost s" data-trre="${esc(t.id)}">重试转文字</button>`;if(t.trd===1&&t.trq!==1)return '';return (t.trq===1?'<span class="trq">待转文字</span>':'')+(ME?`<button class="btn ghost s" data-tr="${esc(t.id)}">转成文字</button>`:'')};
 const voiceRow=t=>`<div class="vrow"><button class="pbtn" data-play="${esc(t.id)}" aria-label="播放">${ICON_PLAY}</button>${wave(t.id)}<span class="vd">${dfmt(t.dur||0)}</span>${trSide(t)}</div>`;
 let idbP=null;
 const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('nian-ios-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
@@ -1467,7 +1464,7 @@ async function trPump(){
     if(r.e){if(r.e==='network'||r.e==='not_signed_in'){trRender();break}
       cur.trq='fail';save();trRender();break}
     const raw=(r.d&&r.d.raw)||'';
-    if(raw.trim()){const old=JSON.stringify(S);cur.thought=cur.thought?cur.thought+'\n'+raw:raw;delete cur.trq;if(!save()){S=JSON.parse(old);trRender();break}}
+    if(raw.trim()){const old=JSON.stringify(S);cur.thought=cur.thought?cur.thought+'\n'+raw:raw;delete cur.trq;cur.trd=1;if(!save()){S=JSON.parse(old);trRender();break}}
     else{delete cur.trq;save()}
     trRender();
   }}finally{trRun=false}}
@@ -1494,19 +1491,7 @@ function flightTidy(el,ta,msg){const b=el.querySelector('[data-edt]');
     c.querySelectorAll('button').forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));
     c.querySelector('[data-tn]').onclick=e=>{e.stopPropagation();c.remove()};
     c.querySelector('[data-ty]').onclick=e=>{e.stopPropagation();ta.value=r.d.text;c.remove();ta.focus()}}}
-document.addEventListener('click',async e=>{const b=FLIGHT&&e.target.closest&&e.target.closest('[data-tr]');if(!b)return;
-  const id=b.dataset.tr,row=b.closest('.vrow'),old=row.nextElementSibling;if(old&&old.classList.contains('trc'))old.remove();
-  const r=await fbusy(b,async()=>{let blob;try{blob=await idbGet(id)}catch(x){}if(!blob)return{e:'nofile'};const fd=new FormData();fd.append('audio',blob,'voice');return fapi('/api/ai/transcribe',fd,true)});
-  if(!row.isConnected)return;
-  const show=t=>{const p=document.createElement('div');p.className='trc';const q=document.createElement('div');q.className='trt';q.textContent=t;p.appendChild(q);row.after(p)};
-  if(r.e){show(r.e==='nofile'?'这段语音不在这台手机里':fErr(r.e,r.d));return}
-  if(!r.d.raw||!r.d.raw.trim()){show('没听到内容');return}
-  const cols=[['原话',r.d.raw]];if(r.d.clean)cols.push(['整理后',r.d.clean]);
-  const p=document.createElement('div');p.className='trc';
-  cols.forEach(([l,t],i)=>{const c=document.createElement('div');c.className='trcol';c.innerHTML='<div class="trl"></div><div class="trt"></div><div class="row"><button class="btn s">用这个</button></div>';
-    c.querySelector('.trl').textContent=l;c.querySelector('.trt').textContent=t;if(i)c.querySelector('button').classList.add('ghost');
-    c.querySelector('button').onclick=()=>{const th=S.thoughts.find(q=>q.id===id);if(!th)return;const old=JSON.stringify(S);th.thought=t;delete th.trq;if(!save()){S=JSON.parse(old);return}render()};p.appendChild(c)});
-  row.after(p)});
+document.addEventListener('click',e=>{const b=FLIGHT&&e.target.closest&&e.target.closest('[data-tr]');if(!b)return;const id=b.dataset.tr,th=S.thoughts.find(q=>q.id===id);if(!th)return;if(TRBUSY.has(id)||th.trq===1){trPump();return}th.trq=1;save();trRender();trPump()});
 if(FLIGHT){fapi('/api/me').then(r=>{if(r.d&&r.d.email){setMe(r.d.email);trPump()}});
   const inv=new URLSearchParams(location.search).get('invite');if(inv)fSheet(inv)}
 renderLchips();render();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
