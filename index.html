@@ -604,6 +604,8 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 @keyframes trd{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-0.125rem)}}
 @media (prefers-reduced-motion:reduce){.vrow .trw i{animation:none}}
 .facct .sm{color:var(--mut);font-size:.8125rem;overflow-wrap:anywhere}
+/* layout must not depend on motion settings */
+.pbtn .spin{margin:0;width:1.1rem;height:1.1rem}.vagain{flex-basis:100%}
 @media (prefers-reduced-motion:no-preference){
 .spin{animation:fspin .7s linear infinite}@keyframes fspin{to{transform:rotate(1turn)}}
 .fscrim{animation:ffade .18s ease-out}.fsheet{animation:fup .2s ease-out}.fscrim.out{opacity:0;transition:opacity .15s}.fscrim.out .fsheet{transform:translateY(.75rem);transition:transform .15s}
@@ -703,7 +705,7 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 
 <script>
 {
-const KLAB='onion-labels-v1',KEY='onion-journal-v1',KPREV='onion-journal-prev',KBAD='onion-journal-bad',KDRAFT='onion-draft',KSNAP='onion-snap',KGONE='onion-gone',KRGONE='onion-rgone',KGHIDE='onion-gonehide',KHI='onion-hi';
+const KLAB='onion-labels-v1',KEY='onion-journal-v1',KPREV='onion-journal-prev',KBAD='onion-journal-bad',KDRAFT='onion-draft',KSNAP='onion-snap',KGONE='onion-gone',KRGONE='onion-rgone',KGHIDE='onion-gonehide',KHI='onion-hi',KMUP='onion-mup';
 const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
 // labels: presets (= the topics) + the user's own. root = one topic name or '' ; msg = the user's own care note (default empty)
 const presetLabels=()=>TNAMES.map((n,i)=>({id:'p'+i,name:n,root:n==='其他'?'':n,msg:''}));
@@ -1363,7 +1365,7 @@ const idbPut=(k,v)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction(
 const idbDel=k=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})).catch(()=>{});
 const idbGet=k=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('clips').objectStore('clips').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
 const AU=$('#vp');let playingId=null,auUrl=null;
-function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===playingId&&!AU.paused;b.innerHTML=on?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',on?'暂停':'播放')})}
+function syncPlay(){document.querySelectorAll('[data-play]').forEach(b=>{if(b.dataset.mg)return;const on=b.dataset.play===playingId&&!AU.paused;b.innerHTML=on?ICON_PAUSE:ICON_PLAY;b.setAttribute('aria-label',on?'暂停':'播放')})}
 const POS=new Map();let raf=0,lastSet=0;
 const scrubsOf=id=>document.querySelectorAll(`[data-scrub="${CSS.escape(id)}"]`);
 function paint(id,sec,dur){sec=Math.max(0,sec||0);const el0=scrubsOf(id);
@@ -1374,12 +1376,12 @@ function paint(id,sec,dur){sec=Math.max(0,sec||0);const el0=scrubsOf(id);
 const curDur=id=>playingId===id&&isFinite(AU.duration)&&AU.duration>0?AU.duration:0;
 function tick(){raf=0;if(AU.paused||!playingId)return;paint(playingId,AU.currentTime,curDur(playingId));raf=requestAnimationFrame(tick)}
 let onMeta=null;
-function loadPlay(id,at){if(onMeta){AU.removeEventListener('loadedmetadata',onMeta);onMeta=null}return idbGet(id).then(blob=>{if(!blob){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(x=>{x.disabled=true;x.title='这段语音不在这台手机里'});paint(id,0);return}
+function loadPlay(id,at,fx){if(onMeta){AU.removeEventListener('loadedmetadata',onMeta);onMeta=null}return idbGet(id).then(blob=>{if(!blob){if(!fx&&FLIGHT&&ME&&navigator.onLine)return mgTap(id,at);document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(x=>{x.disabled=true;x.title='这段语音不在这台手机里'});paint(id,0);return}
   if(playingId&&playingId!==id)paint(playingId,0);
   if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(blob);AU.src=auUrl;playingId=id;
   if(at>0){const h=()=>{AU.removeEventListener('loadedmetadata',h);if(onMeta===h)onMeta=null;if(playingId===id)AU.currentTime=at};onMeta=h;AU.addEventListener('loadedmetadata',h)}
-  return AU.play()}).then(syncPlay).catch(()=>{})}
-function togglePlay(id,b){if(playingId===id&&!AU.paused){AU.pause();return}
+  return AU.play()}).then(syncPlay).catch(e=>{if(fx&&e&&e.name==='NotAllowedError')mgAgain(id)})}
+function togglePlay(id,b){document.querySelectorAll('.vagain').forEach(x=>x.remove());if(playingId===id&&!AU.paused){AU.pause();return}
   if(playingId===id&&AU.src){AU.play().catch(()=>{});return}
   const at=POS.get(id)||0;paint(id,at);loadPlay(id,at)}
 AU.addEventListener('play',()=>{syncPlay();if(!raf)raf=requestAnimationFrame(tick)});
@@ -1406,7 +1408,7 @@ function seekFrac(el,f,final,nostart){const id=el.dataset.scrub;f=Math.max(0,Mat
     if(e.key==='ArrowRight'||e.key==='ArrowUp')t=cur+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')t=cur-1;else if(e.key==='Home')t=0;else if(e.key==='End')t=d;else return;
     e.preventDefault();seekFrac(el,Math.max(0,Math.min(d,t))/d,true,playingId!==id)});
 })();
-function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));POS.forEach((v,id)=>{if(v>0)paint(id,v,curDur(id))});syncPlay()}
+function bindPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>togglePlay(b.dataset.play,b));POS.forEach((v,id)=>{if(v>0)paint(id,v,curDur(id))});syncPlay();try{mgScan()}catch(e){}}
 let micGone=false,rec=null,pend=null; // pend: photo picked, not saved yet {blob,url}
 const micOK=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.indexedDB);
 function updMic(){const show=micOK()&&!micGone&&!$('#cThought').value.trim()&&!rec&&!pend;
@@ -1437,7 +1439,7 @@ const phHtml=t=>t.photo?`<img class="ph" data-ph="${esc(t.photo)}" alt="照片">
 function phForget(pid){const u=phCache.get(pid);if(u){try{URL.revokeObjectURL(u)}catch(e){}phCache.delete(pid)}}
 async function phUrl(pid){if(phCache.has(pid))return phCache.get(pid);let u='';try{const b=await idbGet(pid);if(b&&!phCache.has(pid))u=URL.createObjectURL(b)}catch(e){}if(u)phCache.set(pid,u);return phCache.get(pid)||''}
 async function bindPh(){for(const im of document.querySelectorAll('img.ph[data-ph]')){const u=await phUrl(im.dataset.ph);if(!im.isConnected)continue;
-  if(u)im.src=u;else{const d=document.createElement('div');d.className='ph gone';d.textContent='照片不在这台手机里';im.replaceWith(d)}}}
+  if(u)im.src=u;else{const d=document.createElement('div');d.className='ph gone';d.dataset.ph=im.dataset.ph;d.textContent=MG_TX.old;im.replaceWith(d);try{mgWatch(d)}catch(e){}}}}
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.ph');if(!im)return;e.stopImmediatePropagation();e.preventDefault();
   if(!im.src)return;$('#dPhImg').src=im.src;$('#dPh').showModal()},true);
 $('#phClose').onclick=()=>$('#dPh').close();
@@ -1511,7 +1513,7 @@ async function fLogin(){
   const x=o.d.options,c=await fcred('get',Object.assign({},x,{challenge:b64d(x.challenge),allowCredentials:[]}));if(!c)return{e:'cancel'};
   const r=c.response,resp={id:c.id,rawId:b64e(c.rawId),type:c.type,response:{clientDataJSON:b64e(r.clientDataJSON),authenticatorData:b64e(r.authenticatorData),signature:b64e(r.signature),userHandle:r.userHandle?b64e(r.userHandle):null},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{},authenticatorAttachment:c.authenticatorAttachment||undefined};
   return fapi('/api/login/verify',{chalId:o.d.chalId,response:resp})}
-function setMe(email){ME=email||null;if(ME)try{if(snapOk()){snapAcct();snapPull(true)}}catch(e){}try{snapShow()}catch(e){}try{if(!document.querySelector('.edbox'))render()}catch(e){}try{if(tab==='set')renderSet()}catch(e){}if(ME)trPump()}
+function setMe(email){ME=email||null;if(ME)try{if(snapOk()){snapAcct();snapPull(true)}}catch(e){}try{snapShow()}catch(e){}try{if(!document.querySelector('.edbox'))render()}catch(e){}try{if(tab==='set')renderSet()}catch(e){}if(ME){trPump();mediaPump()}}
 let trRun=false;
 const trRender=()=>{try{if(!document.querySelector('.edbox'))render()}catch(e){}};
 async function trPump(){
@@ -1623,13 +1625,99 @@ async function snapUp(again){clearTimeout(snapT);snapT=0;
     const body=await snapZip(new Blob([JSON.stringify({f:'nian-snap',ver:1,S:{thoughts:j.thoughts,labels:j.labels,morning:j.morning},gone:goneUp()})]),true);
     const r=await fetch('/api/snap/put',{method:'POST',headers:{'x-snap-base':String(o.v>0?o.v:0),'Content-Type':'application/octet-stream'},body});
     let d={};try{d=await r.json()}catch(e){}
-    if(r.ok){snapSet(x=>{x.v=Math.max(x.v>0?x.v:0,d.v>0?d.v:0);x.at=Date.now();x.dirty=seq!==snapSeq});if(seq!==snapSeq)snapArm()}
+    if(r.ok){snapSet(x=>{x.v=Math.max(x.v>0?x.v:0,d.v>0?d.v:0);x.at=Date.now();x.dirty=seq!==snapSeq});if(seq!==snapSeq)snapArm();setTimeout(mediaPump,0)}
     else if(r.status===409){if((snapRead().v||0)===(o.v||0)){if(again)snapSet(x=>{x.stale=true});else{snapBusy=false;await snapPull(true,true)}}}
     else if(r.status===429)snapSet(x=>{x.capDay=day});
     else if(r.status===413){snapHold='big';snapShow()}
     else if(r.status===400||r.status===415)snapHold='bad'
   }catch(e){}
   snapBusy=false}
+// ---- media sync: clips and photos go up one at a time (no timers), and are fetched lazily when seen. Add-only: nothing here deletes a note or media.
+const MG_TX={fetching:'正在从云端拿…',p404:'照片还在另一台手机，等它传上来',v404:'这段语音还在另一台手机',off:'照片不在这台手机里，连上网再看',voff:'连上网再听',p429:'今天拿得太多了，明天再看',old:'照片不在这台手机里',vold:'这段语音不在这台手机里',again:'再点一次播放',full:'云端放满了，语音和照片只留在这台手机'};
+const MG_TYPES=['audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/aac','audio/wav','video/webm','video/mp4','image/jpeg'],MG_MAX=5*1024*1024;
+const mupRead=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KMUP))}catch(e){}if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  ['done','hold'].forEach(k=>{if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={}});return o};
+const mupSet=f=>{if(!ME)return;const o=mupRead();if(o.me!==ME){o.me=ME;o.done={};Reflect.deleteProperty(o,'full');Reflect.deleteProperty(o,'capDay')}f(o);try{localStorage.setItem(KMUP,JSON.stringify(o))}catch(e){}};
+let mupRun=false;
+async function mediaPump(){
+  if(mupRun||!FLIGHT||!ME||!navigator.onLine)return;
+  const day=snapDay();let o=mupRead();if(o.me!==ME){mupSet(()=>{});o=mupRead()}
+  if(o.capDay===day||o.full)return;
+  mupRun=true;
+  try{const ids=[];S.thoughts.forEach(t=>{if(t.voice)ids.push(String(t.id));if(t.photo)ids.push(String(t.photo))});
+    for(const id of ids){
+      if(!FLIGHT||!ME||!navigator.onLine)break;
+      o=mupRead();if(o.me!==ME||o.done[id]||o.hold[id]||o.capDay===day||o.full)continue;
+      let blob=null;try{blob=await idbGet(id)}catch(e){}
+      if(!(blob instanceof Blob)||!blob.size)continue;
+      mupSet(x=>{if(x.day!==day){x.day=day;x.n=0}x.n=(x.n||0)+1});
+      let r;try{r=await fetch('/api/media/put',{method:'POST',headers:{'x-media-id':id,'Content-Type':blob.type},body:blob})}catch(e){break}
+      let d={};try{d=await r.json()}catch(e){}
+      if(r.status===200){mupSet(x=>{x.done[id]=1});continue}
+      if(r.status===413&&d.error==='too_big'){mupSet(x=>{x.hold[id]='big'});continue}
+      if(r.status===413&&d.error==='account_full'){mupSet(x=>{x.full=1});toast(MG_TX.full);break}
+      if(r.status===415||r.status===400){mupSet(x=>{x.hold[id]='bad'});continue}
+      if(r.status===429)mupSet(x=>{x.capDay=day});
+      break}
+  }catch(e){}
+  mupRun=false}
+addEventListener('online',()=>{mediaPump();mgRecheck()});
+// fetch on phone 2: max 2 in flight
+const mgP=new Map(),mgQ=[],mgBad=new Map(),mgEls=new Set();let mgN=0,mg429='',mgIO=null;
+function mgPre(id){if(!FLIGHT||!ME)return 'no';if(mg429===snapDay())return '429';if(!navigator.onLine)return 'off';
+  const b=mgBad.get(id);if(b){if(Date.now()-b[0]<b[2])return b[1];mgBad.delete(id)}return ''}
+function mgGet(id){if(mgP.has(id))return mgP.get(id);
+  const p=new Promise(res=>{mgQ.push([id,res]);mgNext()});mgP.set(id,p);p.then(()=>mgP.delete(id));return p}
+function mgNext(){while(mgN<2&&mgQ.length){const [id,res]=mgQ.shift();mgN++;mgOne(id).catch(()=>'err').then(x=>{mgN--;res(x);mgNext()})}}
+async function mgOne(id){const me0=ME;
+  const pre=mgPre(id);if(pre)return pre;
+  try{const h=await idbGet(id);if(h)return 'ok'}catch(e){}
+  mgPaint(id,'fetching');
+  let r;try{r=await fetch('/api/media/get',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})}catch(e){return 'err'}
+  if(r.status===404){mgBad.set(id,[Date.now(),'404',600000]);return '404'}
+  if(r.status===429){mg429=snapDay();mgEls.forEach(e=>{const i=e.dataset.ph||e.dataset.need;if(e.dataset.ph)phState(e,'429');else if(i)mgVoice(i,'429')});return '429'}
+  const bad=()=>{mgBad.set(id,[Date.now(),'bad',600000]);return 'bad'};
+  if(!r.ok){mgBad.set(id,[Date.now(),'err',30000]);return 'err'}
+  const ty=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase(),photo=id[0]==='p';
+  if(!MG_TYPES.includes(ty)||photo!==(ty==='image/jpeg'))return bad();
+  if(Number(r.headers.get('content-length'))>MG_MAX)return bad();
+  let buf;try{buf=await r.arrayBuffer()}catch(e){return 'err'}
+  if(buf.byteLength<3||buf.byteLength>MG_MAX)return bad();
+  if(photo){const u=new Uint8Array(buf,0,3);if(!(u[0]===255&&u[1]===216&&u[2]===255))return bad()}
+  try{if(await idbGet(id))return 'ok'}catch(e){}
+  const mark=f=>{if(ME&&ME===me0)mupSet(f)};
+  mark(x=>{x.done[id]=1});
+  try{await idbPut(id,new Blob([buf],{type:ty}))}catch(e){mark(x=>{Reflect.deleteProperty(x.done,id)});return 'err'}
+  return 'ok'}
+function mgPaint(id,s){mgEls.forEach(e=>{if(!e.isConnected)return;if(e.dataset.ph===id)phState(e,s);else if(e.dataset.need===id)mgVoice(id,s)})}
+function phState(el,s){if(el.tagName==='IMG')return;el.textContent=s==='fetching'?MG_TX.fetching:s==='404'?MG_TX.p404:s==='off'?MG_TX.off:s==='429'?MG_TX.p429:MG_TX.old}
+async function phFill(pid){const u=await phUrl(pid);if(!u)return;document.querySelectorAll('.ph.gone[data-ph]').forEach(d=>{if(d.dataset.ph!==pid)return;mgEls.delete(d);if(mgIO)mgIO.unobserve(d);
+  const im=document.createElement('img');im.className='ph';im.dataset.ph=pid;im.alt='照片';im.src=u;d.replaceWith(im)})}
+function mgVoice(id,s){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(b=>{
+  if(s==='ok'){delete b.dataset.mg;b.disabled=false;b.title='';b.setAttribute('aria-label','播放');b.innerHTML=ICON_PLAY;return}
+  b.dataset.mg='1';
+  if(s==='fetching'){b.disabled=false;b.title='';b.setAttribute('aria-label','正在从云端拿');b.innerHTML='<span class="spin"></span>';return}
+  b.disabled=true;b.innerHTML=ICON_PLAY;b.setAttribute('aria-label','播放');
+  b.title=s==='404'?MG_TX.v404:s==='off'?MG_TX.voff:s==='429'?MG_TX.p429:MG_TX.vold});
+  if(s==='ok')syncPlay()}
+function mgAgain(id){document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(b=>{const v=b.closest('.vrow');if(!v||v.querySelector('.vagain'))return;
+  const m=document.createElement('span');m.className='sm vagain';m.textContent=MG_TX.again;v.appendChild(m)})}
+// a tap on a clip that is not on this phone: fetch, then play. If iOS blocks play, the button is ready and says to tap again.
+function mgTap(id,at){mgVoice(id,'fetching');
+  return mgGet(id).then(s=>{mgVoice(id,s==='ok'?'ok':s);if(s==='ok')return loadPlay(id,at,true)})}
+function mgView(el){const id=el.dataset.ph||el.dataset.need;if(!id||!el.isConnected)return;const ph=!!el.dataset.ph;
+  const set=s=>{if(ph)phState(el,s);else mgVoice(id,s)};
+  const pre=mgPre(id);if(pre){set(pre);return}
+  mgGet(id).then(s=>{if(s==='ok'){mgEls.delete(el);if(mgIO)mgIO.unobserve(el);if(ph)phFill(id);else mgVoice(id,'ok')}else set(s)})}
+function mgWatch(el){if(!FLIGHT||!ME||!window.IntersectionObserver)return;
+  if(!mgIO)mgIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mgView(e.target)}),{root:document.querySelector('main'),rootMargin:'400px 0px'});
+  if(el.dataset.ph){const p=mgPre(el.dataset.ph);phState(el,p)}
+  mgEls.add(el);mgIO.observe(el)}
+function mgScan(){if(!FLIGHT||!ME)return;const seen=new Set();
+  document.querySelectorAll('[data-play]').forEach(b=>{const id=b.dataset.play;if(seen.has(id))return;seen.add(id);
+    idbGet(id).then(x=>{if(x)return;document.querySelectorAll(`[data-play="${CSS.escape(id)}"]`).forEach(b2=>{const v=b2.closest('.vrow');if(v&&v.isConnected){v.dataset.need=id;mgWatch(v)}})},()=>{})})}
+// back online / page visible again: every watched item gets looked at again
+function mgRecheck(){if(!mgIO)return;mgEls.forEach(el=>{if(!el.isConnected){mgEls.delete(el);mgIO.unobserve(el);return}mgIO.unobserve(el);mgIO.observe(el)})}
 // pull = add/update only. Never removes a note, never replaces the journal, never lowers v. The copy's gone is stored apart and never applied.
 let snapPP=null;
 function snapPull(force,again,bak){if(snapPulling&&snapPP)return snapPP;const p=snapPull0(force,again,bak);snapPP=p;p.then(()=>{if(snapPP===p)snapPP=null},()=>{if(snapPP===p)snapPP=null});return p}
@@ -1679,7 +1767,7 @@ async function snapPull0(force,again,bak){
       snapSet(x=>{x.v=Math.max(x.v>0?x.v:0,ver);x.stale=false;x.dirty=dirty;x.pulled=true});clearTimeout(snapT);snapT=0;renderLchips();render()}
     if(dirty){if(bak)snapArm();else{snapPulling=false;await snapUp(again)}} // bak = pre-restore pull: no upload of its own; the restore's save() re-arms the quiet timer
   }catch(e){}finally{snapPulling=false}}
-document.addEventListener('visibilitychange',()=>{if(!FLIGHT)return;if(document.visibilityState==='hidden'){if(snapRead().dirty)snapUp()}else if(document.visibilityState==='visible')snapPull()});
+document.addEventListener('visibilitychange',()=>{if(!FLIGHT)return;if(document.visibilityState==='hidden'){if(snapRead().dirty)snapUp()}else if(document.visibilityState==='visible'){snapPull();mediaPump();mgRecheck()}});
 if(FLIGHT&&snapRead().dirty)snapArm();
 $('#snapGet').onclick=async()=>{const b=$('#snapGet');if(b.dataset.busy)return;b.dataset.busy=1;
   try{
