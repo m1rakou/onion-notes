@@ -132,7 +132,7 @@ textarea:focus,input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--line2)}
 .composer.tall .crow{flex-wrap:wrap}
 .composer.tall .crow textarea{flex:1 1 100%;order:-1;max-height:max(min(8.25rem,14vh),5.5rem)}
 #c-today.tall .crow{justify-content:flex-end}#c-today.tall #lbBtn{margin-right:auto}
-#whyQ{font-size:.9375rem}.qrow:after{content:"";display:block;clear:both}#parkIt{float:right;margin-left:.375rem;min-height:1.5rem;height:1.5rem;padding:0 .375rem;font-size:.625rem;line-height:1.5rem;white-space:nowrap}
+#whyQ{font-size:.9375rem}#why::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qrow:after{content:"";display:block;clear:both}#parkIt{float:right;margin-left:.375rem;min-height:1.5rem;height:1.5rem;padding:0 .375rem;font-size:.625rem;line-height:1.5rem;white-space:nowrap}
 #parkIt.hot{background:var(--acc);color:var(--onacc);box-shadow:none}#addLayer.ghost{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
 #gxBar{position:fixed;left:50%;bottom:calc(11.5rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;padding:.5rem 1rem;border-radius:.75rem;background:var(--card);color:var(--ink);box-shadow:var(--shd);z-index:59;font-size:.9375rem}#gxBar[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){#gxBar.in{animation:gxin .2s ease}@keyframes gxin{from{opacity:0}to{opacity:1}}}
@@ -590,6 +590,8 @@ html #c-today .crow{gap:min(.3125rem,5px)}
 html #c-today #cThought{padding-left:min(.625rem,10px);padding-right:min(.625rem,10px)}
 html #c-today #cSave{padding:0 min(.625rem,10px)}
 html #lbBtn{padding:0 min(.375rem,6px)}}
+/* 根 card 「哪一种？」: all five chips must show, wrap instead of scrolling */
+html [data-ry]{flex-wrap:wrap;overflow:visible}
 /* keyboard focus: outline beats the box-shadow chips and ghost buttons set later */
 html button:focus-visible,html [data-ed]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 html .lrow [data-lx][data-armed]{color:var(--danger);font-weight:600}
@@ -663,13 +665,13 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
   </div>
   <!-- 晚上剥: answer why -->
   <div class="composer tall" id="c-peel">
-    <div class="qrow"><button class="btn ghost s" id="parkIt">想不出来，先放着</button><div class="q" id="whyQ">为什么会起这个念头？背后是什么？</div></div>
+    <div class="qrow"><button class="btn ghost s" id="parkIt">想不出来，先放着</button><div class="q" id="whyQ">先看内：为什么会有这个念头？</div></div>
     <div class="pmid">
     <div class="chips topics" id="topics"></div>
     <div class="chips same" id="same"></div>
     </div>
     <div class="crow">
-      <textarea id="why" rows="1" aria-label="老实写，不用写得好看"></textarea>
+      <textarea id="why" rows="1" placeholder="问的是我们的内心" aria-label="老实写，不用写得好看"></textarea>
       <div class="acts"><button class="btn ghost s" id="isRoot">这就是根</button><button class="btn" id="addLayer">再剥一层</button></div>
     </div>
   </div>
@@ -718,6 +720,7 @@ html .composer.tall #cThought,html .composer.tall #why{padding-bottom:.125rem;mi
 {
 const KLAB='nian-ios-labels-v1',KEY='nian-ios-journal-v1',KPREV='nian-ios-journal-prev',KBAD='nian-ios-journal-bad',KDRAFT='nian-ios-draft',KSNAP='nian-ios-snap',KGONE='nian-ios-gone',KRGONE='nian-ios-rgone',KGHIDE='nian-ios-gonehide',KHI='nian-ios-hi',KMUP='nian-ios-mup';
 const TNAMES=['工作','钱','家人','感情','身体','人际','其他'];
+const YIN=['执碍','惑障','心结','疏漏','邪魔见'];
 // labels: presets (= the topics) + the user's own. root = one topic name or '' ; msg = the user's own care note (default empty)
 const presetLabels=()=>TNAMES.map((n,i)=>({id:'p'+i,name:n,root:n==='其他'?'':n,msg:''}));
 // cut text by whole characters (an emoji, a flag or 👨‍👩‍👧‍👦 is one), never mid-character: no "�" (break-ui #4)
@@ -743,6 +746,7 @@ function cleanT(x){if(!x||typeof x!=='object'||Array.isArray(x))return null;cons
   t.rootAt=num(x.rootAt);if(Array.isArray(x.labels))t.labels=x.labels.map(v=>String(v).replace(/[^\w-]/g,'').slice(0,24)).filter(Boolean);if(x.topic!=null)t.topic=TNAMES.includes(x.topic)?x.topic:'其他';
   if(x.solvedAt!=null)t.solvedAt=num(x.solvedAt)||Date.now();
   if(x.sameAs!=null){const q=digits(x.sameAs);if(q)t.sameAs=q}
+  if(YIN.includes(x.yin))t.yin=x.yin;
   if(x.parked!=null)t.parked=Array.isArray(x.parked)?x.parked.map(num).filter(v=>v!=null):[];
   if(x.again!=null)t.again=Array.isArray(x.again)?x.again.map(num).filter(v=>v!=null):[];
   if(x.quotes!=null)t.quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&typeof q==='object'&&typeof q.text==='string').map(q=>({qid:String(q.qid==null?'':q.qid),text:q.text})):[];
@@ -876,6 +880,7 @@ const pick=new Set();
 const lget=id=>S.labels.find(x=>x.id===id);
 const rMsg=t=>(t.labels||[]).map(lget).filter(l=>l&&l.msg).map(l=>`<div>${esc(l.msg)}</div>`).join('');
 const rLab=t=>`<div class="chips rlab" role="group" aria-label="标签" data-rl="${esc(t.id)}">${S.labels.map(l=>`<button class="chip" data-rlc="${esc(l.id)}" aria-pressed="${(t.labels||[]).includes(l.id)}">${esc(l.name)}</button>`).join('')}</div><div class="sm rmsg">${rMsg(t)}</div>`;
+const rYin=x=>`<div class="chips rlab" role="group" aria-label="哪一种？" data-ry="${esc(x.id)}"><span class="lab">哪一种？</span>${YIN.map(k=>`<button class="chip" data-ryc="${k}" aria-pressed="${x.yin===k}">${k}</button>`).join('')}</div>`;
 const lblHtml=t=>{const ls=(t.labels||[]).map(lget).filter(Boolean);return ls.length?`<div class="lbl">${ls.map(l=>`<span>${esc(l.name)}</span>`).join('')}</div>${ls.filter(l=>l.msg).map(l=>`<div class="sm lm">${esc(l.msg)}</div>`).join('')}`:''};
 function renderLmsg(){const m=[...pick].map(lget).filter(l=>l&&l.msg);$('#lmsg').innerHTML=m.map(l=>`<div class="m">${esc(l.msg)}</div>`).join('')}
 // ---- 标签 ^ picker: one button left of the text field. Tap = quick layer (first 5 labels in 管理 order + 更多); press-hold, slide, release = pick one; 更多 = full grid
@@ -1073,8 +1078,8 @@ function render(){
   $('#c-peel').classList.toggle('on',tab==='peel'&&!!t);
   if(!t){$('#v-peel').innerHTML='<h2 class="ttl">晚上剥</h2><div class="empty">没有待剥的念头。</div>'}
   else{peelId=t.id;if(getDraft('pid')!==t.id)setDraft('pid',t.id);const w=$('#why');if(w.dataset.for!==t.id){w.value=getDraft('w'+t.id);w.dataset.for=t.id;grow(w)}const n=t.layers.length;
-    {const L=t.layers,a=L.length&&dk(L[n-1]),b=n>1&&dk(L[n-2]);const base=['为什么会有这个念头？','这个是怎么来的？','为什么你觉得是这样？','这个想法是怎么建立的？'][n]||'再问：这又是怎么来的？';
-    const q=a&&b?'卡住了就先放着？':a?'心一动的那一下，是什么？':base;const full=n?`第 ${n+1} 层：${q}`:q,e=$('#whyQ');
+    {const L=t.layers,a=L.length&&dk(L[n-1]),b=n>1&&dk(L[n-2]);const base=['先看内：为什么会有这个念头？','这个是怎么来的？','为什么你觉得是这样？','这个想法是怎么建立的？'][n]||'再问：这又是怎么来的？';
+    const q=a&&b?'卡住了就先放着？':a?'来看最原始的第一个，怎么来的？':base;const full=n?`第 ${n+1} 层：${q}`:q,e=$('#whyQ');
     if(e.textContent!==full){e.textContent=full;e.classList.remove('fd');void e.offsetWidth;e.classList.add('fd')}
     $('#parkIt').classList.toggle('hot',!!a);$('#addLayer').classList.toggle('ghost',!!a)}
     $('#v-peel').innerHTML=`<h2 class="ttl">晚上剥</h2>${open.length>5?`<input id="pkQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜念头 · ${open.length} 个待剥" aria-label="搜一个念头来剥" value="${esc(pkQv)}"><div id="pkList"></div>`:open.length>1?`<div class="chips">${open.map(o=>`<button class="chip" data-pick="${esc(o.id)}" aria-pressed="${o.id===t.id}">${esc(gcut(ttxt(o),8))}</button>`).join('')}</div>`:''}
@@ -1120,15 +1125,17 @@ function render(){
   const acts2=x=>`<div class="tbs">${x.solvedAt?'':`<button class="tb" data-again="${esc(x.id)}">又遇到</button><button class="tb" data-solve="${esc(x.id)}">解了</button>`}<button class="tb" data-askroot="${esc(x.id)}">问师父</button></div>`;
   const quotes=x=>(x.quotes||[]).map(q=>`<div class="rq" data-rq>师父说：${esc(q.text)}</div>`).join('');
   $('#v-roots').innerHTML=`<h2 class="ttl">根</h2>${top?swRow(top.id,`<div class="hero"><div class="k">${(top.again||[]).length?`最常回来的根 · 又遇到 ${(top.again||[]).length} 次`:'根'}</div>
-      <div class="item" style="border:0;padding:0"><div class="t"><div class="v ed" ${rootEd(top)}>${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div>${rLab(top)}</div>`,'sh')
+      <div class="item" style="border:0;padding:0"><div class="t"><div class="v ed" ${rootEd(top)}>${rootTxt(top)}</div><div class="mut">起于：${esc(ttxt(top))}${linked(top)?` 等 ${1+linked(top)} 个念头`:''} · 剥 ${top.layers.length} 层</div>${dots(top)}${quotes(top)}</div>${acts(top)}</div>${rYin(top)}${rLab(top)}</div>`,'sh')
       :`<div class="empty">${roots.length?'所有根都解了':'还没挖到根。剥到底的根，会留在这里。'}</div>`}
     ${roots.length?`<div class="card"><div class="stats"><div><div class="big">${roots.filter(x=>x.rootAt>=wkStart()).length}</div><div class="sm">这礼拜</div></div><div><div class="big">${yr}</div><div class="sm">今年</div></div><div><div class="big" style="color:var(--ok)">${solved}</div><div class="sm">已解</div></div></div></div>`:''}
-    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return swRow(x.id,`<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div class="ed" ${rootEd(x)} style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${rLab(x)}${acts2(x)}</div></div>`)}).join('')}</div>`:''}
+    ${rest.length?`<div class="card">${rest.map(x=>{const ag=(x.again||[]).length;return swRow(x.id,`<div class="item" style="${x.solvedAt?'opacity:.75':''}"><div class="t"><div class="ed" ${rootEd(x)} style="font-weight:600">${rootTxt(x)}</div><div class="sm">起于：${esc(ttxt(x))}${linked(x)?` 等 ${1+linked(x)} 个念头`:''}${ag?` · 又遇到 ${ag} 次`:''} · ${x.solvedAt?'已解 '+fmt(x.solvedAt):'见根 '+fmt(x.rootAt)}</div>${dots(x)}${quotes(x)}${rYin(x)}${rLab(x)}${acts2(x)}</div></div>`)}).join('')}</div>`:''}
     <div id="pocketQ"></div>`;
   pocketShow();bindDel();
   document.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>b.classList.toggle('open'));
   document.querySelectorAll('[data-rlc]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.closest('[data-rl]').dataset.rl),id=b.dataset.rlc;if(!x||!lget(id))return;
     if(attempt(()=>{const a=(x.labels||[]).filter(v=>v!==id);if(!(x.labels||[]).includes(id))a.push(id);if(a.length)x.labels=a;else delete x.labels})){b.setAttribute('aria-pressed',String((x.labels||[]).includes(id)));b.closest('[data-rl]').nextElementSibling.innerHTML=rMsg(x)}});
+  document.querySelectorAll('[data-ryc]').forEach(b=>b.onclick=()=>{const g=b.closest('[data-ry]'),x=S.thoughts.find(q=>q.id===g.dataset.ry),k=b.dataset.ryc;if(!x||!YIN.includes(k))return;
+    if(attempt(()=>{if(x.yin===k)delete x.yin;else x.yin=k}))g.querySelectorAll('[data-ryc]').forEach(c=>c.setAttribute('aria-pressed',String(x.yin===c.dataset.ryc)))});
   document.querySelectorAll('[data-askroot]').forEach(b=>b.onclick=()=>{const x=S.thoughts.find(q=>q.id===b.dataset.askroot);if(!x)return;askText=x.layers[x.layers.length-1]||ttxt(x);show('ask')});
   document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{if(Date.now()-againAt<400)return;againAt=Date.now();const x=S.thoughts.find(q=>q.id===b.dataset.again);if(x&&attempt(()=>{(x.again=x.again||[]).push(Date.now())}))render()});
   // two-tap confirm: confirm() is blocked in some viewers
